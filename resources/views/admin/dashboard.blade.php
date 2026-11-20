@@ -1,0 +1,240 @@
+@extends('layouts.admin')
+
+@section('title', 'Dashboard Admin - Siapel')
+@section('page-title', 'Dashboard Monitoring')
+@section('page-subtitle', 'Sistem Absensi Terpadu Kominfo Prov. Sumatera Utara')
+
+@section('content')
+<div class="space-y-6">
+
+    <!-- KPI Stats Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <!-- Total Hari Ini -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-cyan-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Presensi Hari Ini</p>
+            <h3 class="text-2xl font-extrabold text-white mt-1 tabular-nums">{{ $stats['total_today'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-cyan-400 font-semibold px-2 py-0.5 rounded-full bg-cyan-400/10 border border-cyan-400/20">Semua Jenis</span>
+        </div>
+
+        <!-- Apel Pagi -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Apel Senin</p>
+            <h3 class="text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">{{ $stats['apel_today'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/20">Upacara</span>
+        </div>
+
+        <!-- Hari Penting -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Hari Penting</p>
+            <h3 class="text-2xl font-extrabold text-amber-400 mt-1 tabular-nums">{{ $stats['hari_penting_today'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-amber-400 font-semibold px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20">Khusus Acara</span>
+        </div>
+
+        <!-- Harian Pemagang -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-blue-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Harian Pemagang</p>
+            <h3 class="text-2xl font-extrabold text-blue-400 mt-1 tabular-nums">{{ $stats['harian_today'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-blue-400 font-semibold px-2 py-0.5 rounded-full bg-blue-400/10 border border-blue-400/20">Presensi Harian</span>
+        </div>
+
+        <!-- Total Pegawai ASN -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-purple-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Total Pegawai</p>
+            <h3 class="text-2xl font-extrabold text-purple-400 mt-1 tabular-nums">{{ $stats['total_pegawai'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-purple-400 font-semibold px-2 py-0.5 rounded-full bg-purple-400/10 border border-purple-400/20">ASN Terdaftar</span>
+        </div>
+
+        <!-- Total Pemagang Aktif -->
+        <div class="p-4 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-pink-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p class="text-xs text-slate-400 font-medium">Pemagang Aktif</p>
+            <h3 class="text-2xl font-extrabold text-pink-400 mt-1 tabular-nums">{{ $stats['total_pemagang'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-pink-400 font-semibold px-2 py-0.5 rounded-full bg-pink-400/10 border border-pink-400/20">Aktif Magang</span>
+        </div>
+    </div>
+
+    <!-- Layout Grid: 2 Columns on desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left 2 Cols: Tabel Presensi Terbaru -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="rounded-2xl border border-white/10 shadow-xl p-5" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalTime: '', modalDist: '' }">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Presensi Terbaru Hari Ini</h2>
+                        <p class="text-xs text-slate-400">10 data kehadiran terakhir secara real-time</p>
+                    </div>
+                    <a href="{{ route('admin.rekap') }}" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                        Lihat Semua Rekap
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                @if($recentAttendances->isEmpty())
+                    <div class="text-center py-12 text-slate-500">
+                        <svg class="w-10 h-10 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <p class="text-sm">Belum ada aktivitas presensi hari ini.</p>
+                    </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                                    <th class="py-2.5 px-3">Pegawai / Pemagang</th>
+                                    <th class="py-2.5 px-3">Jenis</th>
+                                    <th class="py-2.5 px-3">Jam (WIB)</th>
+                                    <th class="py-2.5 px-3">Jarak</th>
+                                    <th class="py-2.5 px-3 text-center">Foto</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-sm">
+                                @foreach($recentAttendances as $att)
+                                <tr class="hover:bg-white/[0.02] transition-colors">
+                                    <td class="py-3 px-3">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400 flex-shrink-0">
+                                                {{ strtoupper(substr($att->user->name ?? '?', 0, 1)) }}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="font-semibold text-white truncate max-w-[150px] sm:max-w-xs">{{ $att->user->name ?? '-' }}</p>
+                                                <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                                                    <span>{{ $att->user->nip ?? $att->user->nim_nisn ?? '-' }}</span>
+                                                    <span>•</span>
+                                                    <span class="{{ $att->user?->isPegawai() ? 'text-cyan-400' : 'text-amber-400' }}">
+                                                        {{ ucfirst($att->user->tipe_user ?? '-') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        @if($att->jenis === 'apel')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">Apel Senin</span>
+                                        @elseif($att->jenis === 'hari_penting')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                                {{ Str::limit($att->importantDay?->nama_acara ?? 'Hari Penting', 15) }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-400/15 text-blue-300 border border-blue-400/30">Harian</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 font-mono text-xs text-slate-300 tabular-nums">
+                                        {{ $att->checked_in_at->format('H:i:s') }}
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <span class="text-xs font-medium text-emerald-400">
+                                            {{ number_format($att->jarak_meter, 1) }}m
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-center">
+                                        @if($att->foto_path)
+                                            <button
+                                                @click="modalImg = '{{ Storage::url($att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '') }}'; modalTime = '{{ $att->checked_in_at->format('H:i:s') }} WIB'; modalDist = '{{ number_format($att->jarak_meter, 1) }}m'; modalOpen = true"
+                                                class="w-8 h-8 rounded-lg overflow-hidden border border-white/20 hover:border-cyan-400 transition-all inline-block align-middle"
+                                            >
+                                                <img src="{{ Storage::url($att->foto_path) }}" class="w-full h-full object-cover">
+                                            </button>
+                                        @else
+                                            <span class="text-xs text-slate-600">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                <!-- Modal Preview Foto Selfie -->
+                <div
+                    x-show="modalOpen"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+                    style="display: none;"
+                >
+                    <div @click.away="modalOpen = false" class="rounded-2xl border border-white/15 bg-slate-900 max-w-sm w-full p-4 space-y-3 shadow-2xl">
+                        <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                            <div>
+                                <h3 x-text="modalName" class="font-bold text-white text-sm"></h3>
+                                <p class="text-xs text-slate-400"><span x-text="modalTime"></span> • Jarak <span x-text="modalDist" class="text-emerald-400"></span></p>
+                            </div>
+                            <button @click="modalOpen = false" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden bg-black border border-white/10">
+                            <img :src="modalImg" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right 1 Col: Kalender Acara & Info Kantor -->
+        <div class="space-y-4">
+            <!-- Acara Hari Penting Mendatang -->
+            <div class="rounded-2xl border border-white/10 shadow-xl p-5" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        Kalender Hari Penting
+                    </h3>
+                    <a href="{{ route('admin.hari-penting.create') }}" class="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300">+ Buat</a>
+                </div>
+
+                @if($upcomingEvents->isEmpty())
+                    <p class="text-xs text-slate-500 py-4 text-center">Belum ada agenda hari besar terjadwal.</p>
+                @else
+                    <div class="space-y-2.5">
+                        @foreach($upcomingEvents as $event)
+                            <div class="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-bold text-white">{{ $event->nama_acara }}</p>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300' : 'bg-cyan-400/20 text-cyan-300' }}">
+                                        {{ $event->target_user === 'pegawai_saja' ? 'ASN Saja' : 'Semua' }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                                    <span>📅 {{ $event->tanggal->format('d/m/Y') }}</span>
+                                    <span>•</span>
+                                    <span>⏰ {{ substr($event->jam_mulai, 0, 5) }} - {{ substr($event->jam_selesai, 0, 5) }} WIB</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <!-- Petunjuk Cepat Admin -->
+            <div class="rounded-2xl border border-white/10 shadow-xl p-5" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+                <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Aksi Cepat
+                </h3>
+                <div class="space-y-2 pt-1">
+                    <a href="{{ route('admin.rekap.export') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition-all">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Export Laporan CSV / Excel
+                    </a>
+                    <a href="{{ route('admin.pengaturan') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition-all">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Ubah Titik Lokasi Kantor
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+@endsection

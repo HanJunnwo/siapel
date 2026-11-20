@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Siapel - Absensi Kominfo Sumut')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
+</head>
+<body class="min-h-screen font-jakarta" style="background-color: #090D16; background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.08) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.08) 0%, transparent 50%);">
+    <div class="min-h-screen flex flex-col">
+        @yield('content')
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+        x-data="toastManager()"
+        x-on:toast.window="show($event.detail)"
+        class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"
+        style="max-width: 320px;"
+    >
+        <template x-for="toast in toasts" :key="toast.id">
+            <div
+                x-show="toast.visible"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-[-10px]"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-[-10px]"
+                :class="{
+                    'border-emerald-400/40 bg-emerald-400/10': toast.type === 'success',
+                    'border-rose-400/40 bg-rose-400/10': toast.type === 'error',
+                    'border-cyan-400/40 bg-cyan-400/10': toast.type === 'info',
+                    'border-amber-400/40 bg-amber-400/10': toast.type === 'warning'
+                }"
+                class="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-xl"
+            >
+                <span x-text="toast.icon" class="text-lg flex-shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                    <p x-text="toast.message" class="text-sm text-white font-medium break-words"></p>
+                </div>
+                <button @click="dismiss(toast.id)" class="text-slate-400 hover:text-white flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    @stack('scripts')
+    <script>
+        function toastManager() {
+            return {
+                toasts: [],
+                show(detail) {
+                    const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+                    const id = Date.now();
+                    this.toasts.push({ id, message: detail.message, type: detail.type || 'info', icon: icons[detail.type] || 'ℹ️', visible: true });
+                    setTimeout(() => this.dismiss(id), detail.duration || 4000);
+                },
+                dismiss(id) {
+                    const toast = this.toasts.find(t => t.id === id);
+                    if (toast) toast.visible = false;
+                    setTimeout(() => { this.toasts = this.toasts.filter(t => t.id !== id); }, 300);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

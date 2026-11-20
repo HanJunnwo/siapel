@@ -1,0 +1,114 @@
+@extends('layouts.admin')
+
+@section('title', 'Kalender Hari Penting - Siapel Admin')
+@section('page-title', 'Kalender Hari Penting')
+@section('page-subtitle', 'Manajemen jadwal upacara hari besar, apel khusus, dan event dinas')
+
+@section('content')
+<div class="space-y-5">
+
+    <!-- Header Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h2 class="text-base font-bold text-white">Daftar Agenda Hari Besar</h2>
+            <p class="text-xs text-slate-400">Atur jadwal upacara, jam buka-tutup presensi, dan target peserta</p>
+        </div>
+        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Tambah Jadwal Baru
+        </a>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="rounded-2xl border border-white/10 p-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.hari-penting.index') }}" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama acara atau keterangan..." class="flex-1 px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
+            <select name="target_user" class="px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                <option value="">Semua Target Peserta</option>
+                <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Semua (Pegawai & Pemagang)</option>
+                <option value="pegawai_saja" {{ request('target_user') === 'pegawai_saja' ? 'selected' : '' }}>Khusus Pegawai ASN</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-all">
+                Filter
+            </button>
+            @if(request()->anyFilled(['search', 'target_user']))
+                <a href="{{ route('admin.hari-penting.index') }}" class="px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center">✕</a>
+            @endif
+        </form>
+    </div>
+
+    <!-- Table Card -->
+    <div class="rounded-2xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        @if($events->isEmpty())
+            <div class="text-center py-16 text-slate-500">
+                <svg class="w-12 h-12 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-base font-semibold text-white">Belum Ada Agenda Hari Penting</p>
+                <p class="text-xs text-slate-400 mt-1">Tambahkan jadwal upacara atau peringatan hari besar baru.</p>
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+                            <th class="py-3 px-4">Nama Acara</th>
+                            <th class="py-3 px-4">Tanggal Upacara</th>
+                            <th class="py-3 px-4">Rentang Jam Buka Absen</th>
+                            <th class="py-3 px-4">Target Peserta</th>
+                            <th class="py-3 px-4 text-center">Kehadiran</th>
+                            <th class="py-3 px-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5 text-sm">
+                        @foreach($events as $event)
+                        <tr class="hover:bg-white/[0.02] transition-colors">
+                            <td class="py-3.5 px-4">
+                                <p class="font-bold text-white">{{ $event->nama_acara }}</p>
+                                @if($event->keterangan)
+                                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">{{ $event->keterangan }}</p>
+                                @endif
+                            </td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-slate-300">
+                                {{ $event->tanggal->translatedFormat('l, d F Y') }}
+                            </td>
+                            <td class="py-3.5 px-4 font-mono text-xs text-cyan-400">
+                                {{ substr($event->jam_mulai, 0, 5) }} - {{ substr($event->jam_selesai, 0, 5) }} WIB
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }}">
+                                    {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua Peserta' }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
+                                    {{ $event->attendances_count }} Hadir
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('admin.hari-penting.edit', $event) }}" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors" title="Edit Jadwal">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </a>
+                                    <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Jadwal">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="p-4 border-t border-white/5">
+                {{ $events->links() }}
+            </div>
+        @endif
+    </div>
+
+</div>
+@endsection

@@ -148,7 +148,7 @@
                         <span class="text-green-400 font-bold" x-text="resultDistance"></span>
                     </div>
                 </div>
-                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="w-24 h-24 rounded-2xl object-cover mx-auto mb-4 border-2 border-green-500/40 shadow-md" alt="Selfie absen">
+                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="w-24 h-24 rounded-2xl object-cover mx-auto mb-4 border-2 border-green-500/40 shadow-md" alt="Selfie absen" x-on:error="$el.style.display='none'">
                 <button @click="showResult=false; window.location.reload()"
                         class="w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition"
                         style="background:linear-gradient(135deg,#059669,#06b6d4);color:#fff;">
@@ -439,7 +439,7 @@
                     <div class="flex items-center gap-4">
                         @if(auth()->user()->face_photo_path)
                             <div class="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
-                                <img src="{{ Storage::url(auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar">
+                                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-1.5">
@@ -520,7 +520,7 @@
                         <div class="flex items-center gap-3 p-3 rounded-2xl" style="background:#111827;border:1px solid #1f2937;">
                             @if($att->foto_path)
                             <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-green-500/30">
-                                <img src="{{ Storage::url($att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie Absensi">
+                                <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie Absensi" onerror="this.style.display='none'">
                             </div>
                             @endif
                             <div class="flex-1 min-w-0">
@@ -863,7 +863,7 @@ function absenPage() {
                     this.resultMessage     = data.message;
                     this.resultCheckinTime = data.attendance?.checked_in_at || '';
                     this.resultDistance    = data.attendance?.jarak_meter || '';
-                    this.resultFotoUrl     = data.foto_url || '';
+                    this.resultFotoUrl     = this.capturedPhoto || data.foto_url || '';
                     this.showResult = true;
                 } else {
                     this.resultSuccess = false;

@@ -80,7 +80,7 @@
             <!-- Selfie Thumbnail -->
             @if($att->foto_path)
             <div class="w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-800 ring-1 ring-cyan-500/30">
-                <img src="{{ Storage::url($att->foto_path) }}" class="w-full h-full object-cover" alt="Foto selfie">
+                <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Foto selfie" onerror="this.style.display='none'">
             </div>
             @else
             <div class="w-16 h-16 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 text-gray-600">

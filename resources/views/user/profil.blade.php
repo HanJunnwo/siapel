@@ -39,7 +39,7 @@
     <div class="rounded-3xl p-6 mb-5 text-center" style="background:#0f172a;border:1px solid #1e293b;">
         <div class="relative w-20 h-20 mx-auto mb-3">
             @if(auth()->user()->face_photo_path)
-                <img src="{{ Storage::url(auth()->user()->face_photo_path) }}" class="w-20 h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah Terdaftar">
+                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-20 h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
             @else
                 <div class="w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-2xl font-bold mx-auto shadow-lg">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}

@@ -19,47 +19,44 @@ Route::get('/', function () {
 
 // ─── Auth Routes ──────────────────────────────────────────────────────────────
 Route::middleware(['guest', 'cleanup.interns'])->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register/pegawai', [AuthController::class, 'registerPegawai'])->name('register.pegawai');
-    Route::post('/register/pemagang', [AuthController::class, 'registerPemagang'])->name('register.pemagang');
+    Route::get('/login',               [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',              [AuthController::class, 'login']);
+    Route::get('/register',            [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register/pegawai',   [AuthController::class, 'registerPegawai'])->name('register.pegawai');
+    Route::post('/register/pemagang',  [AuthController::class, 'registerPemagang'])->name('register.pemagang');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // ─── User Routes ──────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(function () {
-    Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
-    Route::post('/absen', [AttendanceController::class, 'store'])->name('absen.store');
-    Route::get('/riwayat', [AttendanceController::class, 'riwayat'])->name('riwayat');
+    Route::get('/dashboard',          [UserController::class, 'dashboard'])->name('dashboard');
+    Route::get('/agenda',             [UserController::class, 'agenda'])->name('agenda');
+    Route::get('/riwayat',            [UserController::class, 'riwayat'])->name('riwayat');
+    Route::get('/profil',             [UserController::class, 'profil'])->name('profil');
+    Route::post('/face/register',     [UserController::class, 'registerFace'])->name('face.register');
+    Route::post('/absen',             [AttendanceController::class, 'store'])->name('absen');
+    Route::get('/absen/riwayat',      [AttendanceController::class, 'riwayat'])->name('absen.riwayat');
 });
 
 // ─── Admin Routes ─────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard',          [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/rekap',              [AdminController::class, 'rekap'])->name('rekap');
+    Route::get('/rekap/export',       [AdminController::class, 'exportRekap'])->name('rekap.export');
+    Route::delete('/rekap/{id}',      [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
 
-    // Hari Penting
-    Route::resource('/hari-penting', ImportantDayController::class)->names([
-        'index'   => 'hari-penting.index',
-        'create'  => 'hari-penting.create',
-        'store'   => 'hari-penting.store',
-        'show'    => 'hari-penting.show',
-        'edit'    => 'hari-penting.edit',
-        'update'  => 'hari-penting.update',
-        'destroy' => 'hari-penting.destroy',
-    ]);
+    Route::get('/pemagang',           [AdminController::class, 'pemagang'])->name('pemagang');
+    Route::delete('/pemagang/{id}',   [AdminController::class, 'deletePemagang'])->name('pemagang.delete');
 
-    // Pemagang
-    Route::get('/pemagang', [AdminController::class, 'pemagang'])->name('pemagang');
-    Route::delete('/pemagang/{user}', [AdminController::class, 'deletePemagang'])->name('pemagang.delete');
+    Route::get('/pengaturan',         [AdminController::class, 'pengaturan'])->name('pengaturan');
+    Route::post('/pengaturan',        [AdminController::class, 'updatePengaturan'])->name('pengaturan.update');
 
-    // Pengaturan
-    Route::get('/pengaturan', [AdminController::class, 'pengaturan'])->name('pengaturan');
-    Route::post('/pengaturan', [AdminController::class, 'updatePengaturan'])->name('pengaturan.update');
-
-    // Rekap Absensi
-    Route::get('/rekap', [AdminController::class, 'rekap'])->name('rekap');
-    Route::get('/rekap/export', [AdminController::class, 'exportRekap'])->name('rekap.export');
-    Route::delete('/rekap/{attendance}', [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
+    // Kalender Hari Penting – CRUD
+    Route::get('/hari-penting',           [ImportantDayController::class, 'index'])->name('hari-penting.index');
+    Route::get('/hari-penting/create',    [ImportantDayController::class, 'create'])->name('hari-penting.create');
+    Route::post('/hari-penting',          [ImportantDayController::class, 'store'])->name('hari-penting.store');
+    Route::get('/hari-penting/{id}/edit', [ImportantDayController::class, 'edit'])->name('hari-penting.edit');
+    Route::put('/hari-penting/{id}',      [ImportantDayController::class, 'update'])->name('hari-penting.update');
+    Route::delete('/hari-penting/{id}',   [ImportantDayController::class, 'destroy'])->name('hari-penting.destroy');
 });

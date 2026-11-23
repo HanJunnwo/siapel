@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AppSetting;
 use App\Models\Attendance;
 use App\Models\ImportantDay;
+use App\Services\FaceVerificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 class AttendanceController extends Controller
 {
     /**
-     * Simpan absensi baru via AJAX dengan validasi kamera live & geofencing Haversine backend.
+     * Simpan absensi baru via AJAX — validasi kamera live, face similarity & geofencing Haversine backend.
      */
     public function store(Request $request)
     {
@@ -21,196 +22,198 @@ class AttendanceController extends Controller
             'jenis'            => 'required|in:apel,hari_penting,harian',
             'latitude'         => 'required|numeric|between:-90,90',
             'longitude'        => 'required|numeric|between:-180,180',
-            'foto'             => 'required|string',
             'important_day_id' => 'nullable|exists:important_days,id',
         ]);
 
-        $user = auth()->user();
-        $now = Carbon::now('Asia/Jakarta');
-        $todayDate = $now->toDateString();
-        $currentTime = $now->format('H:i');
-        $dayOfWeek = $now->dayOfWeekIso; // 1 = Senin
+        $fotoRaw = $request->input('photo') ?? $request->input('foto');
+        if (empty($fotoRaw)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Foto selfie wajib disertakan. Pastikan izin kamera aktif saat melakukan absensi.',
+            ], 422);
+        }
 
-        // 1. Validasi Hak Akses Role
+        $user        = auth()->user();
+        $now         = Carbon::now('Asia/Jakarta');
+        $todayDate   = $now->toDateString();
+        $currentTime = $now->format('H:i');
+        $dayOfWeek   = $now->dayOfWeekIso; // 1=Senin … 7=Minggu
+
+        // ── 1. Validasi Hak Akses Role ──────────────────────────────────────
         if ($request->jenis === 'harian' && $user->isPegawai()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Pegawai ASN tidak memiliki akses absen harian di sistem ini (absensi ASN dikelola terpisah).',
+                'message' => 'Pegawai ASN tidak memiliki akses absen harian. Absensi harian ASN dikelola secara terpisah.',
             ], 403);
         }
 
-        // 2. Validasi Jadwal Real-time WIB di Sisi Backend
-        $apelMulai = AppSetting::get('apel_jam_mulai', '07:30');
+        // ── 2. Validasi Jadwal Real-time WIB (Backend) ─────────────────────
+        $apelMulai   = AppSetting::get('apel_jam_mulai',   '07:30');
         $apelSelesai = AppSetting::get('apel_jam_selesai', '08:00');
 
         if ($request->jenis === 'apel') {
             if ($dayOfWeek !== 1 || $currentTime < $apelMulai || $currentTime > $apelSelesai) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Absen Apel Pagi hanya dibuka pada hari Senin pukul {$apelMulai} - {$apelSelesai} WIB.",
+                    'message' => "Absen Apel Pagi hanya dibuka hari Senin pukul {$apelMulai}–{$apelSelesai} WIB.",
                 ], 422);
             }
         } elseif ($request->jenis === 'hari_penting') {
             if (!$request->important_day_id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'ID Acara Hari Penting wajib disertakan.',
-                ], 422);
+                return response()->json(['success' => false, 'message' => 'ID Acara Hari Penting wajib disertakan.'], 422);
             }
-
-            $hariPenting = ImportantDay::where('id', $request->important_day_id)
-                ->whereDate('tanggal', $todayDate)
-                ->first();
-
-            if (!$hariPenting) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Jadwal Hari Penting tidak ditemukan untuk hari ini.',
-                ], 422);
+            $hp = ImportantDay::where('id', $request->important_day_id)->whereDate('tanggal', $todayDate)->first();
+            if (!$hp) {
+                return response()->json(['success' => false, 'message' => 'Jadwal Hari Penting tidak ditemukan untuk hari ini.'], 422);
             }
-
-            if ($hariPenting->target_user === 'pegawai_saja' && !$user->isPegawai()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Absensi acara ini khusus untuk Pegawai ASN.',
-                ], 403);
+            if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
+                return response()->json(['success' => false, 'message' => 'Acara ini khusus untuk Pegawai ASN.'], 403);
             }
-
-            $hpMulai = substr($hariPenting->jam_mulai, 0, 5);
-            $hpSelesai = substr($hariPenting->jam_selesai, 0, 5);
+            $hpMulai   = substr($hp->jam_mulai,   0, 5);
+            $hpSelesai = substr($hp->jam_selesai, 0, 5);
             if ($currentTime < $hpMulai || $currentTime > $hpSelesai) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Absen acara ini hanya dibuka pukul {$hpMulai} - {$hpSelesai} WIB.",
+                    'message' => "Absen acara ini hanya dibuka pukul {$hpMulai}–{$hpSelesai} WIB.",
                 ], 422);
             }
         } elseif ($request->jenis === 'harian') {
-            $isWeekday = in_array($dayOfWeek, [1, 2, 3, 4, 5]);
-            $jamHarianMulai = AppSetting::get('jam_absen_harian_mulai', '08:00');
-            $jamHarianSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
-
-            if (!$isWeekday) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Absen harian hanya aktif pada hari kerja (Senin - Jumat).',
-                ], 422);
+            if (!in_array($dayOfWeek, [1, 2, 3, 4, 5])) {
+                return response()->json(['success' => false, 'message' => 'Absen harian hanya aktif hari kerja (Senin–Jumat).'], 422);
             }
-
+            $jamMulai   = AppSetting::get('jam_absen_harian_mulai',   '08:00');
+            $jamSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
             if ($dayOfWeek === 1 && $currentTime <= $apelSelesai) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Pada hari Senin, absen harian dibuka setelah Apel Pagi ({$apelSelesai} WIB).",
+                    'message' => "Hari Senin, absen harian dibuka setelah Apel Pagi ({$apelSelesai} WIB).",
                 ], 422);
             }
-
-            if ($currentTime < $jamHarianMulai || $currentTime > $jamHarianSelesai) {
+            if ($currentTime < $jamMulai || $currentTime > $jamSelesai) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Jam absen harian dibuka pukul {$jamHarianMulai} - {$jamHarianSelesai} WIB.",
+                    'message' => "Jam absen harian: {$jamMulai}–{$jamSelesai} WIB. Saat ini di luar jam absen.",
                 ], 422);
             }
         }
 
-        // 3. Validasi Anti-Duplikasi Hari yang Sama
-        $cekQuery = Attendance::where('user_id', $user->id)
+        // ── 3. Anti-Duplikasi ──────────────────────────────────────────────
+        $dup = Attendance::where('user_id', $user->id)
             ->where('jenis', $request->jenis)
             ->whereDate('tanggal', $todayDate);
-
         if ($request->jenis === 'hari_penting') {
-            $cekQuery->where('important_day_id', $request->important_day_id);
+            $dup->where('important_day_id', $request->important_day_id);
         }
-
-        if ($cekQuery->exists()) {
+        if ($dup->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda sudah melakukan absensi untuk jadwal ini hari ini.',
+                'message' => 'Anda sudah tercatat hadir untuk jadwal ini hari ini.',
             ], 422);
         }
 
-        // 4. Validasi Geofencing Backend (Rumus Haversine Anti-Curang)
-        $officeLat = (float) AppSetting::get('kantor_lat', 3.5952);
-        $officeLng = (float) AppSetting::get('kantor_lng', 98.6722);
+        // ── 4. Validasi Geofencing Haversine (Backend Anti-Curang) ─────────
+        $officeLat = (float) AppSetting::get('kantor_lat',     3.5952);
+        $officeLng = (float) AppSetting::get('kantor_lng',    98.6722);
         $maxRadius = (float) AppSetting::get('radius_maksimal', 50);
 
-        $jarak = $this->haversineDistance(
+        $jarak = $this->haversine(
             (float) $request->latitude,
             (float) $request->longitude,
-            $officeLat,
-            $officeLng
+            $officeLat, $officeLng
         );
 
         if ($jarak > $maxRadius) {
-            $jarakDisplay = number_format($jarak, 1, ',', '.');
+            $jarakFmt = number_format($jarak, 0, ',', '.');
             return response()->json([
                 'success' => false,
-                'message' => "Gagal Absen! Anda terdeteksi berada di luar radius kantor ({$jarakDisplay}m dari kantor, batas maksimal {$maxRadius}m). Pastikan GPS akurat dan Anda berada di area Dinas Kominfo Sumut.",
+                'message' => "Absensi ditolak! Anda terdeteksi {$jarakFmt}m dari kantor (batas: {$maxRadius}m). Pastikan GPS akurat dan Anda berada di area kantor Diskominfo Sumut.",
             ], 422);
         }
 
-        // 5. Proses Simpan Foto Selfie Live (Base64 WebP/JPEG)
-        $fotoPath = null;
-        try {
-            $fotoData = $request->foto;
-            // Bersihkan data URL prefix jika ada
-            if (preg_match('/^data:image\/(\w+);base64,/', $fotoData, $type)) {
-                $fotoData = substr($fotoData, strpos($fotoData, ',') + 1);
-                $ext = strtolower($type[1]);
-                if (!in_array($ext, ['webp', 'jpeg', 'jpg', 'png'])) {
-                    $ext = 'webp';
-                }
-            } else {
-                $ext = 'webp';
-            }
-
-            $decoded = base64_decode($fotoData);
-            if ($decoded === false) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Format gambar tidak valid atau gagal didekode.',
-                ], 422);
-            }
-
-            $filename = "absensi/{$user->id}/" . $now->format('Ymd_His') . '_' . Str::random(8) . '.' . $ext;
-            Storage::disk('public')->put($filename, $decoded);
-            $fotoPath = $filename;
-        } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal menyimpan foto selfie: ' . $e->getMessage(),
-            ], 500);
+        // ── 5. Decode Base64 Foto Selfie ──────────────────────────────────
+        $fotoData = $fotoRaw;
+        $ext = 'webp';
+        if (preg_match('/^data:image\/(\w+);base64,/', $fotoData, $m)) {
+            $fotoData = substr($fotoData, strpos($fotoData, ',') + 1);
+            $ext = in_array(strtolower($m[1]), ['webp', 'jpeg', 'jpg', 'png']) ? strtolower($m[1]) : 'webp';
+        }
+        $decoded = base64_decode($fotoData);
+        if ($decoded === false) {
+            return response()->json(['success' => false, 'message' => 'Format gambar selfie tidak valid.'], 422);
         }
 
-        // 6. Simpan Record ke Database
-        $attendance = Attendance::create([
+        // ── 6. Verifikasi Kemiripan Wajah (Face Biometric Check) ───────────
+        $verification = FaceVerificationService::verify($user, $decoded, 45.0);
+        if (!$verification['verified']) {
+            return response()->json([
+                'success'          => false,
+                'message'          => $verification['message'],
+                'face_mismatch'    => true,
+                'similarity_score' => $verification['score'],
+            ], 422);
+        }
+
+        // Jika user belum punya foto wajah terdaftar, daftarkan otomatis sekarang
+        if ($verification['is_first'] ?? false) {
+            $faceDir = 'faces/' . $user->id;
+            Storage::disk('public')->makeDirectory($faceDir);
+            $faceFile = $faceDir . '/face.' . $ext;
+            Storage::disk('public')->put($faceFile, $decoded);
+            $user->update([
+                'face_photo_path'    => $faceFile,
+                'face_registered_at' => $now,
+            ]);
+        }
+
+        // ── 7. Simpan Foto Absensi ke Storage ──────────────────────────────
+        $filename = "absensi/{$user->id}/" . $now->format('Ymd_His') . '_' . Str::random(6) . '.' . $ext;
+        try {
+            Storage::disk('public')->put($filename, $decoded);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => 'Gagal menyimpan foto: ' . $e->getMessage()], 500);
+        }
+
+        // ── 8. Simpan Record ke Database ───────────────────────────────────
+        $att = Attendance::create([
             'user_id'          => $user->id,
             'jenis'            => $request->jenis,
             'tanggal'          => $todayDate,
             'checked_in_at'    => $now,
-            'foto_path'        => $fotoPath,
+            'foto_path'        => $filename,
             'latitude'         => $request->latitude,
             'longitude'        => $request->longitude,
             'jarak_meter'      => round($jarak, 2),
             'important_day_id' => $request->important_day_id,
         ]);
 
+        $jenisLabel = match($request->jenis) {
+            'apel'        => 'Apel Pagi',
+            'harian'      => 'Absen Masuk Harian',
+            'hari_penting'=> 'Hari Penting',
+            default       => ucfirst($request->jenis),
+        };
+
+        $scoreInfo = isset($verification['score']) && !$verification['is_first']
+            ? " · Wajah: {$verification['score']}% cocok"
+            : '';
+
         return response()->json([
             'success'    => true,
-            'message'    => 'Presensi berhasil dicatat! Data Anda telah terverifikasi.',
+            'message'    => "✓ {$jenisLabel} berhasil dicatat pada " . $now->format('H:i:s') . " WIB{$scoreInfo}",
+            'foto_url'   => Storage::url($filename),
             'attendance' => [
-                'id'            => $attendance->id,
-                'jenis'         => $attendance->jenis,
-                'checked_in_at' => $attendance->checked_in_at->format('H:i') . ' WIB',
+                'id'            => $att->id,
+                'jenis'         => $att->jenis,
+                'jenis_label'   => $jenisLabel,
+                'checked_in_at' => $now->format('H:i:s') . ' WIB',
                 'jarak_meter'   => round($jarak, 0) . 'm',
             ],
         ]);
     }
 
-    /**
-     * Tampilkan riwayat absensi user.
-     */
     public function riwayat()
     {
-        $user = auth()->user();
+        $user        = auth()->user();
         $attendances = Attendance::with('importantDay')
             ->where('user_id', $user->id)
             ->orderBy('tanggal', 'desc')
@@ -220,22 +223,12 @@ class AttendanceController extends Controller
         return view('user.riwayat', compact('user', 'attendances'));
     }
 
-    /**
-     * Hitung jarak dua titik koordinat GPS menggunakan Rumus Haversine (hasil dalam meter).
-     */
-    private function haversineDistance(float $lat1, float $lon1, float $lat2, float $lon2): float
+    private function haversine(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
-        $earthRadius = 6371000; // Radius bumi dalam meter
-
-        $latDelta = deg2rad($lat2 - $lat1);
-        $lonDelta = deg2rad($lon2 - $lon1);
-
-        $a = sin($latDelta / 2) * sin($latDelta / 2) +
-             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-             sin($lonDelta / 2) * sin($lonDelta / 2);
-
-        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-
-        return $earthRadius * $c;
+        $R = 6371000;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+        return $R * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

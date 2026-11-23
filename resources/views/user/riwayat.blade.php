@@ -1,87 +1,192 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Riwayat Presensi – SIAPEL Diskominfo Sumut</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        :root { --bg: #090d16; --card: #0f172a; --border: #1e293b; }
+        body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .bottom-nav { background: rgba(13, 17, 23, .95); backdrop-filter: blur(20px); border-top: 1px solid #1f2937; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+        .nav-item span { font-size: .68rem; font-weight: 600; }
+        .nav-center-btn {
+            width: 58px; height: 58px; border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
+            margin-top: -24px;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen pb-28">
 
-@section('title', 'Riwayat Absensi - Siapel')
+<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6">
 
-@section('content')
-<div class="min-h-screen flex flex-col pb-12">
     <!-- Header -->
-    <header class="sticky top-0 z-10 px-4 py-3 flex items-center justify-between border-b border-white/10" style="background: rgba(9,13,22,0.9); backdrop-filter: blur(16px);">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
         <div class="flex items-center gap-3">
-            <a href="{{ route('user.dashboard') }}" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <a href="{{ route('user.dashboard') }}" class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition">
+                <svg class="w-5 h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <div>
-                <h1 class="text-sm font-bold text-white">Riwayat Absensi</h1>
-                <p class="text-[11px] text-slate-400">{{ $user->name }} • {{ ucfirst($user->tipe_user) }}</p>
+                <h1 class="text-xl font-bold text-white">Riwayat Presensi</h1>
+                <p class="text-xs text-gray-400">{{ auth()->user()->name }} · {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}</p>
             </div>
         </div>
-        <a href="{{ route('user.dashboard') }}" class="text-xs text-cyan-400 hover:underline">Dashboard</a>
-    </header>
+        <span class="text-xs px-3 py-1.5 rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+            {{ $attendances->total() }} Catatan
+        </span>
+    </div>
 
-    <div class="flex-1 w-full mx-auto px-4 py-4 space-y-3" style="max-width: 480px;">
-        @if($attendances->isEmpty())
-            <div class="rounded-2xl border border-white/10 p-8 text-center" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-                <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-3">
-                    <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <p class="text-sm font-semibold text-white">Belum Ada Riwayat</p>
-                <p class="text-xs text-slate-400 mt-1">Anda belum memiliki catatan presensi di sistem.</p>
-            </div>
-        @else
-            <div class="space-y-2.5">
-                @foreach($attendances as $att)
-                    <div class="rounded-2xl border border-white/10 p-3.5 flex items-center gap-3.5 transition-all hover:border-white/20" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-                        <!-- Foto Selfie -->
-                        <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-800 border border-white/10 flex-shrink-0">
-                            @if($att->foto_path)
-                                <img src="{{ Storage::url($att->foto_path) }}" alt="Foto Selfie" class="w-full h-full object-cover">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center text-slate-600">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- Info Presensi -->
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-white truncate">
-                                    @if($att->jenis === 'apel')
-                                        Apel Pagi Senin
-                                    @elseif($att->jenis === 'hari_penting')
-                                        {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }}
-                                    @else
-                                        Absen Masuk Harian
-                                    @endif
-                                </span>
-                            </div>
-
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                {{ $att->tanggal->translatedFormat('l, d M Y') }}
-                            </p>
-
-                            <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500">
-                                <span class="text-cyan-400 font-mono font-medium">{{ $att->checked_in_at->format('H:i:s') }} WIB</span>
-                                <span>•</span>
-                                <span class="text-emerald-400">Radius {{ number_format($att->jarak_meter, 0) }}m</span>
-                            </div>
-                        </div>
-
-                        <!-- Badge -->
-                        <div class="flex-shrink-0 text-right">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-                                ✓ Hadir
-                            </span>
-                        </div>
-                    </div>
+    <!-- Filter Form -->
+    <form method="GET" class="flex flex-wrap gap-2.5 mb-6">
+        <div class="flex-1 min-w-[140px]">
+            <select name="bulan" class="w-full rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" style="background:#0f172a;border:1px solid #1e293b;">
+                <option value="">Semua Bulan</option>
+                @foreach(range(1,12) as $m)
+                <option value="{{ $m }}" {{ request('bulan') == $m ? 'selected' : '' }}>
+                    {{ \Carbon\Carbon::create()->month($m)->locale('id')->translatedFormat('F') }}
+                </option>
                 @endforeach
+            </select>
+        </div>
+        <div class="flex-1 min-w-[110px]">
+            <select name="tahun" class="w-full rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" style="background:#0f172a;border:1px solid #1e293b;">
+                @foreach(range(date('Y'), date('Y')-2) as $y)
+                <option value="{{ $y }}" {{ request('tahun', date('Y')) == $y ? 'selected' : '' }}>{{ $y }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg transition" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);">
+            Filter
+        </button>
+    </form>
+
+    <!-- Attendance List / Cards -->
+    <div class="space-y-3 mb-6">
+        @forelse($attendances as $att)
+        @php
+            $jenis = match($att->jenis) {
+                'apel'        => ['label' => 'Apel Pagi',    'color' => '#38bdf8', 'bg' => '#083344'],
+                'harian'      => ['label' => 'Absen Harian', 'color' => '#a78bfa', 'bg' => '#1e1b4b'],
+                'hari_penting'=> ['label' => $att->importantDay?->nama_acara ?? 'Hari Penting', 'color' => '#fbbf24', 'bg' => '#292014'],
+                default       => ['label' => ucfirst($att->jenis), 'color' => '#9ca3af', 'bg' => '#1f2937'],
+            };
+            $checkinWib = \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta');
+        @endphp
+        <div class="rounded-2xl p-4 flex items-center gap-4 transition hover:bg-slate-900/80" style="background:#0f172a;border:1px solid #1e293b;">
+            <!-- Selfie Thumbnail -->
+            @if($att->foto_path)
+            <div class="w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-800 ring-1 ring-cyan-500/30">
+                <img src="{{ Storage::url($att->foto_path) }}" class="w-full h-full object-cover" alt="Foto selfie">
+            </div>
+            @else
+            <div class="w-16 h-16 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 text-gray-600">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            @endif
+
+            <!-- Details -->
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:{{ $jenis['bg'] }};color:{{ $jenis['color'] }};">
+                        {{ $jenis['label'] }}
+                    </span>
+                    <span class="text-xs text-gray-500 hidden sm:inline">
+                        {{ $checkinWib->locale('id')->translatedFormat('l, d F Y') }}
+                    </span>
+                </div>
+                <p class="text-base font-bold text-white leading-tight">{{ $checkinWib->format('H:i:s') }} WIB</p>
+                <p class="text-xs text-gray-400 mt-0.5 sm:hidden">
+                    {{ $checkinWib->locale('id')->translatedFormat('d M Y') }}
+                </p>
+                <p class="text-xs text-gray-500 mt-0.5">
+                    📍 Jarak: {{ $att->jarak_meter ?? 0 }}m dari kantor
+                </p>
             </div>
 
-            <!-- Pagination -->
-            <div class="mt-4">
-                {{ $attendances->links() }}
+            <!-- Status Check Badge -->
+            <div class="flex-shrink-0 text-right">
+                <span class="text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1" style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
+                    ✓ Hadir
+                </span>
             </div>
+        </div>
+        @empty
+        <div class="rounded-3xl p-12 text-center" style="background:#0f172a;border:1px solid #1e293b;">
+            <div class="w-16 h-16 rounded-full bg-gray-800/60 flex items-center justify-center mx-auto mb-3 text-gray-500">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <p class="font-bold text-white text-base">Belum Ada Catatan Absensi</p>
+            <p class="text-xs text-gray-400 mt-1">Riwayat kehadiran Anda akan otomatis tercatat dan tersimpan di sini.</p>
+        </div>
+        @endforelse
+    </div>
+
+    <!-- Pagination -->
+    @if($attendances->hasPages())
+    <div class="flex justify-center gap-2 mt-6">
+        @if($attendances->onFirstPage())
+            <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-600 bg-gray-900 border border-gray-800">← Sebelumnya</span>
+        @else
+            <a href="{{ $attendances->previousPageUrl() }}" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-cyan-400 bg-gray-900 border border-gray-800 hover:bg-gray-800 transition">← Sebelumnya</a>
+        @endif
+        <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-400 bg-gray-900 border border-gray-800">
+            Hal. {{ $attendances->currentPage() }} dari {{ $attendances->lastPage() }}
+        </span>
+        @if($attendances->hasMorePages())
+            <a href="{{ $attendances->nextPageUrl() }}" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-cyan-400 bg-gray-900 border border-gray-800 hover:bg-gray-800 transition">Selanjutnya →</a>
+        @else
+            <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-600 bg-gray-900 border border-gray-800">Selanjutnya →</span>
         @endif
     </div>
+    @endif
+
 </div>
-@endsection
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+    <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
+        <!-- Beranda -->
+        <a href="{{ route('user.dashboard') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Beranda</span>
+        </a>
+
+        <!-- Agenda -->
+        <a href="{{ route('user.agenda') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>Agenda</span>
+        </a>
+
+        <!-- Absen Center Button -->
+        <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
+            <a href="{{ route('user.dashboard') }}" class="nav-center-btn">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                    <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+                </svg>
+            </a>
+            <span class="text-xs font-bold text-cyan-400">Absen</span>
+        </div>
+
+        <!-- Riwayat Active -->
+        <a href="{{ route('user.riwayat') }}" class="nav-item text-cyan-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Riwayat</span>
+        </a>
+
+        <!-- Profil -->
+        <a href="{{ route('user.profil') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Profil</span>
+        </a>
+    </div>
+</nav>
+
+</body>
+</html>

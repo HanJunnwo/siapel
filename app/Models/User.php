@@ -23,6 +23,8 @@ class User extends Authenticatable
         'tanggal_mulai_magang',
         'tanggal_selesai_magang',
         'password',
+        'face_photo_path',
+        'face_registered_at',
     ];
 
     protected $hidden = [
@@ -33,10 +35,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at'     => 'datetime',
-            'password'              => 'hashed',
-            'tanggal_mulai_magang'  => 'date',
+            'email_verified_at'      => 'datetime',
+            'password'               => 'hashed',
+            'tanggal_mulai_magang'   => 'date',
             'tanggal_selesai_magang' => 'date',
+            'face_registered_at'     => 'datetime',
         ];
     }
 
@@ -64,6 +67,11 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function hasFaceRegistered(): bool
+    {
+        return !empty($this->face_photo_path);
+    }
+
     /**
      * Hitung sisa hari magang (hari kalender).
      */
@@ -73,7 +81,7 @@ class User extends Authenticatable
             return null;
         }
 
-        $today = Carbon::today('Asia/Jakarta');
+        $today   = Carbon::today('Asia/Jakarta');
         $selesai = $this->tanggal_selesai_magang;
 
         if ($selesai->lt($today)) {

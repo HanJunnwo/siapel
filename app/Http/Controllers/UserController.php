@@ -7,40 +7,28 @@ use App\Models\Attendance;
 use App\Models\ImportantDay;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    /**
-     * Tampilkan dashboard utama absensi untuk user (Pegawai / Pemagang).
-     */
     public function dashboard()
     {
-        $user = auth()->user();
-        $now = Carbon::now('Asia/Jakarta');
-        $todayDate = $now->toDateString();
-        $dayOfWeek = $now->dayOfWeekIso; // 1 = Senin, 7 = Minggu
+        $user     = Auth::user();
+        $settings = AppSetting::asArray();
+        $now      = Carbon::now('Asia/Jakarta');
+        $todayDate  = $now->toDateString();
         $currentTime = $now->format('H:i');
-
-        // Ambil konfigurasi sistem
-        $settings = [
-            'kantor_lat'               => (float) AppSetting::get('kantor_lat', 3.5952),
-            'kantor_lng'               => (float) AppSetting::get('kantor_lng', 98.6722),
-            'radius_maksimal'          => (int) AppSetting::get('radius_maksimal', 50),
-            'jam_absen_harian_mulai'   => AppSetting::get('jam_absen_harian_mulai', '08:00'),
-            'jam_absen_harian_selesai' => AppSetting::get('jam_absen_harian_selesai', '09:00'),
-            'apel_jam_mulai'           => AppSetting::get('apel_jam_mulai', '07:30'),
-            'apel_jam_selesai'         => AppSetting::get('apel_jam_selesai', '08:00'),
-        ];
+        $dayOfWeek   = $now->dayOfWeek; // 0=Sun, 1=Mon ... 6=Sat
 
         $activeSchedules = [];
 
         // ── 1. Absen Apel Pagi (jenis = 'apel') ──────────────────────────────
-        // Berlaku untuk Pegawai dan Pemagang setiap hari Senin jam 07:30 - 08:00 WIB
-        $apelMulai = $settings['apel_jam_mulai'];
+        $apelMulai   = $settings['apel_jam_mulai'];
         $apelSelesai = $settings['apel_jam_selesai'];
-        $isMonday = ($dayOfWeek === 1);
-        $isApelTime = ($currentTime >= $apelMulai && $currentTime <= $apelSelesai);
-        $sudahApel = Attendance::where('user_id', $user->id)
+        $isMonday    = ($dayOfWeek === 1);
+        $isApelTime  = ($currentTime >= $apelMulai && $currentTime <= $apelSelesai);
+        $sudahApel   = Attendance::where('user_id', $user->id)
             ->where('jenis', 'apel')
             ->whereDate('tanggal', $todayDate)
             ->exists();
@@ -57,19 +45,17 @@ class UserController extends Controller
             ];
         }
 
-        // ── 2. Absen Hari Penting (jenis = 'hari_penting') ────────────────────
-        // Mengacu pada kalender acara yang dikelola Admin
+        // ── 2. Absen Hari Penting (jenis = 'hari_penting') ───────────────────
         $hariPentingList = ImportantDay::whereDate('tanggal', $todayDate)->get();
         foreach ($hariPentingList as $hp) {
-            // Jika target_user adalah 'pegawai_saja' dan user bukan pegawai, sembunyikan
             if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
                 continue;
             }
 
-            $hpMulai = substr($hp->jam_mulai, 0, 5);
+            $hpMulai   = substr($hp->jam_mulai, 0, 5);
             $hpSelesai = substr($hp->jam_selesai, 0, 5);
-            $isHpTime = ($currentTime >= $hpMulai && $currentTime <= $hpSelesai);
-            $sudahHp = Attendance::where('user_id', $user->id)
+            $isHpTime  = ($currentTime >= $hpMulai && $currentTime <= $hpSelesai);
+            $sudahHp   = Attendance::where('user_id', $user->id)
                 ->where('jenis', 'hari_penting')
                 ->where('important_day_id', $hp->id)
                 ->whereDate('tanggal', $todayDate)
@@ -87,14 +73,12 @@ class UserController extends Controller
             ];
         }
 
-        // ── 3. Absen Harian (jenis = 'harian') ───────────────────────────────
-        // KHUSUS Pemagang saja! Pegawai TIDAK memiliki fitur absen harian
+        // ── 3. Absen Harian (jenis = 'harian') – KHUSUS Pemagang ─────────────
         if ($user->isPemagang()) {
-            $jamHarianMulai = $settings['jam_absen_harian_mulai'];
+            $jamHarianMulai   = $settings['jam_absen_harian_mulai'];
             $jamHarianSelesai = $settings['jam_absen_harian_selesai'];
-            $isWeekday = in_array($dayOfWeek, [1, 2, 3, 4, 5]);
+            $isWeekday        = in_array($dayOfWeek, [1, 2, 3, 4, 5]);
 
-            // Jika hari Senin, harian aktif setelah jam apel berakhir
             $isValidHarianTime = false;
             if ($isWeekday) {
                 if ($dayOfWeek === 1) {
@@ -122,18 +106,103 @@ class UserController extends Controller
             }
         }
 
-        // Cek apakah ada jadwal yang sedang aktif dan belum diabsen
         $canAbsenNow = collect($activeSchedules)->contains(function ($s) {
             return ($s['is_active'] ?? false) && !($s['sudah_absen'] ?? false);
         });
 
-        // Riwayat absensi user hari ini
         $todayAttendances = Attendance::with('importantDay')
             ->where('user_id', $user->id)
             ->whereDate('tanggal', $todayDate)
             ->orderBy('checked_in_at', 'desc')
             ->get();
 
-        return view('user.dashboard', compact('user', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'settings'));
+        return view('user.dashboard', compact(
+            'user', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'settings'
+        ));
+    }
+
+    public function riwayat(Request $request)
+    {
+        $user  = Auth::user();
+        $query = Attendance::with('importantDay')
+            ->where('user_id', $user->id)
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('checked_in_at', 'desc');
+
+        if ($request->filled('bulan')) {
+            $query->whereMonth('tanggal', $request->bulan);
+        }
+        if ($request->filled('tahun')) {
+            $query->whereYear('tanggal', $request->tahun);
+        } else {
+            $query->whereYear('tanggal', Carbon::now('Asia/Jakarta')->year);
+        }
+
+        $attendances = $query->paginate(20)->withQueryString();
+
+        return view('user.riwayat', compact('user', 'attendances'));
+    }
+
+    public function profil()
+    {
+        $user = Auth::user();
+        return view('user.profil', compact('user'));
+    }
+
+    public function agenda()
+    {
+        $user         = Auth::user();
+        $today        = Carbon::today('Asia/Jakarta');
+        $upcomingDays = ImportantDay::whereDate('tanggal', '>=', $today)
+            ->orderBy('tanggal', 'asc')
+            ->get();
+        $pastDays     = ImportantDay::whereDate('tanggal', '<', $today)
+            ->orderBy('tanggal', 'desc')
+            ->limit(10)
+            ->get();
+        $settings     = AppSetting::asArray();
+
+        return view('user.agenda', compact('user', 'upcomingDays', 'pastDays', 'settings'));
+    }
+
+    /**
+     * Simpan foto wajah referensi user (face registration).
+     */
+    public function registerFace(Request $request)
+    {
+        $request->validate([
+            'photo' => 'required|string',
+        ]);
+
+        $user = Auth::user();
+
+        $base64 = $request->input('photo');
+        $base64 = preg_replace('#^data:image/\w+;base64,#i', '', $base64);
+        $imageData = base64_decode($base64);
+
+        if (!$imageData) {
+            return response()->json(['success' => false, 'message' => 'Data foto tidak valid.'], 422);
+        }
+
+        // Hapus foto lama jika ada
+        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
+            Storage::disk('public')->delete($user->face_photo_path);
+        }
+
+        $dir      = 'faces/' . $user->id;
+        $filename = 'face.webp';
+        Storage::disk('public')->makeDirectory($dir);
+        Storage::disk('public')->put($dir . '/' . $filename, $imageData);
+
+        $user->update([
+            'face_photo_path'    => $dir . '/' . $filename,
+            'face_registered_at' => Carbon::now('Asia/Jakarta'),
+        ]);
+
+        return response()->json([
+            'success'   => true,
+            'message'   => 'Wajah berhasil didaftarkan sebagai data biometrik Anda.',
+            'face_url'  => Storage::url($dir . '/' . $filename),
+        ]);
     }
 }

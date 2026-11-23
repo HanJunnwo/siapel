@@ -1,567 +1,918 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Absensi – SIAPEL Diskominfo Sumut</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        :root {
+            --bg: #090d16;
+            --card: #111827;
+            --border: #1f2937;
+            --cyan: #06b6d4;
+            --teal: #14b8a6;
+            --red: #ef4444;
+            --green: #22c55e;
+            --amber: #f59e0b;
+        }
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+            color: #f3f4f6;
+            min-height: 100dvh;
+        }
 
-@section('title', 'Dashboard Absensi - Siapel Kominfo Sumut')
+        /* ── CLOCK ──────────────────────────────────────────────────── */
+        .clock-h { font-size: clamp(3.2rem, 12vw, 4.8rem); font-weight: 800; letter-spacing: -3px; line-height: 1; }
+        .clock-s { font-size: clamp(1.4rem, 5vw, 2.2rem); font-weight: 600; color: #6b7280; vertical-align: super; margin-left: 2px; }
 
-@section('content')
-<div class="min-h-screen flex flex-col pb-12">
+        /* ── STEP CHIPS ─────────────────────────────────────────────── */
+        .chip { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1.5px solid; flex: 1; min-width: 0; transition: all .2s; }
+        .chip-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; }
 
-    <!-- Top App Bar (Mobile-First) -->
-    <header class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between border-b border-white/10" style="background: rgba(9,13,22,0.92); backdrop-filter: blur(20px);">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
-                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                </svg>
-            </div>
+        /* ── BOTTOM NAV ─────────────────────────────────────────────── */
+        .bottom-nav {
+            background: rgba(13, 17, 23, .95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 6px 10px; cursor: pointer; text-decoration: none; transition: color .15s;
+        }
+        .nav-item span { font-size: .68rem; font-weight: 600; }
+        .nav-center-btn {
+            width: 58px; height: 58px; border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
+            margin-top: -24px;
+            position: relative;
+            transition: transform .15s, box-shadow .15s;
+        }
+        .nav-center-btn:active { transform: scale(.93); }
+
+        /* ── LIVENESS OVERLAY ───────────────────────────────────────── */
+        #liveness-overlay {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; flex-direction: column;
+        }
+        #liveness-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        #liveness-canvas { display: none; }
+        .camera-corners::before, .camera-corners::after,
+        .camera-corners span::before, .camera-corners span::after {
+            content: ''; position: absolute; width: 48px; height: 48px; border-color: var(--cyan); border-style: solid; pointer-events: none;
+        }
+        .camera-corners::before { top: 16px; left: 16px; border-width: 3px 0 0 3px; border-radius: 10px 0 0 0; }
+        .camera-corners::after  { bottom: 16px; right: 16px; border-width: 0 3px 3px 0; border-radius: 0 0 10px 0; }
+        .camera-corners span::before { top: 16px; right: 16px; border-width: 3px 3px 0 0; border-radius: 0 10px 0 0; }
+        .camera-corners span::after  { bottom: 16px; left: 16px; border-width: 0 0 3px 3px; border-radius: 0 0 0 10px; }
+
+        .liveness-dot { width: 8px; height: 8px; border-radius: 50%; background: #374151; transition: all .3s; }
+        .liveness-dot.active { background: var(--cyan); transform: scale(1.3); }
+        .liveness-dot.done   { background: var(--green); }
+
+        /* ── TOAST ──────────────────────────────────────────────────── */
+        #toast {
+            position: fixed; top: 1rem; left: 50%; transform: translateX(-50%) translateY(-120%);
+            z-index: 10000; min-width: 280px; max-width: 380px;
+            padding: 14px 18px; border-radius: 16px;
+            font-size: .85rem; font-weight: 600;
+            display: flex; align-items: flex-start; gap: 10px;
+            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+            opacity: 0; box-shadow: 0 20px 40px rgba(0,0,0,.6);
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        #toast.success { background: #0f2d1a; border: 1px solid #22c55e60; color: #4ade80; }
+        #toast.error   { background: #2d1515; border: 1px solid #ef444460; color: #fca5a5; }
+        #toast.info    { background: #0c1f33; border: 1px solid #38bdf860; color: #7dd3fc; }
+
+        /* ── RESULT OVERLAY ─────────────────────────────────────────── */
+        #result-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, .8); z-index: 9998;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .result-card {
+            background: #111827; border-radius: 28px; padding: 32px 24px;
+            text-align: center; max-width: 360px; width: 90%;
+            border: 1px solid var(--border); box-shadow: 0 25px 60px rgba(0,0,0,.7);
+        }
+
+        /* ── PULSE ──────────────────────────────────────────────────── */
+        @keyframes pulse-ring {
+            0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, .5); }
+            70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .pulse-green { animation: pulse-ring 1.5s infinite; }
+    </style>
+</head>
+<body x-data="absenPage()" x-init="init()" class="text-white">
+
+{{-- ══════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════════════════════ --}}
+<div id="toast" role="alert">
+    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"></svg>
+    <p id="toast-msg" class="leading-relaxed"></p>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════
+     SUCCESS / FAIL RESULT MODAL OVERLAY
+══════════════════════════════════════════════════════════ --}}
+<div id="result-overlay" x-show="showResult" x-cloak @click.self="showResult=false">
+    <div class="result-card" x-show="showResult" x-transition>
+        <!-- Success Case -->
+        <template x-if="resultSuccess">
             <div>
-                <span class="font-extrabold text-white text-sm tracking-tight">Siapel</span>
-                <span class="text-[10px] text-cyan-400 ml-1 font-mono">Sumut</span>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <a href="{{ route('user.riwayat') }}" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-1.5 text-xs">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span class="hidden sm:inline">Riwayat</span>
-            </a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-all" title="Keluar">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center pulse-green"
+                     style="background:#14532d;border:2px solid #22c55e;">
+                    <svg class="w-10 h-10 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-1">Absensi Berhasil!</h3>
+                <p class="text-sm text-gray-300 mb-4" x-text="resultMessage"></p>
+                <div class="rounded-2xl p-3.5 mb-4 text-left" style="background:#0a2014;border:1px solid #22c55e35;">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="text-gray-400">Waktu Tercatat:</span>
+                        <span class="text-green-400 font-bold" x-text="resultCheckinTime"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-gray-400">Jarak Lokasi:</span>
+                        <span class="text-green-400 font-bold" x-text="resultDistance"></span>
+                    </div>
+                </div>
+                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="w-24 h-24 rounded-2xl object-cover mx-auto mb-4 border-2 border-green-500/40 shadow-md" alt="Selfie absen">
+                <button @click="showResult=false; window.location.reload()"
+                        class="w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition"
+                        style="background:linear-gradient(135deg,#059669,#06b6d4);color:#fff;">
+                    Selesai & Muat Ulang
                 </button>
-            </form>
-        </div>
-    </header>
-
-    <!-- Main Container: max-w-480px di tengah layar desktop, full-width di HP -->
-    <div class="flex-1 w-full mx-auto px-4 py-4 space-y-3.5" style="max-width: 480px;">
-
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <!-- BLOK 1: HEADER PROFIL                                               -->
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <div class="rounded-2xl border border-white/10 shadow-xl p-4 relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-cyan-500/10 rounded-full blur-xl pointer-events-none"></div>
-
-            <div class="flex items-center gap-3">
-                <!-- Avatar Inisial -->
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 border border-cyan-400/30 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/10">
-                    <span class="text-base font-extrabold text-cyan-300">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                </div>
-
-                <!-- Info User -->
-                <div class="flex-1 min-w-0">
-                    <p class="font-bold text-white text-sm truncate leading-snug">{{ $user->name }}</p>
-                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-                        @if($user->isPegawai())
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
-                                ASN Pegawai
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                                Pemagang
-                            </span>
-                            @if($user->sisaHariMagang() !== null)
-                                <span class="text-[10px] font-semibold text-amber-400 bg-amber-400/10 px-1.5 py-0.5 rounded-md border border-amber-400/20">
-                                    Sisa {{ $user->sisaHariMagang() }} hari
-                                </span>
-                            @endif
-                        @endif
-                        <span class="text-[11px] text-slate-400 truncate max-w-[120px]">{{ $user->bidang }}</span>
-                    </div>
-                </div>
-
-                <!-- Jam Server WIB Real-Time -->
-                <div x-data="serverClock()" x-init="init()" class="text-right flex-shrink-0 pl-2">
-                    <div class="flex items-center justify-end gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <p x-text="time" class="text-cyan-400 font-mono font-extrabold text-sm tabular-nums tracking-wider"></p>
-                    </div>
-                    <p class="text-[10px] font-semibold text-slate-400 mt-0.5 uppercase tracking-wider">WIB</p>
-                </div>
             </div>
-        </div>
-
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <!-- BLOK 2: STATUS LOKASI & JADWAL AKTIF                               -->
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <div
-            x-data="locationTracker()"
-            x-init="startTracking()"
-            class="rounded-2xl border border-white/10 shadow-xl p-4 space-y-3"
-            style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);"
-        >
-            <!-- GPS Radius Indicator Pill -->
-            <div class="flex items-center justify-between">
-                <div
-                    :class="inRadius ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/40 bg-rose-400/10 text-rose-300'"
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all shadow-sm"
-                >
-                    <div :class="inRadius ? 'bg-emerald-400' : 'bg-rose-400'" class="w-2 h-2 rounded-full animate-pulse"></div>
-                    <span x-text="gpsStatusText"></span>
-                </div>
-
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </template>
+        <!-- Error / Mismatch Case -->
+        <template x-if="!resultSuccess">
+            <div>
+                <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center"
+                     style="background:#2d1515;border:2px solid #ef4444;">
+                    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
-                    <span>Maks. {{ $settings['radius_maksimal'] }}m</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-1">Absensi Gagal</h3>
+                <p class="text-sm text-red-300 mb-5 leading-relaxed" x-text="resultMessage"></p>
+                <button @click="showResult=false"
+                        class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:bg-gray-700"
+                        style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;">
+                    Coba Lagi
+                </button>
+            </div>
+        </template>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════
+     LIVENESS CAMERA OVERLAY (Mirip Battuta HRIS Gambar 1)
+══════════════════════════════════════════════════════════ --}}
+<div id="liveness-overlay" x-show="showLiveness" x-cloak>
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between px-4 py-3 flex-shrink-0" style="background:rgba(0,0,0,.85);border-bottom:1px solid rgba(255,255,255,.08);">
+        <button @click="closeLiveness()" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/10 transition"
+                style="background:rgba(255,255,255,.1);">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div class="text-center">
+            <p class="text-sm font-bold text-white" x-text="livenessTitle"></p>
+            <p class="text-xs text-cyan-400 font-mono mt-0.5" x-text="clockH+':'+clockM+':'+clockS + ' WIB'"></p>
+        </div>
+        <div class="w-10"></div>
+    </div>
+
+    <!-- Instruction Banner (dengan tombol arrow kanan untuk lewati/lanjut cepat) -->
+    <div class="px-4 py-2.5 flex-shrink-0" style="background:rgba(0,0,0,.85);">
+        <div class="flex items-center gap-3 rounded-2xl px-4 py-3" style="background:#1a1f29;border:1px solid rgba(6,182,212,.35);">
+            <!-- Clickable Arrow button to advance step immediately -->
+            <button @click="advanceLiveness()"
+                    title="Klik untuk langsung lanjut ke gerakan berikutnya"
+                    class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition hover:scale-105 active:scale-95"
+                    style="background:rgba(6,182,212,.2);border:1px solid rgba(6,182,212,.4);">
+                <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+            </button>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-white leading-tight"
+                   x-text="livenessStep < livenessInstructions.length ? livenessInstructions[livenessStep].title : 'Memproses foto...'"></p>
+                <p class="text-xs text-gray-400 mt-0.5"
+                   x-text="livenessStep < livenessInstructions.length ? livenessInstructions[livenessStep].sub : 'Mohon tunggu verifikasi'"></p>
+            </div>
+            <div class="text-right flex-shrink-0">
+                <div class="text-cyan-400 font-black text-xl tabular-nums leading-none" x-show="livenessStep < livenessInstructions.length">
+                    <span x-text="livenessCountdown"></span><span class="text-xs font-normal ml-0.5">s</span>
+                </div>
+                <!-- Progress dots -->
+                <div class="flex gap-1 mt-1.5 justify-end">
+                    <template x-for="(_, i) in livenessInstructions" :key="i">
+                        <div class="liveness-dot" :class="{ active: livenessStep===i, done: livenessStep>i }"></div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Feed Viewfinder -->
+    <div class="flex-1 relative overflow-hidden bg-black">
+        <video id="liveness-video" autoplay playsinline muted></video>
+        <canvas id="liveness-canvas"></canvas>
+        <!-- Corner brackets -->
+        <div class="camera-corners absolute inset-0 pointer-events-none"><span></span></div>
+        <!-- Center face oval guide -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div style="width:210px;height:280px;border-radius:50%;border:2px dashed rgba(6,182,212,.45);box-shadow:0 0 20px rgba(6,182,212,.15) inset;"></div>
+        </div>
+        <!-- Processing Spinner Overlay -->
+        <div x-show="isSubmitting || isRegisteringFace" class="absolute inset-0 flex items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);">
+            <div class="text-center px-4">
+                <svg class="w-14 h-14 text-cyan-400 animate-spin mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                <p class="text-white font-bold text-base" x-text="isRegisteringFace ? 'Mendaftarkan Wajah Biometrik...' : 'Memverifikasi Biometrik & Jarak...'"></p>
+                <p class="text-xs text-gray-400 mt-1">Mohon jangan menutup aplikasi</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Caption Bar -->
+    <div class="flex-shrink-0 px-4 py-3 flex items-center gap-3" style="background:rgba(0,0,0,.85);border-top:1px solid rgba(255,255,255,.08);">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,255,255,.08);">
+            <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <p class="text-xs md:text-sm text-gray-300 leading-relaxed"
+           x-text="livenessStep < livenessInstructions.length
+               ? 'Toleh sesuai instruksi di atas atau klik tombol panah kanan untuk langsung lanjut.'
+               : 'Pengambilan foto selesai, memverifikasi...'"></p>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════
+     RESPONSIVE MAIN CONTAINER (Mobile full-width, Desktop 2-column)
+══════════════════════════════════════════════════════════ --}}
+<div class="min-h-screen flex flex-col justify-between pb-24 md:pb-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-6">
+
+        <!-- Top Bar Desktop/Tablet Header -->
+        <header class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-lg"
+                     style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base md:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                              style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+                            {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-0.5">
+                        {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }} · Diskominfo Prov. Sumatera Utara
+                    </p>
                 </div>
             </div>
 
-            <!-- Kartu Jadwal Hari Ini -->
-            @if(count($activeSchedules) > 0)
-                <div class="space-y-2 pt-1">
-                    @foreach($activeSchedules as $sch)
-                        <div class="p-3 rounded-xl border transition-all {{ $sch['is_active'] && !$sch['sudah_absen'] ? 'bg-cyan-400/10 border-cyan-400/30' : 'bg-white/5 border-white/5 opacity-80' }}">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    @if($sch['jenis'] === 'apel')
-                                        <span class="w-6 h-6 rounded-lg bg-emerald-400/20 text-emerald-400 flex items-center justify-center text-xs">🏛️</span>
-                                    @elseif($sch['jenis'] === 'hari_penting')
-                                        <span class="w-6 h-6 rounded-lg bg-purple-400/20 text-purple-400 flex items-center justify-center text-xs">⭐</span>
-                                    @else
-                                        <span class="w-6 h-6 rounded-lg bg-blue-400/20 text-blue-400 flex items-center justify-center text-xs">📋</span>
-                                    @endif
-                                    <div>
-                                        <p class="text-xs font-bold text-white leading-tight">{{ $sch['label'] }}</p>
-                                        <p class="text-[11px] text-slate-400 mt-0.5">{{ $sch['jam_mulai'] }} - {{ $sch['jam_selesai'] }} WIB</p>
-                                    </div>
-                                </div>
+            <!-- Header Right Badges -->
+            <div class="hidden sm:flex items-center gap-3">
+                @if(auth()->user()->isPemagang())
+                    @php $sisa = auth()->user()->sisaHariMagang(); @endphp
+                    <span class="text-xs px-3 py-1.5 rounded-xl font-semibold"
+                          style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
+                        ⏳ {{ $sisa ?? 0 }} hari lagi
+                    </span>
+                @endif
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
+                     style="background:#111827;border:1px solid #21262d;">
+                    <span class="w-2 h-2 rounded-full bg-green-400 pulse-green"></span>
+                    <span class="text-gray-300">WIB (UTC+7)</span>
+                </div>
+            </div>
+        </header>
 
-                                <div>
-                                    @if($sch['sudah_absen'])
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-2 py-0.5 rounded-full">
-                                            ✓ Sudah Hadir
+        <!-- Responsive Grid Layout: Left Column = Main Terminal, Right Column = Widgets -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- ── LEFT COLUMN: Absensi Terminal ──────────────────── -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="rounded-3xl p-5 md:p-6" style="background:#0f172a;border:1px solid #1e293b;box-shadow:0 20px 40px rgba(0,0,0,.5);">
+
+                    <!-- Clock Section -->
+                    <div class="mb-4">
+                        <div class="flex items-baseline gap-0">
+                            <span class="clock-h text-white font-mono" x-text="clockH + '.' + clockM"></span>
+                            <span class="clock-s font-mono" x-text="'.' + clockS"></span>
+                        </div>
+                        <p class="text-sm font-medium mt-1 text-gray-400">
+                            @if($todayAttendances->count())
+                                <span style="color:#4ade80;font-weight:700;">✓ Sudah absen masuk hari ini</span> · WIB
+                            @else
+                                <span style="color:#94a3b8;">Belum absen masuk</span> · WIB
+                            @endif
+                        </p>
+                    </div>
+
+                    <!-- Step Chips -->
+                    <div class="flex gap-2.5 sm:gap-3 mb-4">
+                        <div class="chip"
+                             :class="inRadius ? 'border-green-500/40 text-green-400' : 'border-red-500/40 text-red-400'"
+                             :style="inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)'">
+                            <div class="chip-num"
+                                 :style="inRadius ? 'background:rgba(34,197,94,.2);color:#4ade80' : 'background:rgba(239,68,68,.2);color:#f87171'">1</div>
+                            <span class="truncate" x-text="isLocating ? 'Cek lokasi...' : (inRadius ? 'Dalam radius' : 'Di luar radius')"></span>
+                        </div>
+                        <div class="chip"
+                             :class="inRadius ? 'border-cyan-500/40 text-cyan-400' : 'border-gray-700 text-gray-500'"
+                             :style="inRadius ? 'background:rgba(6,182,212,.08)' : 'background:rgba(55,65,81,.2)'">
+                            <div class="chip-num"
+                                 :style="inRadius ? 'background:rgba(6,182,212,.2);color:#22d3ee' : 'background:rgba(55,65,81,.5);color:#4b5563'">2</div>
+                            <span class="truncate">Verifikasi wajah</span>
+                        </div>
+                    </div>
+
+                    <!-- Warning Box jika di luar radius -->
+                    <div x-show="!inRadius && distance !== '--'" x-cloak
+                         class="mb-4 rounded-2xl p-4 flex items-start gap-3"
+                         style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);">
+                        <svg class="w-5 h-5 mt-0.5 flex-shrink-0" style="color:#f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <p class="text-sm leading-relaxed" style="color:#fcd34d;">
+                            Anda terdeteksi <strong x-text="distance + ' m'"></strong> dari titik kantor. Batas radius absen <strong>{{ $settings['radius_maksimal'] ?? 50 }} m</strong>. Absensi akan ditolak di luar radius ini.
+                        </p>
+                    </div>
+
+                    <!-- Location Card -->
+                    <div class="mb-5 rounded-2xl overflow-hidden" style="background:#111827;border:1px solid #1f2937;">
+                        <div class="p-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                                     :style="inRadius ? 'background:rgba(20,184,166,.15)' : 'background:rgba(239,68,68,.12)'">
+                                    <svg class="w-5 h-5" :class="inRadius ? 'text-teal-400' : 'text-red-400'"
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-sm text-white">Dinas Kominfo Provinsi Sumatera Utara</p>
+                                    <p class="text-xs text-gray-400 mt-0.5">
+                                        <span x-text="distance === '--' ? 'Mengambil koordinat GPS...' : distance + ' m dari titik kantor'"></span>
+                                        <span x-show="accuracy !== '--'" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
+                                    </p>
+                                    <div class="mt-2.5">
+                                        <span class="text-xs px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1.5"
+                                              :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
+                                                                    (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
+                                                                              : 'background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)')"
+                                              x-text="isLocating ? 'Memperbarui...' : (inRadius ? '✓ Dalam radius kantor' : '✗ Di luar radius kantor')">
                                         </span>
-                                    @elseif($sch['is_active'])
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-300 bg-cyan-400/20 border border-cyan-400/40 px-2 py-0.5 rounded-full animate-pulse">
-                                            🟢 Buka Sekarang
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full">
-                                            🔒 Tertutup
-                                        </span>
-                                    @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="py-3 px-3 rounded-xl bg-white/5 border border-white/5 text-center">
-                    <p class="text-xs text-slate-400">Tidak ada jadwal absensi yang berlaku hari ini.</p>
-                </div>
-            @endif
-        </div>
-
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <!-- BLOK 3: LIVE CAMERA VIEWFINDER (3:4) & TOMBOL AMBIL FOTO & ABSEN   -->
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <div
-            x-data="cameraCapture()"
-            x-init="initCamera()"
-            class="rounded-2xl border border-white/10 shadow-xl p-4 space-y-3"
-            style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);"
-        >
-            <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full" :class="streamReady ? 'bg-emerald-400' : 'bg-slate-500'"></span>
-                    Live Camera Viewfinder
-                </h3>
-                <span class="text-[11px] text-slate-400 font-mono">Anti-Curang WebRTC</span>
-            </div>
-
-            <!-- Viewfinder Bingkai Rasio 3:4 -->
-            <div class="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-white/10 shadow-inner" style="aspect-ratio: 3/4;">
-                <!-- Live Video Feed -->
-                <video
-                    x-show="!capturedImage"
-                    x-ref="video"
-                    class="w-full h-full object-cover transform scale-x-[-1]"
-                    autoplay
-                    playsinline
-                    muted
-                ></video>
-
-                <!-- Hidden Canvas untuk capture & kompresi webp -->
-                <canvas x-ref="canvas" class="hidden"></canvas>
-
-                <!-- Snapshot Image Preview -->
-                <img
-                    x-show="capturedImage"
-                    :src="capturedImage"
-                    class="w-full h-full object-cover"
-                >
-
-                <!-- Overlay Grid & Guide Saat Belum Ambil Foto -->
-                <div x-show="!capturedImage && streamReady" class="absolute inset-0 pointer-events-none">
-                    <!-- Rule-of-thirds grid -->
-                    <div class="absolute inset-0 opacity-20">
-                        <div class="absolute left-1/3 top-0 bottom-0 border-l border-white"></div>
-                        <div class="absolute right-1/3 top-0 bottom-0 border-r border-white"></div>
-                        <div class="absolute top-1/3 left-0 right-0 border-t border-white"></div>
-                        <div class="absolute bottom-1/3 left-0 right-0 border-b border-white"></div>
+                        <div style="border-top:1px solid rgba(255,255,255,.05);">
+                            <button @click="refreshLocation()" :disabled="isLocating"
+                                    class="w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold transition hover:bg-white/5 disabled:opacity-40"
+                                    style="color:#9ca3af;">
+                                <svg class="w-4 h-4" :class="isLocating ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                                </svg>
+                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : 'Perbarui lokasi GPS'"></span>
+                            </button>
+                        </div>
                     </div>
-                    <!-- Oval Face Guide -->
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-64 border-2 border-dashed border-cyan-400/40 rounded-[50%]"></div>
-                    <!-- Live Tag -->
-                    <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 border border-white/10 backdrop-blur-md">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                        <span class="text-[10px] font-bold text-white tracking-wider">LIVE</span>
-                    </div>
-                </div>
 
-                <!-- Indikator Loading Kamera -->
-                <div x-show="!streamReady && !capturedImage" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center space-y-2 bg-slate-950">
-                    <svg class="w-8 h-8 text-cyan-400 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <p class="text-xs text-slate-300 font-medium">Mengaktifkan kamera selfie...</p>
-                    <p class="text-[11px] text-slate-500">Mohon berikan izin akses kamera pada peramban Anda.</p>
-                </div>
-            </div>
-
-            <!-- Jika Foto Sudah Diambil: Form Verifikasi & Kirim -->
-            <div x-show="capturedImage" x-transition class="space-y-3 pt-1">
-                @php
-                    $availableActive = collect($activeSchedules)->filter(fn($s) => $s['is_active'] && !$s['sudah_absen']);
-                @endphp
-
-                @if($availableActive->count() > 1)
+                    <!-- Main Action CTA Button (Smiling Face ID Scanner Icon) -->
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pilih Jenis Absensi</label>
-                        <select x-model="selectedJenis" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 [color-scheme:dark]">
-                            @foreach($availableActive as $sch)
-                                <option value="{{ $sch['jenis'] }}" data-hp-id="{{ $sch['important_day_id'] ?? '' }}">
-                                    {{ $sch['label'] }} ({{ $sch['jam_mulai'] }}-{{ $sch['jam_selesai'] }})
-                                </option>
-                            @endforeach
-                        </select>
+                        @if($canAbsenNow)
+                        <button @click="openLiveness()"
+                                :disabled="!inRadius || isSubmitting || isLocating"
+                                class="w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
+                                :style="(!inRadius || isLocating)
+                                    ? 'background:#1f2937;cursor:not-allowed;opacity:.7;'
+                                    : 'background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);box-shadow:0 8px 24px rgba(6,182,212,.35);'">
+                            <!-- Smiling Face-ID Scanner SVG Icon (Mirip Battuta HRIS) -->
+                            <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+                                <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+                                <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+                                <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
+                                <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
+                                <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+                            </svg>
+                            <span x-text="{{ auth()->user()->hasFaceRegistered() ? 'false' : 'true' }} ? 'Daftarkan Wajah & Masuk' : 'Verifikasi Wajah & Masuk'"></span>
+                        </button>
+                        @else
+                        <div class="w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
+                             style="background:#111827;border:1px dashed #374151;">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            <span>Tidak Ada Sesi Absensi yang Aktif</span>
+                        </div>
+                        @endif
                     </div>
-                @endif
 
-                <div class="flex gap-2">
-                    <button
-                        type="button"
-                        @click="submitAttendance()"
-                        :disabled="isSubmitting"
-                        class="flex-1 py-3.5 rounded-xl font-extrabold text-sm text-slate-900 transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20"
-                        style="background: linear-gradient(135deg, #22d3ee, #06b6d4);"
-                    >
-                        <span x-show="!isSubmitting" class="flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            Kirim & Konfirmasi Presensi
-                        </span>
-                        <span x-show="isSubmitting" class="flex items-center gap-2">
-                            <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            Memverifikasi GPS & Wajah...
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        @click="retake()"
-                        :disabled="isSubmitting"
-                        class="px-4 py-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 transition-all"
-                    >
-                        Ulang
-                    </button>
                 </div>
             </div>
 
-            <!-- Tombol Utama: Ambil Foto & Absen (Disabled Otomatis jika di luar radius atau di luar jam absen) -->
-            <button
-                x-show="!capturedImage"
-                type="button"
-                @click="capture()"
-                :disabled="isCaptureDisabled"
-                :class="isCaptureDisabled ? 'opacity-50 cursor-not-allowed bg-slate-800 text-slate-400 border border-white/5' : 'hover:opacity-90 active:scale-[0.98] shadow-lg shadow-cyan-500/20 text-slate-900 font-extrabold'"
-                class="w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-all"
-                :style="!isCaptureDisabled ? 'background: linear-gradient(135deg, #22d3ee, #06b6d4);' : ''"
-            >
-                <span x-text="buttonLabel"></span>
-            </button>
-        </div>
+            <!-- ── RIGHT COLUMN: Schedule & History Widgets ──────── -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
 
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <!-- BLOK 4: RIWAYAT HARI INI                                            -->
-        <!-- ═══════════════════════════════════════════════════════════════════ -->
-        <div class="rounded-2xl border border-white/10 shadow-xl p-4 space-y-3" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Presensi Hari Ini</h3>
-                <span class="text-[11px] text-slate-500">{{ $todayAttendances->count() }} Terverifikasi</span>
-            </div>
-
-            @if($todayAttendances->isEmpty())
-                <div class="text-center py-6 text-slate-500 border border-white/5 rounded-xl bg-white/[0.01]">
-                    <svg class="w-8 h-8 mx-auto mb-1.5 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <p class="text-xs">Belum ada catatan presensi hari ini.</p>
+                <!-- Biometric & Profile Status Card -->
+                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Status Biometrik Wajah</h2>
+                    <div class="flex items-center gap-4">
+                        @if(auth()->user()->face_photo_path)
+                            <div class="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
+                                <img src="{{ Storage::url(auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                                    <p class="text-sm font-bold text-green-400">Wajah Terdaftar</p>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-0.5">
+                                    Terdaftar: {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                </p>
+                            </div>
+                        @else
+                            <div class="w-14 h-14 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
+                                <svg class="w-7 h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-amber-400">Belum Terdaftar</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada absensi pertama Anda.</p>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-            @else
-                <div class="space-y-2">
-                    @foreach($todayAttendances as $att)
-                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all">
-                        <!-- Thumbnail Foto Selfie -->
-                        <div class="w-11 h-11 rounded-lg overflow-hidden bg-slate-800 border border-white/10 flex-shrink-0">
-                            @if($att->foto_path)
-                                <img src="{{ Storage::url($att->foto_path) }}" alt="Foto Selfie" class="w-full h-full object-cover">
+
+                <!-- Active Schedule Cards -->
+                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h2>
+                        <a href="{{ route('user.agenda') }}" class="text-xs text-cyan-400 hover:underline">Lihat Agenda →</a>
+                    </div>
+                    <div class="space-y-2.5">
+                        @forelse($activeSchedules as $sch)
+                        <div class="rounded-2xl px-4 py-3 flex items-center gap-3 transition-all"
+                             style="background:{{ $sch['is_active'] && !$sch['sudah_absen'] ? 'rgba(6,182,212,.08)' : '#111827' }};
+                                    border:1px solid {{ $sch['sudah_absen'] ? 'rgba(34,197,94,.3)' : ($sch['is_active'] ? 'rgba(6,182,212,.4)' : '#1f2937') }};">
+                            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                                 style="background:{{ $sch['sudah_absen'] ? 'rgba(34,197,94,.15)' : ($sch['is_active'] ? 'rgba(6,182,212,.15)' : 'rgba(55,65,81,.3)') }};">
+                                @if($sch['sudah_absen'])
+                                    <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                @elseif($sch['is_active'])
+                                    <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 pulse-green"></div>
+                                @else
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold {{ $sch['sudah_absen'] ? 'text-green-400' : ($sch['is_active'] ? 'text-cyan-300' : 'text-gray-400') }}">
+                                    {{ $sch['label'] }}
+                                </p>
+                                <p class="text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
+                            </div>
+                            @if($sch['sudah_absen'])
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">✓ Hadir</span>
+                            @elseif($sch['is_active'])
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
                             @else
-                                <div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">📷</div>
+                                <span class="text-xs text-gray-600">Terkunci</span>
                             @endif
                         </div>
-
-                        <!-- Keterangan Presensi -->
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-bold text-white leading-tight">
-                                @if($att->jenis === 'apel')
-                                    Apel Pagi Senin
-                                @elseif($att->jenis === 'hari_penting')
-                                    {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }}
-                                @else
-                                    Absen Masuk Harian
-                                @endif
-                            </p>
-                            <p class="text-[11px] text-slate-400 mt-0.5 font-mono">
-                                {{ $att->checked_in_at->format('H:i:s') }} WIB • Radius {{ number_format($att->jarak_meter, 0) }}m
-                            </p>
+                        @empty
+                        <div class="rounded-2xl p-4 text-center" style="background:#111827;border:1px solid #1f2937;">
+                            <p class="text-xs text-gray-500">Tidak ada sesi absensi untuk hari ini.</p>
                         </div>
-
-                        <!-- Status Hadir -->
-                        <span class="text-emerald-400 text-xs font-bold flex items-center gap-1 flex-shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            Hadir
-                        </span>
+                        @endforelse
                     </div>
-                    @endforeach
                 </div>
-            @endif
+
+                <!-- Today's Attendance Feed Widget -->
+                @if($todayAttendances->count())
+                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Riwayat Absensi Hari Ini</h2>
+                        <a href="{{ route('user.riwayat') }}" class="text-xs text-cyan-400 hover:underline">Semua Riwayat →</a>
+                    </div>
+                    <div class="space-y-3">
+                        @foreach($todayAttendances as $att)
+                        <div class="flex items-center gap-3 p-3 rounded-2xl" style="background:#111827;border:1px solid #1f2937;">
+                            @if($att->foto_path)
+                            <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-green-500/30">
+                                <img src="{{ Storage::url($att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie Absensi">
+                            </div>
+                            @endif
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-white">
+                                    @switch($att->jenis)
+                                        @case('apel') Apel Pagi @break
+                                        @case('harian') Absen Masuk Harian @break
+                                        @case('hari_penting') {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }} @break
+                                    @endswitch
+                                </p>
+                                <p class="text-xs text-gray-400 mt-0.5">
+                                    {{ \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB
+                                    @if($att->jarak_meter) · {{ $att->jarak_meter }}m @endif
+                                </p>
+                            </div>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">✓ Tercatat</span>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+
+            </div>
         </div>
 
     </div>
 </div>
-@endsection
 
-@push('scripts')
+{{-- ══════════════════════════════════════════════════════════
+     BOTTOM NAVIGATION (Mobile Native App Bar)
+══════════════════════════════════════════════════════════ --}}
+<nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+    <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
+        <!-- Beranda -->
+        <a href="{{ route('user.dashboard') }}" class="nav-item text-cyan-400">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Beranda</span>
+        </a>
+
+        <!-- Agenda (Pengganti Cuti) -->
+        <a href="{{ route('user.agenda') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>Agenda</span>
+        </a>
+
+        <!-- Absen Center Button (Face ID Smiling Scanner Icon) -->
+        <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
+            <div class="nav-center-btn" @click="@if($canAbsenNow) openLiveness() @endif"
+                 :style="{{ $canAbsenNow ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+                    <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                    <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
+                    <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
+                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+                </svg>
+            </div>
+            <span class="text-xs font-bold text-cyan-400">Absen</span>
+        </div>
+
+        <!-- Riwayat -->
+        <a href="{{ route('user.riwayat') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Riwayat</span>
+        </a>
+
+        <!-- Profil -->
+        <a href="{{ route('user.profil') }}" class="nav-item text-gray-400 hover:text-gray-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Profil</span>
+        </a>
+    </div>
+</nav>
+
+{{-- ══════════════════════════════════════════════════════════
+     ALPINE.JS CONTROLLER LOGIC
+══════════════════════════════════════════════════════════ --}}
 <script>
-// Jam Server Realtime WIB
-function serverClock() {
+function absenPage() {
     return {
-        time: '--:--:--',
+        // ── GPS Coordinates & Haversine ────────────────────────────
+        distance:   '--',
+        accuracy:   '--',
+        inRadius:   false,
+        isLocating: false,
+        latitude:   null,
+        longitude:  null,
+        offLat: {{ $settings['kantor_lat'] ?? 3.5952 }},
+        offLng: {{ $settings['kantor_lng'] ?? 98.6722 }},
+        maxR:   {{ $settings['radius_maksimal'] ?? 50 }},
+
+        // ── Realtime Clock ─────────────────────────────────────────
+        clockH: '--', clockM: '--', clockS: '--',
+
+        // ── Biometric & Face Registration ──────────────────────────
+        faceRegistered: {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }},
+
+        // ── Liveness Flow ──────────────────────────────────────────
+        showLiveness:         false,
+        livenessStep:         0,
+        livenessTitle:        'Absen Masuk',
+        livenessInstructions: [
+            { title: 'Hadapkan Wajah ke Depan',   sub: 'Posisikan wajah di dalam bingkai' },
+            { title: 'Toleh ke Kiri',            sub: 'Lalu hadapkan wajah kembali' },
+            { title: 'Toleh ke Kanan',           sub: 'Lalu hadapkan wajah kembali' },
+            { title: 'Hadapkan Wajah Kembali',   sub: 'Tahan posisi untuk pengambilan foto' },
+        ],
+        livenessCountdown: 10,
+        countdownTimer:    null,
+        livenessStream:    null,
+        capturedPhoto:     null,
+
+        // ── Submission State ───────────────────────────────────────
+        isSubmitting:      false,
+        isRegisteringFace: false,
+
+        // ── Result Modal ───────────────────────────────────────────
+        showResult:        false,
+        resultSuccess:     false,
+        resultMessage:     '',
+        resultCheckinTime: '',
+        resultDistance:    '',
+        resultFotoUrl:     '',
+
+        // ── Current Active Schedule ────────────────────────────────
+        @php
+            $currSchedule = collect($activeSchedules)->first(function($s) {
+                return ($s['is_active'] ?? false) && !($s['sudah_absen'] ?? false);
+            });
+        @endphp
+        activeJenis: '{{ $currSchedule['jenis'] ?? '' }}',
+        activeHpId:  '{{ $currSchedule['important_day_id'] ?? '' }}',
+        canAbsen:    {{ $canAbsenNow ? 'true' : 'false' }},
+
+        // ── Init ───────────────────────────────────────────────────
         init() {
-            this.update();
-            setInterval(() => this.update(), 1000);
-        },
-        update() {
-            const now = new Date();
-            this.time = now.toLocaleTimeString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                hour12: false,
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            }).replace(/\./g, ':');
-        }
-    }
-}
-
-// Global state container
-window.SiapelGPS = {
-    lat: null,
-    lng: null,
-    distance: null,
-    inRadius: false,
-    ready: false
-};
-
-// Location Tracker with Haversine GPS
-function locationTracker() {
-    return {
-        lat: null,
-        lng: null,
-        distance: '--',
-        inRadius: false,
-        officeLat: {{ $settings['kantor_lat'] }},
-        officeLng: {{ $settings['kantor_lng'] }},
-        maxRadius: {{ $settings['radius_maksimal'] }},
-
-        get gpsStatusText() {
-            if (this.distance === '--') return 'Mendeteksi Posisi GPS...';
-            if (this.distance === 'Error') return 'GPS Tidak Tersedia';
-            return this.inRadius ? `Dalam Radius • ${this.distance}m` : `Di Luar Radius • ${this.distance}m`;
+            this.startClock();
+            this.refreshLocation();
         },
 
-        startTracking() {
+        startClock() {
+            const tick = () => {
+                const utc = Date.now() + new Date().getTimezoneOffset() * 60000;
+                const wib = new Date(utc + 7 * 3600000);
+                this.clockH = String(wib.getHours()).padStart(2, '0');
+                this.clockM = String(wib.getMinutes()).padStart(2, '0');
+                this.clockS = String(wib.getSeconds()).padStart(2, '0');
+            };
+            tick(); setInterval(tick, 1000);
+        },
+
+        // ── GPS Geolocation ────────────────────────────────────────
+        refreshLocation() {
             if (!navigator.geolocation) {
-                this.distance = 'Error';
+                this.showToast('Browser Anda tidak mendukung geolokasi GPS.', 'error');
                 return;
             }
-
-            const watcher = navigator.geolocation.watchPosition(
+            this.isLocating = true;
+            navigator.geolocation.getCurrentPosition(
                 pos => {
-                    this.lat = pos.coords.latitude;
-                    this.lng = pos.coords.longitude;
-                    const d = this.haversine(this.lat, this.lng, this.officeLat, this.officeLng);
-                    this.distance = Math.round(d);
-                    this.inRadius = (d <= this.maxRadius);
-
-                    // Update global state
-                    window.SiapelGPS.lat = this.lat;
-                    window.SiapelGPS.lng = this.lng;
-                    window.SiapelGPS.distance = this.distance;
-                    window.SiapelGPS.inRadius = this.inRadius;
-                    window.SiapelGPS.ready = true;
-
-                    // Trigger event to notify camera component
-                    window.dispatchEvent(new CustomEvent('gps-updated', {
-                        detail: { inRadius: this.inRadius, distance: this.distance }
-                    }));
+                    this.latitude  = pos.coords.latitude;
+                    this.longitude = pos.coords.longitude;
+                    this.accuracy  = Math.round(pos.coords.accuracy);
+                    const d = this.haversine(this.latitude, this.longitude, this.offLat, this.offLng);
+                    this.distance  = Math.round(d);
+                    this.inRadius  = d <= this.maxR;
+                    this.isLocating = false;
+                    if (this.inRadius) {
+                        this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor ✓', 'info');
+                    }
                 },
                 err => {
-                    this.distance = 'Error';
-                    console.warn('Geolocation error:', err.message);
+                    this.isLocating = false;
+                    const msgs = {
+                        1: 'Izin lokasi GPS ditolak. Aktifkan lokasi di pengaturan browser.',
+                        2: 'Sinyal lokasi tidak tersedia.',
+                        3: 'Waktu habis saat mendeteksi koordinat GPS.',
+                    };
+                    this.showToast(msgs[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
                 },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 }
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         },
 
         haversine(lat1, lon1, lat2, lon2) {
-            const R = 6371000; // Radius bumi (meter)
+            const R = 6371000;
             const dLat = (lat2 - lat1) * Math.PI / 180;
             const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon/2) * Math.sin(dLon/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
-        }
-    }
-}
-
-// Live Camera & Geofencing Anti-Curang Component
-function cameraCapture() {
-    return {
-        stream: null,
-        streamReady: false,
-        capturedImage: null,
-        isSubmitting: false,
-        inRadius: false,
-        gpsDistance: '--',
-        canAbsenNow: {{ $canAbsenNow ? 'true' : 'false' }},
-        selectedJenis: '{{ $activeSchedules[0]["jenis"] ?? "harian" }}',
-        importantDayId: '{{ $activeSchedules[0]["important_day_id"] ?? "" }}',
-
-        initCamera() {
-            // Listen to GPS updates
-            window.addEventListener('gps-updated', e => {
-                this.inRadius = e.detail.inRadius;
-                this.gpsDistance = e.detail.distance;
-            });
-
-            // Start WebRTC camera (Live only, facing user)
-            navigator.mediaDevices.getUserMedia({
-                video: {
-                    facingMode: 'user',
-                    width: { ideal: 640 },
-                    height: { ideal: 853 }
-                },
-                audio: false
-            }).then(stream => {
-                this.stream = stream;
-                this.$refs.video.srcObject = stream;
-                this.streamReady = true;
-            }).catch(err => {
-                console.error('Camera access error:', err);
-                this.streamReady = false;
-            });
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         },
 
-        get isCaptureDisabled() {
-            return !this.streamReady || !this.canAbsenNow || !this.inRadius;
+        // ── Liveness Flow ──────────────────────────────────────────
+        async openLiveness() {
+            if (!this.inRadius) {
+                this.showToast('Anda harus berada di dalam radius kantor untuk dapat absen.', 'error');
+                return;
+            }
+            if (!this.canAbsen) {
+                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
+                return;
+            }
+            this.showLiveness   = true;
+            this.livenessStep   = 0;
+            this.capturedPhoto  = null;
+            this.isSubmitting   = false;
+            this.isRegisteringFace = false;
+            await this.$nextTick();
+            await this.startCamera();
+            this.startLivenessTimer();
         },
 
-        get buttonLabel() {
-            if (!this.canAbsenNow) return '🔒 Di Luar Jam Absen / Sudah Hadir';
-            if (!this.inRadius) return `📍 Di Luar Radius Kantor (${this.gpsDistance}m)`;
-            if (!this.streamReady) return '📷 Menyiapkan Kamera...';
-            return '📸 Ambil Foto & Absen';
+        async startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
+                    audio: false,
+                });
+                this.livenessStream = stream;
+                const v = document.getElementById('liveness-video');
+                if (v) { v.srcObject = stream; await v.play(); }
+            } catch(e) {
+                this.showLiveness = false;
+                this.showToast('Kamera tidak dapat diakses. Mohon beri izin akses kamera di browser Anda.', 'error');
+            }
         },
 
-        capture() {
-            if (this.isCaptureDisabled) return;
+        startLivenessTimer() {
+            clearInterval(this.countdownTimer);
+            this.livenessCountdown = 10;
+            this.countdownTimer = setInterval(() => {
+                this.livenessCountdown--;
+                if (this.livenessCountdown <= 0) {
+                    clearInterval(this.countdownTimer);
+                    this.advanceLiveness();
+                }
+            }, 1000);
+        },
 
-            const video = this.$refs.video;
-            const canvas = this.$refs.canvas;
+        advanceLiveness() {
+            this.livenessStep++;
+            if (this.livenessStep < this.livenessInstructions.length) {
+                this.startLivenessTimer();
+            } else {
+                // Selesai seluruh gerakan liveness -> Tangkap foto
+                this.capturePhotoAndProcess();
+            }
+        },
 
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 853;
+        capturePhotoAndProcess() {
+            const video  = document.getElementById('liveness-video');
+            const canvas = document.getElementById('liveness-canvas');
+            if (!video || !canvas) return;
 
+            canvas.width  = video.videoWidth  || 640;
+            canvas.height = video.videoHeight || 480;
             const ctx = canvas.getContext('2d');
-            // Cerminkan kembali seperti preview selfie
+            // Cerminkan canvas agar foto selfie tidak terbalik
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-            // Kompresi client-side menjadi .webp max ~200-250KB
-            this.capturedImage = canvas.toDataURL('image/webp', 0.72);
-        },
+            this.capturedPhoto = canvas.toDataURL('image/webp', 0.8);
 
-        retake() {
-            this.capturedImage = null;
-        },
-
-        async submitAttendance() {
-            if (!this.capturedImage) return;
-
-            if (!window.SiapelGPS.lat || !window.SiapelGPS.lng) {
-                alert('Koordinat GPS belum siap. Pastikan izin lokasi aktif.');
-                return;
+            // Jalankan proses registrasi wajah jika belum terdaftar, atau langsung absen
+            if (!this.faceRegistered) {
+                this.doFaceRegistration();
+            } else {
+                this.doAbsenSubmit();
             }
+        },
 
-            this.isSubmitting = true;
-
+        async doFaceRegistration() {
+            this.isRegisteringFace = true;
             try {
-                const res = await fetch('{{ route("user.absen.store") }}', {
+                const resp = await fetch('{{ route('user.face.register') }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json'
+                        'Accept': 'application/json',
                     },
-                    body: JSON.stringify({
-                        jenis: this.selectedJenis,
-                        latitude: window.SiapelGPS.lat,
-                        longitude: window.SiapelGPS.lng,
-                        foto: this.capturedImage,
-                        important_day_id: this.importantDayId || null
-                    })
+                    body: JSON.stringify({ photo: this.capturedPhoto }),
+                });
+                const data = await resp.json();
+                this.isRegisteringFace = false;
+
+                if (data.success) {
+                    this.faceRegistered = true;
+                    // Lanjut otomatis kirim absensi dengan foto yang sama
+                    await this.doAbsenSubmit();
+                } else {
+                    this.stopCamera();
+                    this.showLiveness = false;
+                    this.resultSuccess = false;
+                    this.resultMessage = data.message || 'Gagal mendaftarkan data wajah.';
+                    this.showResult = true;
+                }
+            } catch(e) {
+                this.isRegisteringFace = false;
+                this.stopCamera();
+                this.showLiveness = false;
+                this.showToast('Gagal menghubungi server saat registrasi wajah.', 'error');
+            }
+        },
+
+        async doAbsenSubmit() {
+            this.isSubmitting = true;
+            const payload = {
+                jenis:            this.activeJenis,
+                latitude:         this.latitude,
+                longitude:        this.longitude,
+                photo:            this.capturedPhoto,
+                important_day_id: this.activeHpId || null,
+                _token:           document.querySelector('meta[name="csrf-token"]').content,
+            };
+
+            try {
+                const resp = await fetch('{{ route('user.absen') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(payload),
                 });
 
-                const data = await res.json();
-
-                if (res.ok && data.success) {
-                    window.dispatchEvent(new CustomEvent('toast', {
-                        detail: { type: 'success', message: data.message || 'Presensi berhasil dicatat!' }
-                    }));
-                    setTimeout(() => window.location.reload(), 1500);
-                } else {
-                    window.dispatchEvent(new CustomEvent('toast', {
-                        detail: { type: 'error', message: data.message || 'Gagal menyimpan presensi.' }
-                    }));
-                    this.capturedImage = null;
-                }
-            } catch (err) {
-                window.dispatchEvent(new CustomEvent('toast', {
-                    detail: { type: 'error', message: 'Terjadi kesalahan jaringan atau server.' }
-                }));
-            } finally {
+                const data = await resp.json();
                 this.isSubmitting = false;
+                this.stopCamera();
+                this.showLiveness = false;
+
+                if (data.success) {
+                    this.resultSuccess     = true;
+                    this.resultMessage     = data.message;
+                    this.resultCheckinTime = data.attendance?.checked_in_at || '';
+                    this.resultDistance    = data.attendance?.jarak_meter || '';
+                    this.resultFotoUrl     = data.foto_url || '';
+                    this.showResult = true;
+                } else {
+                    this.resultSuccess = false;
+                    this.resultMessage = data.message || 'Absensi ditolak oleh server.';
+                    this.showResult = true;
+                }
+            } catch(e) {
+                this.isSubmitting = false;
+                this.stopCamera();
+                this.showLiveness = false;
+                this.showToast('Gagal mengirim data absensi. Periksa jaringan Anda.', 'error');
             }
-        }
-    }
+        },
+
+        closeLiveness() {
+            clearInterval(this.countdownTimer);
+            this.stopCamera();
+            this.showLiveness = false;
+            this.livenessStep = 0;
+            this.isSubmitting = false;
+            this.isRegisteringFace = false;
+        },
+
+        stopCamera() {
+            if (this.livenessStream) {
+                this.livenessStream.getTracks().forEach(t => t.stop());
+                this.livenessStream = null;
+            }
+        },
+
+        // ── Toast Helper ───────────────────────────────────────────
+        showToast(msg, type = 'info') {
+            const t   = document.getElementById('toast');
+            const m   = document.getElementById('toast-msg');
+            const ico = document.getElementById('toast-icon');
+            if (!t || !m) return;
+            t.className = 'show ' + type;
+            m.textContent = msg;
+            const icons = {
+                success: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>',
+                error:   '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>',
+                info:    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+            };
+            ico.innerHTML = icons[type] || icons.info;
+            clearTimeout(this._toastTimer);
+            this._toastTimer = setTimeout(() => { t.className = type; }, 4500);
+        },
+    };
 }
 </script>
-@endpush
+</body>
+</html>

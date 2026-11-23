@@ -4,8 +4,31 @@
 @section('page-title', 'Pengaturan Sistem')
 @section('page-subtitle', 'Konfigurasi geofencing kantor, jam kerja, dan kode akses registrasi ASN')
 
+@push('styles')
+<!-- Leaflet CSS for Map Picker -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .leaflet-container {
+        background-color: #090D16 !important;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+        background: rgba(15, 23, 42, 0.92) !important;
+        backdrop-filter: blur(16px);
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border-radius: 14px !important;
+    }
+    .leaflet-control-zoom a {
+        background: rgba(15, 23, 42, 0.85) !important;
+        color: #22d3ee !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6" x-data="officeSettings()">
+<div class="max-w-3xl mx-auto space-y-6" x-data="officeSettings()" x-init="initMap()">
 
     @if($errors->any())
         <div class="p-4 rounded-xl border border-rose-400/40 bg-rose-400/10 space-y-1">
@@ -42,21 +65,38 @@
                 </button>
             </div>
 
+            <!-- Interactive Map Picker for Admin -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Peta Geofence Interaktif (Klik / Geser Pin untuk Mengubah Lokasi)
+                    </span>
+                    <span class="text-[11px] text-cyan-400 font-mono">Radius: <span x-text="radius + ' meter'"></span></span>
+                </div>
+                <div class="relative w-full h-56 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-inner">
+                    <div id="adminMap" class="w-full h-full z-0"></div>
+                    <div class="absolute bottom-2 left-2 z-10 px-2.5 py-1 rounded-lg bg-slate-900/85 border border-white/10 text-[10px] text-slate-300 backdrop-blur-md">
+                        💡 Klik di mana saja pada peta untuk memindahkan pusat absensi
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">Latitude Kantor</label>
-                    <input type="text" name="kantor_lat" x-model="lat" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
+                    <input type="text" name="kantor_lat" x-model="lat" @input="onManualCoordChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">Longitude Kantor</label>
-                    <input type="text" name="kantor_lng" x-model="lng" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
+                    <input type="text" name="kantor_lng" x-model="lng" @input="onManualCoordChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Batas Radius Presensi Maksimal (Meter)</label>
                 <div class="relative">
-                    <input type="number" name="radius_maksimal" value="{{ old('radius_maksimal', $settings['radius_maksimal']) }}" min="5" max="5000" required class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
+                    <input type="number" name="radius_maksimal" x-model="radius" @input="onRadiusChange()" min="5" max="5000" required class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-white/10 bg-white/5 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">
                     <div class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400 pointer-events-none">Meter</div>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1">Default 50 meter. Presensi di luar jarak ini akan otomatis ditolak oleh backend (Haversine).</p>
@@ -132,12 +172,105 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 function officeSettings() {
     return {
         lat: '{{ $settings['kantor_lat'] }}',
         lng: '{{ $settings['kantor_lng'] }}',
+        radius: {{ $settings['radius_maksimal'] }},
         isLocating: false,
+
+        map: null,
+        marker: null,
+        circle: null,
+
+        initMap() {
+            this.$nextTick(() => {
+                const mapEl = document.getElementById('adminMap');
+                if (!mapEl || this.map) return;
+
+                const centerLat = parseFloat(this.lat) || 3.5952;
+                const centerLng = parseFloat(this.lng) || 98.6722;
+
+                this.map = L.map('adminMap', {
+                    center: [centerLat, centerLng],
+                    zoom: 17,
+                    zoomControl: true
+                });
+
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; CARTO &bull; Diskominfo Sumut',
+                    subdomains: 'abcd',
+                    maxZoom: 19
+                }).addTo(this.map);
+
+                // Custom Office Marker
+                const officeIconHtml = `
+                    <div class="relative flex items-center justify-center">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/30 border-2 border-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/50 backdrop-blur-md">
+                            <span class="text-base">🏛️</span>
+                        </div>
+                    </div>
+                `;
+                const officeDivIcon = L.divIcon({
+                    html: officeIconHtml,
+                    className: 'admin-office-pin',
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                this.marker = L.marker([centerLat, centerLng], {
+                    icon: officeDivIcon,
+                    draggable: true
+                }).addTo(this.map);
+
+                // Geofence Circle
+                this.circle = L.circle([centerLat, centerLng], {
+                    radius: this.radius,
+                    color: '#22d3ee',
+                    fillColor: '#06b6d4',
+                    fillOpacity: 0.18,
+                    weight: 2,
+                    dashArray: '6, 6'
+                }).addTo(this.map);
+
+                // Event Drag Marker
+                this.marker.on('dragend', (e) => {
+                    const pos = e.target.getLatLng();
+                    this.lat = pos.lat.toFixed(7);
+                    this.lng = pos.lng.toFixed(7);
+                    this.circle.setLatLng(pos);
+                });
+
+                // Event Click on Map
+                this.map.on('click', (e) => {
+                    const pos = e.latlng;
+                    this.lat = pos.lat.toFixed(7);
+                    this.lng = pos.lng.toFixed(7);
+                    this.marker.setLatLng(pos);
+                    this.circle.setLatLng(pos);
+                });
+            });
+        },
+
+        onManualCoordChange() {
+            const lat = parseFloat(this.lat);
+            const lng = parseFloat(this.lng);
+            if (!isNaN(lat) && !isNaN(lng) && this.map && this.marker && this.circle) {
+                const pos = [lat, lng];
+                this.marker.setLatLng(pos);
+                this.circle.setLatLng(pos);
+                this.map.setView(pos, 17, { animate: true });
+            }
+        },
+
+        onRadiusChange() {
+            const r = parseFloat(this.radius);
+            if (!isNaN(r) && r > 0 && this.circle) {
+                this.circle.setRadius(r);
+            }
+        },
 
         getCurrentLocation() {
             if (!navigator.geolocation) {
@@ -151,6 +284,8 @@ function officeSettings() {
                     this.lat = pos.coords.latitude.toFixed(7);
                     this.lng = pos.coords.longitude.toFixed(7);
                     this.isLocating = false;
+
+                    this.onManualCoordChange();
                 },
                 err => {
                     this.isLocating = false;

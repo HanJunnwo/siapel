@@ -166,13 +166,14 @@ class AdminController extends Controller
         $request->validate([
             'kantor_lat'               => 'required|numeric|between:-90,90',
             'kantor_lng'               => 'required|numeric|between:-180,180',
-            'radius_maksimal'          => 'required|integer|min:5|max:5000',
+            'radius_maksimal'          => 'required|integer|min:1|max:100000',
             'jam_absen_harian_mulai'   => 'required|date_format:H:i',
             'jam_absen_harian_selesai' => 'required|date_format:H:i|after:jam_absen_harian_mulai',
             'apel_jam_mulai'           => 'required|date_format:H:i',
             'apel_jam_selesai'         => 'required|date_format:H:i|after:apel_jam_mulai',
             'kode_akses_pegawai'       => 'required|string|min:4',
         ], [
+            'radius_maksimal.max'            => 'Batas radius maksimal tidak boleh melebihi 100.000 meter (100 km).',
             'jam_absen_harian_selesai.after' => 'Jam selesai harian harus lebih besar dari jam mulai.',
             'apel_jam_selesai.after'         => 'Jam selesai apel harus lebih besar dari jam mulai apel.',
         ]);

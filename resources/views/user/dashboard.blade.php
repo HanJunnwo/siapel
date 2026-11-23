@@ -6,7 +6,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Absensi – SIAPEL Diskominfo Sumut</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Leaflet for Geofence Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
+        .leaflet-container { background-color: #0b1120 !important; font-family: inherit !important; }
+        .leaflet-tile { filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important; }
+        .user-geo-pin, .office-geo-pin { background: transparent !important; border: none !important; }
         :root {
             --bg: #090d16;
             --card: #111827;
@@ -354,8 +360,9 @@
                         </p>
                     </div>
 
-                    <!-- Location Card -->
+                    <!-- Location Card + Live Geofence Mini Map -->
                     <div class="mb-5 rounded-2xl overflow-hidden" style="background:#111827;border:1px solid #1f2937;">
+                        <!-- Info Row -->
                         <div class="p-4">
                             <div class="flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
@@ -383,14 +390,44 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Mini Geofence Map -->
+                        <div class="relative" style="border-top:1px solid rgba(255,255,255,.05);">
+                            <div id="userGeoMap" style="height:200px;width:100%;background:#0b1120;"></div>
+
+                            <!-- Status Overlay Badge -->
+                            <div class="absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
+                                 :style="inRadius
+                                     ? 'background:rgba(20,184,166,.2);border:1px solid rgba(20,184,166,.5);color:#34d399;'
+                                     : 'background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#f87171;'"
+                                 x-show="distance !== '--'" x-cloak>
+                                <span x-text="inRadius ? '✓ Dalam Radius' : '✗ Di Luar Radius'"></span>
+                                <span class="opacity-70" x-text="distance + 'm'"></span>
+                            </div>
+
+                            <!-- Loading spinner overlay saat belum ada posisi user -->
+                            <div x-show="latitude === null" x-cloak
+                                 class="absolute inset-0 z-10 flex items-center justify-center"
+                                 style="background:rgba(11,17,32,.85);">
+                                <div class="text-center">
+                                    <svg class="w-7 h-7 text-cyan-400 animate-spin mx-auto mb-1" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                                    </svg>
+                                    <p class="text-[11px] text-gray-400">Mendeteksi lokasi GPS…</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Refresh Button -->
                         <div style="border-top:1px solid rgba(255,255,255,.05);">
                             <button @click="refreshLocation()" :disabled="isLocating"
                                     class="w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold transition hover:bg-white/5 disabled:opacity-40"
                                     style="color:#9ca3af;">
                                 <svg class="w-4 h-4" :class="isLocating ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                 </svg>
-                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : 'Perbarui lokasi GPS'"></span>
+                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : '🔄 Perbarui lokasi GPS'"></span>
                             </button>
                         </div>
                     </div>
@@ -616,6 +653,12 @@ function absenPage() {
         offLng: {{ $settings['kantor_lng'] ?? 98.6722 }},
         maxR:   {{ $settings['radius_maksimal'] ?? 50 }},
 
+        // ── Leaflet Mini Map ───────────────────────────────────────
+        geoMap:         null,
+        geoOfficeCircle: null,
+        geoOfficeMarker: null,
+        geoUserMarker:   null,
+
         // ── Realtime Clock ─────────────────────────────────────────
         clockH: '--', clockM: '--', clockS: '--',
 
@@ -662,7 +705,102 @@ function absenPage() {
         // ── Init ───────────────────────────────────────────────────
         init() {
             this.startClock();
+            this.initGeoMap();
             this.refreshLocation();
+        },
+
+        // ── Init Leaflet Mini Map ──────────────────────────────────
+        initGeoMap() {
+            const mapEl = document.getElementById('userGeoMap');
+            if (!mapEl || this.geoMap) return;
+
+            this.geoMap = L.map('userGeoMap', {
+                center: [this.offLat, this.offLng],
+                zoom: 16,
+                zoomControl: false,
+                dragging: true,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                attributionControl: false
+            });
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(this.geoMap);
+
+            // Office / Kantor marker (pin bangunan kantor - tidak bisa digeser)
+            const officeIcon = L.divIcon({
+                html: `<div style="
+                    width:32px;height:32px;border-radius:50%;
+                    background:linear-gradient(135deg,#0ea5e9,#06b6d4);
+                    border:2px solid #22d3ee;
+                    display:flex;align-items:center;justify-content:center;
+                    box-shadow:0 0 12px rgba(6,182,212,.7);
+                ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                </div>`,
+                className: 'office-geo-pin',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            this.geoOfficeMarker = L.marker([this.offLat, this.offLng], {
+                icon: officeIcon,
+                draggable: false,
+                interactive: false
+            }).addTo(this.geoMap);
+
+            // Geofence circle akurat (radius dari database)
+            this.geoOfficeCircle = L.circle([this.offLat, this.offLng], {
+                radius: this.maxR,
+                color: '#22d3ee',
+                fillColor: '#06b6d4',
+                fillOpacity: 0.15,
+                weight: 2,
+                dashArray: '5, 5',
+                interactive: false
+            }).addTo(this.geoMap);
+
+            // Auto-fit zoom agar seluruh lingkaran terlihat
+            this.geoMap.fitBounds(this.geoOfficeCircle.getBounds(), { padding: [20, 20], maxZoom: 18 });
+
+            setTimeout(() => { if (this.geoMap) this.geoMap.invalidateSize(); }, 300);
+        },
+
+        // ── Update User Marker di Mini Map setelah GPS diperoleh ───
+        updateGeoMapUserPosition(lat, lng) {
+            if (!this.geoMap) return;
+
+            const userIcon = L.divIcon({
+                html: `<div style="
+                    width:28px;height:28px;border-radius:50%;
+                    background:linear-gradient(135deg,#4ade80,#22c55e);
+                    border:2px solid #fff;
+                    display:flex;align-items:center;justify-content:center;
+                    box-shadow:0 0 10px rgba(34,197,94,.8);
+                ">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>`,
+                className: 'user-geo-pin',
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            if (this.geoUserMarker) {
+                this.geoUserMarker.setLatLng([lat, lng]);
+            } else {
+                this.geoUserMarker = L.marker([lat, lng], { icon: userIcon, interactive: false })
+                    .addTo(this.geoMap);
+            }
+
+            // Fit peta agar SEMUA terlihat: office + user + geofence circle
+            const group = L.featureGroup([this.geoOfficeMarker, this.geoUserMarker, this.geoOfficeCircle]);
+            this.geoMap.fitBounds(group.getBounds(), { padding: [30, 30], maxZoom: 17 });
         },
 
         startClock() {
@@ -692,8 +830,12 @@ function absenPage() {
                     this.distance  = Math.round(d);
                     this.inRadius  = d <= this.maxR;
                     this.isLocating = false;
+                    // Update posisi user di mini map
+                    this.updateGeoMapUserPosition(this.latitude, this.longitude);
                     if (this.inRadius) {
                         this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor ✓', 'info');
+                    } else {
+                        this.showToast('Anda berada ' + Math.round(d) + 'm dari kantor · Di luar radius absensi', 'error');
                     }
                 },
                 err => {

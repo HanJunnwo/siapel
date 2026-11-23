@@ -34,6 +34,7 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/agenda',             [UserController::class, 'agenda'])->name('agenda');
     Route::get('/riwayat',            [UserController::class, 'riwayat'])->name('riwayat');
     Route::get('/profil',             [UserController::class, 'profil'])->name('profil');
+    Route::put('/profil',             [UserController::class, 'updateProfil'])->name('profil.update');
     Route::post('/face/register',     [UserController::class, 'registerFace'])->name('face.register');
     Route::post('/absen',             [AttendanceController::class, 'store'])->name('absen');
     Route::get('/absen/riwayat',      [AttendanceController::class, 'riwayat'])->name('absen.riwayat');

@@ -243,4 +243,48 @@ class SiapelSystemTest extends TestCase
         $this->assertDatabaseMissing('attendances', ['user_id' => $internExpired->id]);
         $this->assertFalse(Storage::disk('public')->exists($photoPath));
     }
+
+    /**
+     * Test: Pengaturan sistem tema (dark/light) update.
+     */
+    public function test_admin_can_update_theme_setting(): void
+    {
+        $admin = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@test.com',
+            'bidang'   => 'Admin',
+            'role'     => 'admin',
+            'password' => Hash::make('secret123'),
+        ]);
+
+        $response = $this->actingAs($admin)->post(route('admin.pengaturan.update'), [
+            'kantor_lat'               => '3.5952',
+            'kantor_lng'               => '98.6722',
+            'radius_maksimal'          => 50,
+            'jam_absen_harian_mulai'   => '08:00',
+            'jam_absen_harian_selesai' => '09:00',
+            'apel_jam_mulai'           => '07:30',
+            'apel_jam_selesai'         => '08:00',
+            'kode_akses_pegawai'       => 'KOMINFO2026',
+            'tema_sistem'              => 'light',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals('light', AppSetting::get('tema_sistem'));
+
+        // Test switch back to dark
+        $this->actingAs($admin)->post(route('admin.pengaturan.update'), [
+            'kantor_lat'               => '3.5952',
+            'kantor_lng'               => '98.6722',
+            'radius_maksimal'          => 50,
+            'jam_absen_harian_mulai'   => '08:00',
+            'jam_absen_harian_selesai' => '09:00',
+            'apel_jam_mulai'           => '07:30',
+            'apel_jam_selesai'         => '08:00',
+            'kode_akses_pegawai'       => 'KOMINFO2026',
+            'tema_sistem'              => 'dark',
+        ]);
+
+        $this->assertEquals('dark', AppSetting::get('tema_sistem'));
+    }
 }

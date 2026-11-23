@@ -8,6 +8,7 @@ use App\Models\ImportantDay;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
@@ -147,6 +148,63 @@ class UserController extends Controller
     {
         $user = Auth::user();
         return view('user.profil', compact('user'));
+    }
+
+    /**
+     * Update profil dan informasi akun user (koreksi data registrasi).
+     */
+    public function updateProfil(Request $request)
+    {
+        $user = Auth::user();
+
+        $rules = [
+            'name'     => 'required|string|max:255',
+            'email'    => 'nullable|email|max:255|unique:users,email,' . $user->id,
+            'bidang'   => 'required|string|max:255',
+            'password' => 'nullable|string|min:6|confirmed',
+        ];
+
+        if ($user->isPegawai()) {
+            $rules['nip'] = 'required|string|max:30|unique:users,nip,' . $user->id;
+        } elseif ($user->isPemagang()) {
+            $rules['nim_nisn']               = 'required|string|max:50';
+            $rules['asal_sekolah']           = 'required|string|max:255';
+            $rules['tanggal_mulai_magang']   = 'required|date';
+            $rules['tanggal_selesai_magang'] = 'required|date|after:tanggal_mulai_magang';
+        }
+
+        $messages = [
+            'nip.unique'                   => 'NIP ini telah digunakan oleh akun lain.',
+            'email.unique'                 => 'Email ini telah digunakan oleh akun lain.',
+            'tanggal_selesai_magang.after' => 'Tanggal selesai magang harus setelah tanggal mulai magang.',
+            'password.confirmed'           => 'Konfirmasi password baru tidak cocok.',
+            'password.min'                 => 'Password baru minimal harus 6 karakter.',
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        $data = [
+            'name'   => $validated['name'],
+            'email'  => $validated['email'] ?? null,
+            'bidang' => $validated['bidang'],
+        ];
+
+        if ($user->isPegawai()) {
+            $data['nip'] = $validated['nip'];
+        } elseif ($user->isPemagang()) {
+            $data['nim_nisn']               = $validated['nim_nisn'];
+            $data['asal_sekolah']           = $validated['asal_sekolah'];
+            $data['tanggal_mulai_magang']   = $validated['tanggal_mulai_magang'];
+            $data['tanggal_selesai_magang'] = $validated['tanggal_selesai_magang'];
+        }
+
+        if (!empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($data);
+
+        return back()->with('success', 'Profil dan informasi akun Anda berhasil diperbarui.');
     }
 
     public function agenda()

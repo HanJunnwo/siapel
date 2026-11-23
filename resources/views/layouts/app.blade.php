@@ -10,6 +10,48 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+
+    <!-- Zero-Flicker Theme Detection & Application Script -->
+    <script>
+        (function() {
+            const serverTheme = '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}';
+            const savedTheme = localStorage.getItem('siapel_theme') || serverTheme;
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        html.light body {
+            background-color: #f8fafc !important;
+            background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.06) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.06) 0%, transparent 50%) !important;
+            color: #0f172a !important;
+        }
+        html.light .text-white { color: #0f172a !important; }
+        html.light .text-slate-100 { color: #0f172a !important; }
+        html.light .text-slate-200 { color: #1e293b !important; }
+        html.light .text-slate-300 { color: #334155 !important; }
+        html.light .text-slate-400 { color: #64748b !important; }
+        html.light .border-white\/10, html.light .border-white\/5, html.light .border-white\/20 {
+            border-color: #e2e8f0 !important;
+        }
+        html.light [style*="background: rgba(15,23,42"], html.light [style*="background: rgba(15, 23, 42"] {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+        html.light input, html.light select, html.light textarea {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            color-scheme: light !important;
+        }
+    </style>
 </head>
 <body class="min-h-screen font-jakarta" style="background-color: #090D16; background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.08) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.08) 0%, transparent 50%);">
     <div class="min-h-screen flex flex-col">

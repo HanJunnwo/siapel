@@ -5,9 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Riwayat Presensi – SIAPEL Diskominfo Sumut</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Zero-Flicker Theme Detection & Application Script -->
+    <script>
+        (function() {
+            const serverTheme = '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}';
+            const savedTheme = localStorage.getItem('siapel_theme') || serverTheme;
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     <style>
         :root { --bg: #090d16; --card: #0f172a; --border: #1e293b; }
-        body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+        html.light { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; }
+        html.light body { background-color: #f8fafc !important; color: #0f172a !important; }
+        html.light [style*="background:#0f172a"], html.light [style*="background: #0f172a"] { background: #ffffff !important; border-color: #e2e8f0 !important; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05) !important; }
+        html.light .text-white { color: #0f172a !important; }
+        html.light .text-gray-200, html.light .text-gray-300 { color: #1e293b !important; }
+        html.light .text-gray-400, html.light .text-gray-500 { color: #475569 !important; }
+        html.light .border-gray-800 { border-color: #e2e8f0 !important; }
+        html.light .bottom-nav { background: rgba(255, 255, 255, 0.96) !important; border-top: 1px solid #e2e8f0 !important; }
+        html.light .bottom-nav .nav-item { color: #64748b !important; }
+        html.light .bottom-nav .nav-item.text-cyan-400 { color: #0284c7 !important; }
+        html.light .badge-jenis-apel {
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+        }
+        html.light .badge-jenis-harian {
+            background-color: #f3e8ff !important;
+            color: #7e22ce !important;
+        }
+        html.light .badge-jenis-hari_penting {
+            background-color: #fef3c7 !important;
+            color: #b45309 !important;
+        }
         .bottom-nav { background: rgba(13, 17, 23, .95); backdrop-filter: blur(20px); border-top: 1px solid #1f2937; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
         .nav-item span { font-size: .68rem; font-weight: 600; }
@@ -91,7 +129,7 @@
             <!-- Details -->
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:{{ $jenis['bg'] }};color:{{ $jenis['color'] }};">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-jenis-{{ $att->jenis }}" style="background:{{ $jenis['bg'] }};color:{{ $jenis['color'] }};">
                         {{ $jenis['label'] }}
                     </span>
                     <span class="text-xs text-gray-500 hidden sm:inline">
@@ -180,10 +218,10 @@
             <span>Riwayat</span>
         </a>
 
-        <!-- Profil -->
+        <!-- Pengaturan -->
         <a href="{{ route('user.profil') }}" class="nav-item text-gray-400 hover:text-gray-200">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Profil</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0"/></svg>
+            <span>Pengaturan</span>
         </a>
     </div>
 </nav>

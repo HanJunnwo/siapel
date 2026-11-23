@@ -33,6 +33,39 @@
         background: transparent !important;
         border: none !important;
     }
+    /* Admin Map User Pin (Dark Mode Default) */
+    .admin-pin-inner {
+        background-color: #0b1120;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+    .admin-pin-icon {
+        color: #67e8f9;
+    }
+    .admin-pin-arrow {
+        background-color: #22d3ee;
+        border-color: #a5f3fc;
+    }
+
+    /* Admin Map User Pin (Light Mode - Bright, Clean & High-Contrast) */
+    html.light .admin-pin-border {
+        background: linear-gradient(135deg, #0284c7, #06b6d4, #10b981) !important;
+        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4) !important;
+    }
+    html.light .admin-pin-inner {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    }
+    html.light .admin-pin-icon {
+        color: #0284c7 !important;
+    }
+    html.light .admin-pin-arrow {
+        background-color: #0284c7 !important;
+        border-color: #ffffff !important;
+    }
+    html.light .admin-pin-pulse {
+        background-color: rgba(2, 132, 199, 0.25) !important;
+    }
     .geofence-tooltip {
         background: rgba(15, 23, 42, 0.95) !important;
         border: 1px solid rgba(34, 211, 238, 0.5) !important;
@@ -107,11 +140,84 @@
         background: transparent !important;
         border: none !important;
     }
+    .geofence-distance-pill {
+        background: rgba(15, 23, 42, 0.96) !important;
+        border: 2px solid #22d3ee !important;
+        color: #67e8f9 !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 12px rgba(34,211,238,0.25) !important;
+    }
+    .geofence-distance-pill .pill-val {
+        color: #ffffff !important;
+    }
+    .geofence-distance-pill .pill-dot {
+        background-color: #22d3ee !important;
+    }
+    html.light .geofence-distance-pill {
+        background: #ffffff !important;
+        border: 2px solid #0284c7 !important;
+        color: #0369a1 !important;
+        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25) !important;
+    }
+    html.light .geofence-distance-pill .pill-val {
+        color: #0f172a !important;
+    }
+    html.light .geofence-distance-pill .pill-dot {
+        background-color: #0284c7 !important;
+    }
+
+    /* Light Mode Overrides for Geofence UI */
+    html.light .btn-get-location {
+        background-color: #f0f9ff !important;
+        border-color: #0284c7 !important;
+        color: #0369a1 !important;
+        font-weight: 700 !important;
+    }
+    html.light .btn-get-location:hover {
+        background-color: #e0f2fe !important;
+        color: #0c4a6e !important;
+    }
+    html.light .btn-fit-circle {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0369a1 !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
+    }
+    html.light .btn-fit-circle:hover {
+        background: #f8fafc !important;
+        border-color: #0284c7 !important;
+    }
+    html.light .admin-map-area-badge {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid #0284c7 !important;
+        color: #0369a1 !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
+    }
+    html.light .admin-map-area-badge strong {
+        color: #0f172a !important;
+    }
+    html.light .geofence-tooltip {
+        background: #ffffff !important;
+        border: 1px solid #0284c7 !important;
+        color: #0369a1 !important;
+        box-shadow: 0 4px 14px rgba(2,132,199,0.15) !important;
+    }
+    html.light .geofence-tooltip::before {
+        border-top-color: #0284c7 !important;
+    }
+    html.light .btn-primary-action {
+        background: #0284c7 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3) !important;
+    }
+    html.light .btn-primary-action:hover {
+        background: #0369a1 !important;
+        color: #ffffff !important;
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6" x-data="officeSettings()" x-init="initMap()">
+<div class="max-w-4xl mx-auto space-y-6" x-data="officeSettings()" x-init="initMap(); initThemeListener()">
 
     @if($errors->any())
         <div class="p-4 rounded-2xl border border-rose-400/40 bg-rose-400/10 space-y-1">
@@ -140,7 +246,7 @@
                     type="button"
                     @click="getCurrentLocation()"
                     :disabled="isLocating"
-                    class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-300 border border-cyan-400/30 bg-cyan-400/10 hover:bg-cyan-400/20 transition-all flex-shrink-0 w-full sm:w-auto"
+                    class="btn-get-location inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-300 border border-cyan-400/30 bg-cyan-400/10 hover:bg-cyan-400/20 transition-all flex-shrink-0 w-full sm:w-auto"
                 >
                     <svg x-show="!isLocating" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <svg x-show="isLocating" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -166,14 +272,14 @@
                         type="button"
                         @click="fitToCircle()"
                         title="Sesuaikan zoom peta agar seluruh lingkaran radius terlihat"
-                        class="absolute top-2 right-2 z-10 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-950 hover:border-cyan-300 flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all active:scale-95"
+                        class="btn-fit-circle absolute top-2 right-2 z-10 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-950 hover:border-cyan-300 flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all active:scale-95"
                     >
                         <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <span>Fokuskan ke Lingkaran</span>
                     </button>
 
                     <!-- Badge Indikator Jangkauan di Bawah Kanan -->
-                    <div class="absolute bottom-2 right-2 z-10 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-[11px] text-slate-200 backdrop-blur-md">
+                    <div class="admin-map-area-badge absolute bottom-2 right-2 z-10 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-[11px] text-slate-200 backdrop-blur-md">
                         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
                         <span>Area Sah: <strong class="text-cyan-300 font-mono" x-text="radius + ' m'"></strong></span>
                     </div>
@@ -223,7 +329,6 @@
             </div>
             <p class="text-[11px] text-slate-400">Presensi di luar radius ini otomatis ditolak oleh validasi sistem backend.</p>
         </div>
-        </div>
 
         <!-- 2. Jam Buka-Tutup Presensi -->
         <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
@@ -245,11 +350,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Jam Buka</label>
-                            <input type="time" name="apel_jam_mulai" value="{{ old('apel_jam_mulai', $settings['apel_jam_mulai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                            <input type="time" name="apel_jam_mulai" value="{{ old('apel_jam_mulai', $settings['apel_jam_mulai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Jam Tutup</label>
-                            <input type="time" name="apel_jam_selesai" value="{{ old('apel_jam_selesai', $settings['apel_jam_selesai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                            <input type="time" name="apel_jam_selesai" value="{{ old('apel_jam_selesai', $settings['apel_jam_selesai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
                         </div>
                     </div>
                 </div>
@@ -263,11 +368,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Jam Buka</label>
-                            <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                            <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Jam Tutup</label>
-                            <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                            <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
                         </div>
                     </div>
                 </div>
@@ -299,9 +404,84 @@
             </div>
         </div>
 
+        <!-- 4. Preferensi Tema Tampilan Sistem (Dark Mode & Light Mode) -->
+        <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="pb-3 border-b border-white/5">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                    </svg>
+                    Tema Tampilan Sistem
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Pilih mode tampilan antarmuka (Light Mode / Dark Mode) sesuai kebutuhan operasional</p>
+            </div>
+
+            <!-- Hidden Input for Form Submission -->
+            <input type="hidden" name="tema_sistem" :value="theme">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Option 1: Mode Terang (Light Mode) with Sun SVG Icon (No Emoji) -->
+                <button
+                    type="button"
+                    @click="setTheme('light')"
+                    class="theme-option-card"
+                    :class="theme === 'light' ? 'is-active' : 'is-inactive'"
+                >
+                    <!-- Sun SVG Icon Container -->
+                    <div class="option-icon sun-badge w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5" stroke-width="2"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="option-title text-sm font-bold">Mode Terang</span>
+                            <div class="option-radio w-4 h-4 rounded-full border flex items-center justify-center">
+                                <div x-show="theme === 'light'" class="option-radio-dot w-1.5 h-1.5 rounded-full"></div>
+                            </div>
+                        </div>
+                        <p class="option-desc text-xs mt-1 leading-relaxed">
+                            Latar belakang putih bersih dengan kontras tajam dan peta berwarna alami untuk lingkungan kerja terang.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Option 2: Mode Gelap (Dark Mode) with Moon SVG Icon (No Emoji) -->
+                <button
+                    type="button"
+                    @click="setTheme('dark')"
+                    class="theme-option-card"
+                    :class="theme === 'dark' ? 'is-active' : 'is-inactive'"
+                >
+                    <!-- Moon SVG Icon Container -->
+                    <div class="option-icon moon-badge w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="option-title text-sm font-bold">Mode Gelap</span>
+                            <div class="option-radio w-4 h-4 rounded-full border flex items-center justify-center">
+                                <div x-show="theme === 'dark'" class="option-radio-dot w-1.5 h-1.5 rounded-full"></div>
+                            </div>
+                        </div>
+                        <p class="option-desc text-xs mt-1 leading-relaxed">
+                            Nuansa elegan futuristik gelap khas Siapel Kominfo, mengurangi kelelahan mata dan hemat daya layar.
+                        </p>
+                    </div>
+                </button>
+            </div>
+                </button>
+            </div>
+        </div>
+
         <!-- Submit Button -->
         <div class="flex justify-end pt-2">
-            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20">
+            <button type="submit" class="btn-primary-action w-full sm:w-auto px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20">
                 Simpan Seluruh Pengaturan
             </button>
         </div>
@@ -318,6 +498,7 @@ function officeSettings() {
         lat: '{{ old('kantor_lat', $settings['kantor_lat']) }}',
         lng: '{{ old('kantor_lng', $settings['kantor_lng']) }}',
         radius: {{ old('radius_maksimal', $settings['radius_maksimal']) }},
+        theme: localStorage.getItem('siapel_theme') || '{{ old('tema_sistem', $settings['tema_sistem'] ?? 'dark') }}',
         isLocating: false,
 
         map: null,
@@ -356,20 +537,20 @@ function officeSettings() {
 
                 // Custom User/Person Pin Icon (Pengganti Logo Bangunan)
                 const userIconHtml = `
-                    <div class="relative flex items-center justify-center cursor-grab active:cursor-grabbing" style="width:44px;height:48px;">
+                    <div class="relative flex items-center justify-center cursor-grab active:cursor-grabbing admin-pin-wrapper" style="width:44px;height:48px;">
                         <!-- Pulse Outer Ring -->
-                        <div class="absolute -top-1 -left-1 w-12 h-12 rounded-full bg-cyan-400/25 animate-ping pointer-events-none"></div>
+                        <div class="admin-pin-pulse absolute -top-1 -left-1 w-12 h-12 rounded-full bg-cyan-400/25 animate-ping pointer-events-none"></div>
                         <!-- Person Avatar Pin Container -->
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-emerald-400 p-[2px] shadow-xl shadow-cyan-500/60 backdrop-blur-md flex items-center justify-center hover:scale-110 transition-transform">
-                            <div class="w-full h-full rounded-[14px] bg-slate-900 flex items-center justify-center border border-white/20">
+                        <div class="admin-pin-border w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-emerald-400 p-[2px] shadow-xl shadow-cyan-500/60 backdrop-blur-md flex items-center justify-center hover:scale-110 transition-transform">
+                            <div class="admin-pin-inner w-full h-full rounded-[14px] bg-slate-900 flex items-center justify-center border border-white/20 transition-colors">
                                 <!-- User / Person SVG Icon -->
-                                <svg class="w-5 h-5 text-cyan-300" fill="currentColor" viewBox="0 0 24 24">
+                                <svg class="admin-pin-icon w-5 h-5 text-cyan-300 transition-colors" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                                 </svg>
                             </div>
                         </div>
                         <!-- Pin Pointer Arrow Below -->
-                        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-cyan-400 rotate-45 border-r border-b border-cyan-200"></div>
+                        <div class="admin-pin-arrow absolute bottom-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-cyan-400 rotate-45 border-r border-b border-cyan-200 transition-colors"></div>
                     </div>
                 `;
                 const userDivIcon = L.divIcon({
@@ -424,9 +605,9 @@ function officeSettings() {
 
                 // 4. Badge Jarak di Tepi Lingkaran
                 const pillHtml = `
-                    <div style="transform: translate(-50%, -50%);" class="px-2.5 py-1 rounded-full bg-slate-900/95 border-2 border-cyan-400 text-cyan-300 font-mono text-[11px] font-bold shadow-xl shadow-cyan-500/40 backdrop-blur-md flex items-center gap-1.5 whitespace-nowrap">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                        <span>Radius: <strong class="text-white" id="pillRadiusVal">${this.radius} m</strong></span>
+                    <div style="transform: translate(-50%, -50%);" class="geofence-distance-pill px-2.5 py-1 rounded-full font-mono text-[11px] font-bold backdrop-blur-md flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="pill-dot w-2 h-2 rounded-full animate-ping"></span>
+                        <span>Radius: <strong class="pill-val" id="pillRadiusVal">${this.radius} m</strong></span>
                     </div>
                 `;
                 this.radiusPillMarker = L.marker(edgePos, {
@@ -561,6 +742,21 @@ function officeSettings() {
                 },
                 { enableHighAccuracy: true, timeout: 10000 }
             );
+        },
+
+        initThemeListener() {
+            window.addEventListener('siapel-theme-changed', (e) => {
+                if (e.detail && e.detail.theme) {
+                    this.theme = e.detail.theme;
+                }
+            });
+        },
+
+        setTheme(mode) {
+            this.theme = mode;
+            if (typeof window.setSiapelTheme === 'function') {
+                window.setSiapelTheme(mode);
+            }
         }
     }
 }

@@ -10,12 +10,237 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+
+    <!-- Zero-Flicker Theme Detection & Application Script -->
+    <script>
+        (function() {
+            const serverTheme = '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}';
+            const savedTheme = localStorage.getItem('siapel_theme') || serverTheme;
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     <style>
         body {
             background-color: #090D16;
             background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.08) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.08) 0%, transparent 50%);
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* ── Theme Toggle Icons Visibility ── */
+        html.dark .sun-icon { display: block !important; }
+        html.dark .moon-icon { display: none !important; }
+        html.light .sun-icon { display: none !important; }
+        html.light .moon-icon { display: block !important; }
+
+        /* ── Comprehensive Light Mode Theme Overrides ── */
+        html.light body {
+            background-color: #f8fafc !important;
+            background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.06) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.06) 0%, transparent 50%) !important;
+            color: #0f172a !important;
+        }
+
+        /* Sidebar in Light Mode */
+        html.light aside {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            box-shadow: 2px 0 16px rgba(0,0,0,0.03) !important;
+        }
+        html.light aside .border-b,
+        html.light aside .border-t {
+            border-color: #e2e8f0 !important;
+        }
+        html.light aside a.text-slate-400 {
+            color: #64748b !important;
+        }
+        html.light aside a.text-slate-400:hover {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+
+        /* Header in Light Mode */
+        html.light header {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            backdrop-filter: blur(16px);
+        }
+
+        /* High Contrast Action Buttons & Accents in Light Mode */
+        html.light .text-cyan-300,
+        html.light .text-cyan-400 {
+            color: #0369a1 !important;
+            font-weight: 700 !important;
+        }
+        html.light .bg-cyan-400\/5,
+        html.light .bg-cyan-400\/10,
+        html.light .bg-cyan-400\/15,
+        html.light .bg-cyan-400\/20,
+        html.light .bg-cyan-500\/10,
+        html.light .bg-cyan-500\/20 {
+            background-color: #e0f2fe !important;
+            border-color: #0284c7 !important;
+        }
+        html.light button.bg-cyan-400\/10:hover,
+        html.light a.bg-cyan-400\/10:hover {
+            background-color: #bae6fd !important;
+            color: #0c4a6e !important;
+        }
+        html.light button.bg-cyan-400,
+        html.light a.bg-cyan-400,
+        html.light button.btn-primary-action,
+        html.light .btn-primary {
+            background-color: #0284c7 !important;
+            color: #ffffff !important;
+        }
+        html.light button.bg-cyan-400 *,
+        html.light a.bg-cyan-400 *,
+        html.light button.btn-primary-action *,
+        html.light .btn-primary * {
+            color: #ffffff !important;
+        }
+        html.light button.bg-cyan-400:hover,
+        html.light a.bg-cyan-400:hover,
+        html.light button.btn-primary-action:hover,
+        html.light .btn-primary:hover {
+            background-color: #0369a1 !important;
+            color: #ffffff !important;
+        }
+
+        /* Cards and containers in Light Mode */
+        html.light [style*="background: rgba(15,23,42"],
+        html.light [style*="background: rgba(15, 23, 42"] {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
+        }
+
+        /* Sub-cards and nested containers */
+        html.light .bg-white\/5,
+        html.light .bg-white\/\[0\.02\],
+        html.light .bg-slate-900\/60,
+        html.light .bg-slate-900\/80,
+        html.light .bg-slate-950 {
+            background-color: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        html.light .bg-white\/10 {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        html.light .bg-white\/10:hover {
+            background-color: #e2e8f0 !important;
+        }
+        html.light .divide-white\/5,
+        html.light .divide-white\/10 {
+            border-color: #e2e8f0 !important;
+        }
+        html.light select option {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        /* Typography & Borders in Light Mode */
+        html.light .text-white {
+            color: #0f172a !important;
+        }
+        html.light .text-slate-100 {
+            color: #0f172a !important;
+        }
+        html.light .text-slate-200 {
+            color: #1e293b !important;
+        }
+        html.light .text-slate-300 {
+            color: #334155 !important;
+        }
+        html.light .text-slate-400 {
+            color: #64748b !important;
+        }
+        html.light .text-slate-500 {
+            color: #64748b !important;
+        }
+        html.light .border-white\/10,
+        html.light .border-white\/5,
+        html.light .border-white\/15,
+        html.light .border-white\/20 {
+            border-color: #e2e8f0 !important;
+        }
+
+        /* Form Controls in Light Mode */
+        html.light input,
+        html.light select,
+        html.light textarea {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            color-scheme: light !important;
+        }
+        html.light input:focus,
+        html.light select:focus,
+        html.light textarea:focus {
+            border-color: #06b6d4 !important;
+            box-shadow: 0 0 0 1px #06b6d4 !important;
+        }
+        html.light input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        /* Tables in Light Mode */
+        html.light thead {
+            background-color: #f1f5f9 !important;
+        }
+        html.light th {
+            color: #475569 !important;
+        }
+        html.light td {
+            border-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+        html.light tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+
+        /* Leaflet Map in Light Mode (Full-Color OSM Tiles) */
+        html.light .leaflet-container {
+            background-color: #f8fafc !important;
+        }
+        html.light .leaflet-tile {
+            filter: none !important; /* Full-color, crisp, normal OSM tiles in light mode */
+        }
+        html.light .leaflet-popup-content-wrapper,
+        html.light .leaflet-popup-tip {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1) !important;
+        }
+        html.light .leaflet-control-zoom a {
+            background: #ffffff !important;
+            color: #0284c7 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        /* Mobile Bottom Nav in Light Mode */
+        html.light nav.fixed.bottom-0 {
+            background: rgba(255, 255, 255, 0.96) !important;
+            border-top: 1px solid #e2e8f0 !important;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.03) !important;
+        }
+        html.light nav.fixed.bottom-0 a.text-slate-500 {
+            color: #64748b !important;
+        }
+        html.light nav.fixed.bottom-0 a:hover {
+            color: #0284c7 !important;
         }
     </style>
 </head>
@@ -196,6 +421,25 @@
         <span class="text-[10px] font-semibold">Pengaturan</span>
     </a>
 </nav>
+
+<script>
+    window.setSiapelTheme = function(theme) {
+        if (theme === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        } else {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+        }
+        localStorage.setItem('siapel_theme', theme);
+        window.dispatchEvent(new CustomEvent('siapel-theme-changed', { detail: { theme: theme } }));
+    };
+
+    window.toggleSiapelTheme = function() {
+        const isLight = document.documentElement.classList.contains('light');
+        window.setSiapelTheme(isLight ? 'dark' : 'light');
+    };
+</script>
 
 @stack('scripts')
 </body>

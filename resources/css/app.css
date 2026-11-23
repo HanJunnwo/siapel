@@ -9,3 +9,454 @@
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   HIGH-CONTRAST LIGHT MODE PALETTE (WCAG AAA)
+   Ensures crystal-clear readability for buttons, badges, & text
+   ══════════════════════════════════════════════════════════════ */
+html.light {
+    --color-text-main: #0f172a;
+    --color-text-muted: #475569;
+}
+
+html.light body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+/* ── Cyan / Sky / Teal Action Elements ── */
+html.light .text-cyan-300,
+html.light .text-cyan-400 {
+    color: #0369a1 !important; /* Deep Sky 700 - high contrast */
+    font-weight: 700 !important;
+}
+html.light .bg-cyan-400\/5,
+html.light .bg-cyan-400\/10,
+html.light .bg-cyan-400\/15,
+html.light .bg-cyan-400\/20,
+html.light .bg-cyan-500\/10,
+html.light .bg-cyan-500\/15,
+html.light .bg-cyan-500\/20 {
+    background-color: #e0f2fe !important;
+    border-color: #0284c7 !important;
+}
+html.light .border-cyan-400\/20,
+html.light .border-cyan-400\/30,
+html.light .border-cyan-400\/40,
+html.light .border-cyan-500\/30 {
+    border-color: #0284c7 !important;
+}
+html.light button.bg-cyan-400\/10:hover,
+html.light button.bg-cyan-400\/20:hover,
+html.light button.bg-cyan-500\/10:hover,
+html.light a.bg-cyan-400\/10:hover,
+html.light a.bg-cyan-500\/10:hover {
+    background-color: #bae6fd !important;
+    color: #0c4a6e !important;
+    border-color: #0369a1 !important;
+}
+
+/* Primary Action Buttons (e.g. Simpan, Tambah, Absen) */
+html.light button.bg-cyan-400,
+html.light a.bg-cyan-400 {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+html.light button.bg-cyan-400:hover,
+html.light a.bg-cyan-400:hover {
+    background-color: #0369a1 !important;
+    color: #ffffff !important;
+}
+
+/* ── Emerald / Green Success Elements ── */
+html.light .text-emerald-300,
+html.light .text-emerald-400,
+html.light .text-green-400 {
+    color: #047857 !important; /* Deep Emerald 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-emerald-400\/10,
+html.light .bg-emerald-400\/20,
+html.light .bg-emerald-500\/10,
+html.light .bg-emerald-500\/20 {
+    background-color: #d1fae5 !important;
+    border-color: #059669 !important;
+}
+html.light .border-emerald-400\/20,
+html.light .border-emerald-400\/30,
+html.light .border-emerald-400\/40 {
+    border-color: #059669 !important;
+}
+html.light button.bg-emerald-400,
+html.light a.bg-emerald-400 {
+    background-color: #059669 !important;
+    color: #ffffff !important;
+}
+html.light button.bg-emerald-400:hover,
+html.light a.bg-emerald-400:hover {
+    background-color: #047857 !important;
+    color: #ffffff !important;
+}
+
+/* ── Amber / Orange Warning Elements ── */
+html.light .text-amber-300,
+html.light .text-amber-400 {
+    color: #b45309 !important; /* Deep Amber 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-amber-400\/10,
+html.light .bg-amber-400\/20 {
+    background-color: #fef3c7 !important;
+    border-color: #d97706 !important;
+}
+html.light .border-amber-400\/20,
+html.light .border-amber-400\/30 {
+    border-color: #d97706 !important;
+}
+
+/* ── Rose / Red Danger Elements ── */
+html.light .text-rose-300,
+html.light .text-rose-400,
+html.light .text-red-400 {
+    color: #be123c !important; /* Deep Rose 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-rose-400\/10,
+html.light .bg-rose-500\/10,
+html.light .bg-rose-500\/20,
+html.light .bg-red-500\/10 {
+    background-color: #ffe4e6 !important;
+    border-color: #e11d48 !important;
+}
+html.light .border-rose-400\/20,
+html.light .border-rose-400\/40,
+html.light .border-rose-500\/20,
+html.light .border-red-500\/40 {
+    border-color: #e11d48 !important;
+}
+
+/* ── Blue Informative Elements ── */
+html.light .text-blue-300,
+html.light .text-blue-400 {
+    color: #1d4ed8 !important; /* Deep Blue 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-blue-400\/10,
+html.light .bg-blue-400\/20 {
+    background-color: #dbeafe !important;
+    border-color: #2563eb !important;
+}
+html.light .border-blue-400\/20 {
+    border-color: #2563eb !important;
+}
+
+/* ── Purple Elements ── */
+html.light .text-purple-300,
+html.light .text-purple-400 {
+    color: #6d28d9 !important; /* Deep Purple 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-purple-400\/10,
+html.light .bg-purple-500\/5,
+html.light .bg-purple-500\/10 {
+    background-color: #ede9fe !important;
+    border-color: #7c3aed !important;
+}
+html.light .border-purple-400\/30 {
+    border-color: #7c3aed !important;
+}
+
+/* ── Pink Elements ── */
+html.light .text-pink-300,
+html.light .text-pink-400 {
+    color: #be185d !important; /* Deep Pink 700 */
+    font-weight: 700 !important;
+}
+html.light .bg-pink-400\/10,
+html.light .bg-pink-400\/20 {
+    background-color: #fce7f3 !important;
+    border-color: #db2777 !important;
+}
+
+/* ── Generic Neutral Buttons & Badges ── */
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+html.light .bg-white\/5:hover,
+html.light .bg-white\/10:hover {
+    background-color: #e2e8f0 !important;
+}
+html.light .text-slate-200,
+html.light .text-slate-300 {
+    color: #1e293b !important;
+}
+html.light .text-slate-400,
+html.light .text-slate-500 {
+    color: #475569 !important;
+}
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-white\/20,
+html.light .border-gray-800 {
+    border-color: #e2e8f0 !important;
+}
+
+/* ── Universal Container Cards & Wells in Light Mode ── */
+html.light [style*="background:#0f172a"],
+html.light [style*="background: #0f172a"],
+html.light [style*="background:rgba(15,23,42"],
+html.light [style*="background: rgba(15,23,42"],
+html.light [style*="background: rgba(15, 23, 42"] {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
+    color: #0f172a !important;
+}
+
+html.light [style*="background:#111827"],
+html.light [style*="background: #111827"],
+html.light [style*="background:rgba(17,24,39"],
+html.light [style*="background: rgba(17, 24, 39"] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+html.light [style*="background:#0c1f33"] {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+html.light [style*="background:#0f2d1a"] {
+    background: #dcfce7 !important;
+    border-color: #bbf7d0 !important;
+    color: #15803d !important;
+}
+
+/* Form Inputs in Light Mode */
+html.light input,
+html.light select,
+html.light textarea {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+}
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 1px #0284c7 !important;
+}
+html.light input::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Universal Toasts in Light Mode */
+html.light #toast.success {
+    background: #ecfdf5 !important;
+    border: 1px solid #6ee7b7 !important;
+    color: #065f46 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+}
+html.light #toast.error {
+    background: #fef2f2 !important;
+    border: 1px solid #fca5a5 !important;
+    color: #991b1b !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+}
+html.light #toast.info {
+    background: #f0f9ff !important;
+    border: 1px solid #7dd3fc !important;
+    color: #0369a1 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Universal Text White preservation for primary buttons & dark overlays */
+html.light button.btn-primary-action,
+html.light button.btn-primary-action *,
+html.light .btn-primary,
+html.light .btn-primary *,
+html.light button.bg-cyan-400,
+html.light button.bg-cyan-400 *,
+html.light a.bg-cyan-400,
+html.light a.bg-cyan-400 *,
+html.light button[style*="linear-gradient"],
+html.light button[style*="linear-gradient"] *,
+html.light .nav-center-btn,
+html.light .nav-center-btn * {
+    color: #ffffff !important;
+}
+
+/* ── Map User Pin Light Mode ── */
+.admin-user-pin {
+    background: transparent !important;
+    border: none !important;
+}
+.admin-pin-inner {
+    background-color: #0b1120;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+.admin-pin-icon {
+    color: #67e8f9;
+}
+.admin-pin-arrow {
+    background-color: #22d3ee;
+    border-color: #a5f3fc;
+}
+
+html.light .admin-pin-border {
+    background: linear-gradient(135deg, #0284c7, #06b6d4, #10b981) !important;
+    box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4) !important;
+}
+html.light .admin-pin-inner {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+html.light .admin-pin-icon {
+    color: #0284c7 !important;
+}
+html.light .admin-pin-arrow {
+    background-color: #0284c7 !important;
+    border-color: #ffffff !important;
+}
+html.light .admin-pin-pulse {
+    background-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+/* ── Theme Selector Cards ── */
+.theme-option-card {
+    border-radius: 1rem;
+    padding: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    border: 1.5px solid transparent;
+}
+.theme-option-card.is-inactive {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+.theme-option-card.is-inactive:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+.theme-option-card.is-inactive .option-title {
+    color: #f1f5f9;
+}
+.theme-option-card.is-inactive .option-desc {
+    color: #94a3b8;
+}
+.theme-option-card.is-inactive .option-icon {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+}
+.theme-option-card.is-inactive .option-radio {
+    border-color: #475569;
+}
+
+.theme-option-card.is-active {
+    background: rgba(6, 182, 212, 0.12);
+    border-color: #22d3ee;
+    box-shadow: 0 4px 16px rgba(6, 182, 212, 0.2);
+}
+.theme-option-card.is-active .option-title {
+    color: #22d3ee;
+}
+.theme-option-card.is-active .option-desc {
+    color: #cbd5e1;
+}
+.theme-option-card.is-active .option-icon.sun-badge {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fbbf24;
+}
+.theme-option-card.is-active .option-icon.moon-badge {
+    background: rgba(6, 182, 212, 0.2);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    color: #22d3ee;
+}
+.theme-option-card.is-active .option-radio {
+    border-color: #22d3ee;
+    background: #22d3ee;
+}
+.theme-option-card.is-active .option-radio-dot {
+    background: #090d16;
+}
+
+/* Light Mode Overrides for Theme Selector Cards */
+html.light .theme-option-card.is-inactive {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+}
+html.light .theme-option-card.is-inactive:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+html.light .theme-option-card.is-inactive .option-title {
+    color: #1e293b !important;
+    font-weight: 700 !important;
+}
+html.light .theme-option-card.is-inactive .option-desc {
+    color: #64748b !important;
+}
+html.light .theme-option-card.is-inactive .option-icon {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+}
+html.light .theme-option-card.is-inactive .option-radio {
+    border-color: #cbd5e1 !important;
+    background: transparent !important;
+}
+
+html.light .theme-option-card.is-active {
+    background: #f0f9ff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15) !important;
+}
+html.light .theme-option-card.is-active .option-title {
+    color: #0369a1 !important;
+    font-weight: 800 !important;
+}
+html.light .theme-option-card.is-active .option-desc {
+    color: #334155 !important;
+}
+html.light .theme-option-card.is-active .option-icon.sun-badge {
+    background: #fef3c7 !important;
+    border: 1px solid #fde68a !important;
+    color: #d97706 !important;
+}
+html.light .theme-option-card.is-active .option-icon.moon-badge {
+    background: #e0f2fe !important;
+    border: 1px solid #bae6fd !important;
+    color: #0284c7 !important;
+}
+html.light .theme-option-card.is-active .option-radio {
+    border-color: #0284c7 !important;
+    background: #0284c7 !important;
+}
+html.light .theme-option-card.is-active .option-radio-dot {
+    background: #ffffff !important;
+}
+
+/* User Profile Avatar Initials */
+.user-profile-avatar,
+.user-profile-avatar * {
+    color: #ffffff !important;
+}
+html.light .user-role-badge {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+}

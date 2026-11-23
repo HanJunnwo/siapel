@@ -9,6 +9,22 @@
     <!-- Leaflet for Geofence Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Zero-Flicker Theme Detection & Application Script -->
+    <script>
+        (function() {
+            const serverTheme = '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}';
+            const savedTheme = localStorage.getItem('siapel_theme') || serverTheme;
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     <style>
         .leaflet-container { background-color: #0b1120 !important; font-family: inherit !important; }
         .leaflet-tile { filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important; }
@@ -22,6 +38,228 @@
             --red: #ef4444;
             --green: #22c55e;
             --amber: #f59e0b;
+        }
+        html.light {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+        }
+        html.light body {
+            background-color: var(--bg);
+            color: #0f172a;
+        }
+        /* All Main Container Cards in Light Mode */
+        html.light [style*="background:#0f172a"],
+        html.light [style*="background: #0f172a"] {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
+            color: #0f172a !important;
+        }
+        /* Inner Sub-cards / Wells in Light Mode */
+        html.light [style*="background:#111827"],
+        html.light [style*="background: #111827"] {
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+        html.light .leaflet-container { background-color: #f8fafc !important; }
+        html.light .leaflet-tile { filter: none !important; }
+        html.light .bottom-nav {
+            background: rgba(255, 255, 255, 0.96) !important;
+            border-top: 1px solid #e2e8f0 !important;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.03) !important;
+        }
+        html.light .bottom-nav .nav-item {
+            color: #64748b !important;
+        }
+        html.light .bottom-nav .nav-item.text-cyan-400 {
+            color: #0284c7 !important;
+        }
+
+        /* Typography & Headings in Light Mode */
+        html.light .text-white { color: #0f172a !important; }
+        html.light .text-slate-100 { color: #0f172a !important; }
+        html.light .text-slate-200 { color: #1e293b !important; }
+        html.light .text-slate-300 { color: #334155 !important; }
+        html.light .text-slate-400 { color: #64748b !important; }
+        html.light .text-slate-500 { color: #64748b !important; }
+        html.light .text-gray-200 { color: #1e293b !important; }
+        html.light .text-gray-300 { color: #334155 !important; }
+        html.light .text-gray-400 { color: #64748b !important; }
+        html.light .text-gray-500 { color: #64748b !important; }
+        html.light .text-gray-600 { color: #94a3b8 !important; }
+        html.light .bg-slate-900, html.light .bg-slate-950 { background-color: #f1f5f9 !important; }
+        html.light .border-white\/10, html.light .border-white\/5, html.light .border-gray-800 { border-color: #e2e8f0 !important; }
+        html.light header.border-b { border-bottom-color: #e2e8f0 !important; }
+
+        /* Clock in Light Mode */
+        html.light .clock-h { color: #0f172a !important; font-weight: 800; }
+        html.light .clock-s { color: #64748b !important; }
+
+        /* White text preservation for buttons, badges, overlays */
+        html.light .nav-center-btn,
+        html.light .nav-center-btn *,
+        html.light button[style*="linear-gradient"],
+        html.light button[style*="linear-gradient"] *,
+        html.light .header-user-avatar,
+        html.light .header-user-avatar *,
+        html.light #liveness-overlay,
+        html.light #liveness-overlay * {
+            color: #ffffff !important;
+        }
+
+        /* Header Badges */
+        html.light .header-role-badge {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border-color: #bae6fd !important;
+            font-weight: 700 !important;
+        }
+        html.light .header-sisa-badge {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border-color: #bbf7d0 !important;
+            font-weight: 700 !important;
+        }
+        html.light .header-wib-badge {
+            background: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
+            color: #475569 !important;
+        }
+
+        /* Step Chips */
+        html.light .chip {
+            background: #ffffff !important;
+            border-width: 1.5px !important;
+        }
+        html.light .chip.step-in-radius {
+            background: #ecfdf5 !important;
+            border-color: #6ee7b7 !important;
+            color: #065f46 !important;
+        }
+        html.light .chip.step-in-radius .chip-num {
+            background: #d1fae5 !important;
+            color: #047857 !important;
+        }
+        html.light .chip.step-out-radius {
+            background: #fef2f2 !important;
+            border-color: #fca5a5 !important;
+            color: #991b1b !important;
+        }
+        html.light .chip.step-out-radius .chip-num {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+        }
+        html.light .chip.step-face-active {
+            background: #f0f9ff !important;
+            border-color: #7dd3fc !important;
+            color: #0369a1 !important;
+        }
+        html.light .chip.step-face-active .chip-num {
+            background: #e0f2fe !important;
+            color: #0284c7 !important;
+        }
+        html.light .chip.step-face-disabled {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #64748b !important;
+        }
+        html.light .chip.step-face-disabled .chip-num {
+            background: #e2e8f0 !important;
+            color: #64748b !important;
+        }
+
+        /* Warning Banner */
+        html.light [style*="rgba(245,158,11"] {
+            background: #fffbeb !important;
+            border-color: #fde68a !important;
+        }
+        html.light [style*="rgba(245,158,11"] p {
+            color: #92400e !important;
+        }
+
+        /* Location Card & Map Callouts */
+        html.light .location-status-badge.in-radius {
+            background: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #065f46 !important;
+        }
+        html.light .location-status-badge.out-radius {
+            background: #fef2f2 !important;
+            border-color: #fecaca !important;
+            color: #991b1b !important;
+        }
+        html.light .location-refresh-btn {
+            background-color: #f0f9ff !important;
+            color: #0369a1 !important;
+            font-weight: 700 !important;
+            border-top: 1px solid #e2e8f0 !important;
+        }
+        html.light .location-refresh-btn:hover {
+            background-color: #e0f2fe !important;
+            color: #0c4a6e !important;
+        }
+        html.light .map-status-pill {
+            background: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+        }
+        html.light .map-status-pill.in-radius {
+            border-color: #059669 !important;
+            color: #065f46 !important;
+        }
+        html.light .map-status-pill.out-radius {
+            border-color: #dc2626 !important;
+            color: #991b1b !important;
+        }
+
+        /* Inactive session banner */
+        html.light .no-session-banner {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #64748b !important;
+        }
+
+        /* Biometric Icon */
+        html.light .biometric-empty-icon {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.light .biometric-empty-icon svg {
+            color: #64748b !important;
+        }
+
+        /* Toast Notifications in Light Mode */
+        html.light #toast.success {
+            background: #ecfdf5 !important;
+            border: 1px solid #6ee7b7 !important;
+            color: #065f46 !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+        }
+        html.light #toast.error {
+            background: #fef2f2 !important;
+            border: 1px solid #fca5a5 !important;
+            color: #991b1b !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+        }
+        html.light #toast.info {
+            background: #f0f9ff !important;
+            border: 1px solid #7dd3fc !important;
+            color: #0369a1 !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Result Card in Light Mode */
+        html.light .result-card {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 25px 60px rgba(0,0,0,.15) !important;
+        }
+        html.light .result-card h3 {
+            color: #0f172a !important;
+        }
+        html.light .result-card p {
+            color: #475569 !important;
         }
         * { -webkit-tap-highlight-color: transparent; }
         body {
@@ -273,14 +511,14 @@
         <!-- Top Bar Desktop/Tablet Header -->
         <header class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-lg"
+                <div class="header-user-avatar w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-lg"
                      style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-base md:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                        <span class="header-role-badge text-xs px-2.5 py-0.5 rounded-full font-semibold"
                               style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
                             {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
                         </span>
@@ -295,12 +533,12 @@
             <div class="hidden sm:flex items-center gap-3">
                 @if(auth()->user()->isPemagang())
                     @php $sisa = auth()->user()->sisaHariMagang(); @endphp
-                    <span class="text-xs px-3 py-1.5 rounded-xl font-semibold"
+                    <span class="header-sisa-badge text-xs px-3 py-1.5 rounded-xl font-semibold"
                           style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
                         Sisa {{ $sisa ?? 0 }} Hari
                     </span>
                 @endif
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
+                <div class="header-wib-badge flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
                      style="background:#111827;border:1px solid #21262d;">
                     <span class="w-2 h-2 rounded-full bg-green-400 pulse-green"></span>
                     <span class="text-gray-300">WIB (UTC+7)</span>
@@ -333,14 +571,14 @@
                     <!-- Step Chips -->
                     <div class="flex gap-2.5 sm:gap-3 mb-4">
                         <div class="chip"
-                             :class="inRadius ? 'border-green-500/40 text-green-400' : 'border-red-500/40 text-red-400'"
+                             :class="inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400'"
                              :style="inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)'">
                             <div class="chip-num"
                                  :style="inRadius ? 'background:rgba(34,197,94,.2);color:#4ade80' : 'background:rgba(239,68,68,.2);color:#f87171'">1</div>
                             <span class="truncate" x-text="isLocating ? 'Cek lokasi...' : (inRadius ? 'Dalam radius' : 'Di luar radius')"></span>
                         </div>
                         <div class="chip"
-                             :class="inRadius ? 'border-cyan-500/40 text-cyan-400' : 'border-gray-700 text-gray-500'"
+                             :class="inRadius ? 'step-face-active border-cyan-500/40 text-cyan-400' : 'step-face-disabled border-gray-700 text-gray-500'"
                              :style="inRadius ? 'background:rgba(6,182,212,.08)' : 'background:rgba(55,65,81,.2)'">
                             <div class="chip-num"
                                  :style="inRadius ? 'background:rgba(6,182,212,.2);color:#22d3ee' : 'background:rgba(55,65,81,.5);color:#4b5563'">2</div>
@@ -380,7 +618,8 @@
                                         <span x-show="accuracy !== '--'" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
                                     </p>
                                     <div class="mt-2.5">
-                                        <span class="text-xs px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1.5"
+                                        <span class="location-status-badge text-xs px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1.5"
+                                              :class="inRadius ? 'in-radius' : 'out-radius'"
                                               :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
                                                                     (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
                                                                               : 'background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)')"
@@ -396,7 +635,8 @@
                             <div id="userGeoMap" style="height:200px;width:100%;background:#0b1120;"></div>
 
                             <!-- Status Overlay Badge -->
-                            <div class="absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
+                            <div class="map-status-pill absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
+                                 :class="inRadius ? 'in-radius' : 'out-radius'"
                                  :style="inRadius
                                      ? 'background:rgba(20,184,166,.2);border:1px solid rgba(20,184,166,.5);color:#34d399;'
                                      : 'background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#f87171;'"
@@ -422,7 +662,7 @@
                         <!-- Refresh Button -->
                         <div style="border-top:1px solid rgba(255,255,255,.05);">
                             <button @click="refreshLocation()" :disabled="isLocating"
-                                    class="w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold transition hover:bg-white/5 disabled:opacity-40"
+                                    class="location-refresh-btn w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold transition hover:bg-white/5 disabled:opacity-40"
                                     style="color:#9ca3af;">
                                 <svg class="w-4 h-4" :class="isLocating ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -454,7 +694,7 @@
                             <span x-text="{{ auth()->user()->hasFaceRegistered() ? 'false' : 'true' }} ? 'Daftarkan Wajah & Masuk' : 'Verifikasi Wajah & Masuk'"></span>
                         </button>
                         @else
-                        <div class="w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
+                        <div class="no-session-banner w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
                              style="background:#111827;border:1px dashed #374151;">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
@@ -488,7 +728,7 @@
                                 </p>
                             </div>
                         @else
-                            <div class="w-14 h-14 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
+                            <div class="biometric-empty-icon w-14 h-14 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
                                 <svg class="w-7 h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                                     <circle cx="12" cy="12" r="3"/>
@@ -628,10 +868,10 @@
             <span>Riwayat</span>
         </a>
 
-        <!-- Profil -->
+        <!-- Pengaturan -->
         <a href="{{ route('user.profil') }}" class="nav-item text-gray-400 hover:text-gray-200">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Profil</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0"/></svg>
+            <span>Pengaturan</span>
         </a>
     </div>
 </nav>

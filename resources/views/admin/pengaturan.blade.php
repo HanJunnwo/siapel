@@ -142,18 +142,18 @@
                     :disabled="isLocating"
                     class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-300 border border-cyan-400/30 bg-cyan-400/10 hover:bg-cyan-400/20 transition-all flex-shrink-0 w-full sm:w-auto"
                 >
-                    <svg x-show="!isLocating" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <svg x-show="!isLocating" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <svg x-show="isLocating" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    <span x-text="isLocating ? 'Mendeteksi GPS...' : '📍 Ambil Lokasi Saya Saat Ini'"></span>
+                    <span x-text="isLocating ? 'Mendeteksi GPS...' : 'Ambil Lokasi Saat Ini'"></span>
                 </button>
             </div>
 
             <!-- Interactive Map Picker (OpenStreetMap Zero Watermark) -->
             <div class="space-y-2">
                 <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                    <span class="text-slate-300 font-semibold flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                        Peta Geofence Interaktif (Geser Pin Orang 👤 untuk Mengubah Titik Kantor)
+                        Peta Geofence Presensi Kantor
                     </span>
                     <span class="text-[11px] text-cyan-400 font-mono font-bold">Jangkauan: <span x-text="radius + ' meter'"></span></span>
                 </div>
@@ -172,79 +172,11 @@
                         <span>Fokuskan ke Lingkaran</span>
                     </button>
 
-                    <!-- Petunjuk Geser Pin di Bawah Kiri -->
-                    <div class="absolute bottom-2 left-2 z-10 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 text-[10px] sm:text-xs text-cyan-300 flex items-center gap-1.5 backdrop-blur-md">
-                        <span>💡 Geser pin 👤 atau klik peta untuk memindahkan lokasi pusat</span>
-                    </div>
-
                     <!-- Badge Indikator Jangkauan di Bawah Kanan -->
                     <div class="absolute bottom-2 right-2 z-10 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-[11px] text-slate-200 backdrop-blur-md">
                         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
                         <span>Area Sah: <strong class="text-cyan-300 font-mono" x-text="radius + ' m'"></strong></span>
                     </div>
-                </div>
-            </div>
-
-            <!-- Pengaturan Cepat Preset Radius -->
-            <div class="space-y-2 pt-1">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-300 font-semibold flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        Pilihan Cepat Radius Presensi
-                    </span>
-                    <span class="text-slate-400 text-[11px]">Klik untuk langsung terapkan & zoom peta</span>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" @click="setPresetRadius(50)"
-                        :class="radius === 50 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold ring-1 ring-cyan-400/50' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'"
-                        class="px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center gap-1.5">
-                        <span>🏢</span> 50m (Standar Kantor)
-                    </button>
-                    <button type="button" @click="setPresetRadius(100)"
-                        :class="radius === 100 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold ring-1 ring-cyan-400/50' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'"
-                        class="px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center gap-1.5">
-                        <span>🏛️</span> 100m (Kompleks Diskominfo)
-                    </button>
-                    <button type="button" @click="setPresetRadius(150)"
-                        :class="radius === 150 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold ring-1 ring-cyan-400/50' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'"
-                        class="px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center gap-1.5">
-                        150m
-                    </button>
-                    <button type="button" @click="setPresetRadius(200)"
-                        :class="radius === 200 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold ring-1 ring-cyan-400/50' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'"
-                        class="px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center gap-1.5">
-                        200m
-                    </button>
-                    <button type="button" @click="setPresetRadius(500)"
-                        :class="radius === 500 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold ring-1 ring-cyan-400/50' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'"
-                        class="px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center gap-1.5">
-                        500m (Area Luas)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Slider Interaktif Radius -->
-            <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-300 font-medium">Geser Slider untuk Melihat Perubahan Lingkaran di Peta:</span>
-                    <span class="text-cyan-400 font-mono font-bold text-sm" x-text="radius + ' Meter'"></span>
-                </div>
-                <input
-                    type="range"
-                    min="10"
-                    max="1000"
-                    step="5"
-                    :value="radius <= 1000 ? radius : 1000"
-                    @input="onSliderChange($event.target.value)"
-                    class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                >
-                <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                    <span>10m (Sangat Ketat)</span>
-                    <span>50m (Standar)</span>
-                    <span>100m (Kompleks)</span>
-                    <span>300m</span>
-                    <span>500m</span>
-                    <span>1.000m (1 km)</span>
                 </div>
             </div>
 
@@ -289,20 +221,8 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Penjelasan Cakupan Area Presensi -->
-            <div class="p-3.5 sm:p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/20 text-xs text-slate-300 space-y-1.5">
-                <div class="flex items-center gap-2 text-cyan-300 font-bold">
-                    <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Informasi Jangkauan Presensi</span>
-                </div>
-                <p class="leading-relaxed">
-                    • <strong>Area Lingkaran Biru:</strong> Menunjukkan area sah presensi sejauh <strong class="text-cyan-300" x-text="radius + ' meter'"></strong> dari titik pin orang 👤 (diameter cakupan $\approx$ <span class="font-mono text-cyan-300" x-text="(radius * 2) + ' m'"></span>).
-                </p>
-                <p class="leading-relaxed">
-                    • <strong>Status Presensi User:</strong> Pegawai / Pemagang yang berada <em>di dalam</em> lingkaran ini dapat melakukan absensi. Di luar batas lingkaran ini, absensi otomatis ditolak oleh sistem.
-                </p>
-            </div>
+            <p class="text-[11px] text-slate-400">Presensi di luar radius ini otomatis ditolak oleh validasi sistem backend.</p>
+        </div>
         </div>
 
         <!-- 2. Jam Buka-Tutup Presensi -->
@@ -466,8 +386,8 @@ function officeSettings() {
 
                 this.marker.bindPopup(`
                     <div class="p-1 text-center font-sans">
-                        <div class="text-xs font-bold text-cyan-400">Titik Pusat Presensi 👤</div>
-                        <div class="text-[10px] text-slate-300 mt-0.5">Geser pin ini untuk memindahkan pusat kantor</div>
+                        <div class="text-xs font-bold text-cyan-400">Titik Pusat Presensi Kantor</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">Koordinat pusat presensi resmi</div>
                     </div>
                 `);
 
@@ -594,17 +514,6 @@ function officeSettings() {
                     animate: true
                 });
             }
-        },
-
-        setPresetRadius(val) {
-            this.radius = parseInt(val);
-            this.onRadiusChange();
-            this.fitToCircle();
-        },
-
-        onSliderChange(val) {
-            this.radius = parseInt(val);
-            this.onRadiusChange();
         },
 
         onManualCoordChange() {

@@ -58,7 +58,7 @@
                                 </span>
                             @elseif($sisaHari <= 7)
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                                    ⚠️ Sisa {{ $sisaHari }}h
+                                    Sisa {{ $sisaHari }} Hari
                                 </span>
                             @else
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
@@ -149,7 +149,7 @@
                                     </span>
                                 @elseif($sisaHari <= 7)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                                        ⚠️ Sisa {{ $sisaHari }} Hari
+                                        Sisa {{ $sisaHari }} Hari
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">

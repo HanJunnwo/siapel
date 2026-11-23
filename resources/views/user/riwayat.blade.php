@@ -103,7 +103,7 @@
                     {{ $checkinWib->locale('id')->translatedFormat('d M Y') }}
                 </p>
                 <p class="text-xs text-gray-500 mt-0.5">
-                    📍 Jarak: {{ $att->jarak_meter ?? 0 }}m dari kantor
+                    Jarak: {{ $att->jarak_meter ?? 0 }}m dari kantor
                 </p>
             </div>
 

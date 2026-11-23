@@ -57,9 +57,9 @@
             return {
                 toasts: [],
                 show(detail) {
-                    const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+                    const icons = { success: '✓', error: '✕', info: 'i', warning: '!' };
                     const id = Date.now();
-                    this.toasts.push({ id, message: detail.message, type: detail.type || 'info', icon: icons[detail.type] || 'ℹ️', visible: true });
+                    this.toasts.push({ id, message: detail.message, type: detail.type || 'info', icon: icons[detail.type] || 'i', visible: true });
                     setTimeout(() => this.dismiss(id), detail.duration || 4000);
                 },
                 dismiss(id) {

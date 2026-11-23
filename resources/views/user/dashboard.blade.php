@@ -297,7 +297,7 @@
                     @php $sisa = auth()->user()->sisaHariMagang(); @endphp
                     <span class="text-xs px-3 py-1.5 rounded-xl font-semibold"
                           style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
-                        ⏳ {{ $sisa ?? 0 }} hari lagi
+                        Sisa {{ $sisa ?? 0 }} Hari
                     </span>
                 @endif
                 <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
@@ -427,7 +427,7 @@
                                 <svg class="w-4 h-4" :class="isLocating ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                 </svg>
-                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : '🔄 Perbarui lokasi GPS'"></span>
+                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : 'Perbarui Lokasi GPS'"></span>
                             </button>
                         </div>
                     </div>

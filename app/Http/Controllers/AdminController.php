@@ -154,6 +154,7 @@ class AdminController extends Controller
             'apel_jam_selesai'         => AppSetting::get('apel_jam_selesai', '08:00'),
             'kode_akses_pegawai'       => AppSetting::get('kode_akses_pegawai', 'KOMINFO2026'),
             'tema_sistem'              => AppSetting::get('tema_sistem', 'dark'),
+            'face_min_similarity'      => AppSetting::get('face_min_similarity', '70'),
         ];
 
         return view('admin.pengaturan', compact('settings'));
@@ -174,10 +175,12 @@ class AdminController extends Controller
             'apel_jam_selesai'         => 'required|date_format:H:i|after:apel_jam_mulai',
             'kode_akses_pegawai'       => 'required|string|min:4',
             'tema_sistem'              => 'nullable|in:dark,light',
+            'face_min_similarity'      => 'required|numeric|between:50,95',
         ], [
             'radius_maksimal.max'            => 'Batas radius maksimal tidak boleh melebihi 100.000 meter (100 km).',
             'jam_absen_harian_selesai.after' => 'Jam selesai harian harus lebih besar dari jam mulai.',
             'apel_jam_selesai.after'         => 'Jam selesai apel harus lebih besar dari jam mulai apel.',
+            'face_min_similarity.between'    => 'Ambang batas kemiripan wajah harus antara 50% dan 95%.',
         ]);
 
         $keys = [
@@ -190,6 +193,7 @@ class AdminController extends Controller
             'apel_jam_selesai',
             'kode_akses_pegawai',
             'tema_sistem',
+            'face_min_similarity',
         ];
 
         foreach ($keys as $key) {

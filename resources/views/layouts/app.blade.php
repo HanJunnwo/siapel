@@ -40,7 +40,11 @@
         html.light .border-white\/10, html.light .border-white\/5, html.light .border-white\/20 {
             border-color: #e2e8f0 !important;
         }
-        html.light [style*="background: rgba(15,23,42"], html.light [style*="background: rgba(15, 23, 42"] {
+        html.light [style*="background: rgba(15,23,42"],
+        html.light [style*="background: rgba(15, 23, 42"],
+        html.light [style*="background: rgba(15,20,35"],
+        html.light [style*="background: rgba(15, 20, 35"],
+        html.light [style*="background:rgba(15,20,35"] {
             background: #ffffff !important;
             border-color: #e2e8f0 !important;
             box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;

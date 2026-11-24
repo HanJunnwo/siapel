@@ -710,3 +710,212 @@ html.light .attendance-status-badge {
     color: #047857 !important;
     border-color: #a7f3d0 !important;
 }
+
+/* ── Auth Pages Modern Enterprise Styles & Micro-Animations ── */
+@keyframes authFloatOrb1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, -25px) scale(1.08); }
+}
+
+@keyframes authFloatOrb2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-25px, 30px) scale(0.95); }
+}
+
+@keyframes authFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-ambient-orb-1 {
+    position: fixed;
+    top: -5%;
+    left: -5%;
+    width: 420px;
+    height: 420px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0) 70%);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+    animation: authFloatOrb1 14s ease-in-out infinite;
+}
+
+.auth-ambient-orb-2 {
+    position: fixed;
+    bottom: -5%;
+    right: -5%;
+    width: 460px;
+    height: 460px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.13) 0%, rgba(59, 130, 246, 0) 70%);
+    filter: blur(65px);
+    pointer-events: none;
+    z-index: 0;
+    animation: authFloatOrb2 16s ease-in-out infinite;
+}
+
+.auth-card-animate {
+    animation: authFadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Auth Card Styles */
+.auth-card {
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+    border-radius: 1.5rem;
+    position: relative;
+    z-index: 10;
+}
+
+.auth-gov-badge {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+}
+
+.auth-gradient-text {
+    background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 50%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.auth-input-group {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-input-group:focus-within {
+    background: rgba(15, 23, 42, 0.9);
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.auth-theme-toggle {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f1f5f9;
+}
+.auth-theme-toggle:hover {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.auth-type-btn {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    cursor: pointer;
+}
+.auth-type-btn:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #f1f5f9;
+}
+.auth-type-btn.is-active {
+    background: rgba(6, 182, 212, 0.12);
+    border-color: #22d3ee;
+    color: #38bdf8;
+}
+
+/* Light Mode Overrides for Auth Pages */
+html.light .auth-ambient-orb-1 {
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, rgba(14, 165, 233, 0) 70%);
+}
+
+html.light .auth-ambient-orb-2 {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.09) 0%, rgba(99, 102, 241, 0) 70%);
+}
+
+html.light .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .auth-card h2,
+html.light .auth-card h3 {
+    color: #0f172a !important;
+}
+
+html.light .auth-card p.auth-subtitle {
+    color: #64748b !important;
+}
+
+html.light .auth-gov-badge {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .auth-gradient-text {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0d9488 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+html.light .auth-input-group {
+    background: #f8fafc !important;
+    border: 1.5px solid #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+html.light .auth-input-group:focus-within {
+    background: #ffffff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+}
+
+html.light .auth-input-group input {
+    background: transparent !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html.light .auth-input-group input::placeholder {
+    color: #94a3b8 !important;
+}
+
+html.light .auth-theme-toggle {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+html.light .auth-theme-toggle:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+
+html.light .auth-type-btn {
+    background: #f8fafc !important;
+    border: 1.5px solid #e2e8f0 !important;
+    color: #475569 !important;
+}
+html.light .auth-type-btn:hover {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+html.light .auth-type-btn.is-active {
+    background: #f0f9ff !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
+}
+html.light .auth-type-btn.is-active .type-icon-box {
+    background: #e0f2fe !important;
+    color: #0284c7 !important;
+}

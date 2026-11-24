@@ -1,60 +1,133 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar - Siapel Kominfo Sumut')
+@section('title', 'Daftar Akun - Siapel Kominfo Sumut')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center p-4 py-8">
-    <div class="w-full" style="max-width: 440px;">
+<div class="min-h-screen flex items-center justify-center p-4 py-8 relative overflow-hidden" x-data="{
+    theme: localStorage.getItem('siapel_theme') || '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}',
+    type: '{{ old('tipe_user', 'pegawai') }}',
+    setType(t) { this.type = t; },
+    toggleTheme() {
+        this.theme = this.theme === 'light' ? 'dark' : 'light';
+        if (this.theme === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        } else {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+        }
+        localStorage.setItem('siapel_theme', this.theme);
+    }
+}">
 
-        <!-- Header -->
-        <div class="text-center mb-6">
-            <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center mx-auto mb-3 shadow-xl shadow-cyan-500/10">
-                <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                </svg>
+    <!-- Floating Background Ambient Light Orbs -->
+    <div class="auth-ambient-orb-1"></div>
+    <div class="auth-ambient-orb-2"></div>
+
+    <!-- Floating Theme Switcher Button -->
+    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
+        <button
+            type="button"
+            @click="toggleTheme()"
+            class="auth-theme-toggle p-2.5 rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-md"
+            title="Ganti Tema Tampilan (Light / Dark Mode)"
+        >
+            <!-- Sun icon (shown in dark mode) -->
+            <svg x-show="theme === 'dark'" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" stroke-width="2"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <!-- Moon icon (shown in light mode) -->
+            <svg x-show="theme === 'light'" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="w-full relative z-10 auth-card-animate" style="max-width: 480px;">
+
+        <!-- Official GovTech Brand Header (Innovative, Authentic Government Identity) -->
+        <div class="text-center mb-6 sm:mb-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase border auth-gov-badge mb-3 shadow-xs">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>Pemerintah Provinsi Sumatera Utara</span>
             </div>
-            <h1 class="text-2xl font-extrabold text-white">Buat Akun</h1>
-            <p class="text-slate-400 text-xs mt-1">Siapel - Kominfo Sumut</p>
+
+            <div class="flex items-center justify-center gap-2.5 my-1">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-teal-400 flex items-center justify-center shadow-md shadow-cyan-500/20 text-white font-extrabold text-base tracking-wider">
+                    S
+                </div>
+                <h1 class="auth-gradient-text text-3xl sm:text-4xl font-extrabold tracking-tight">SIAPEL</h1>
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-cyan-600 dark:text-cyan-400 tracking-wide mt-1">
+                Pendaftaran Akun Presensi Baru
+            </p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Dinas Komunikasi dan Informatika
+            </p>
         </div>
 
-        <div
-            x-data="{
-                type: null,
-                setType(t) { this.type = t; }
-            }"
-            class="space-y-4"
-        >
-            <!-- Type selector -->
-            <div class="grid grid-cols-2 gap-3">
-                <button
-                    @click="setType('pegawai')"
-                    :class="type === 'pegawai' ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-300' : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20 hover:text-slate-200'"
-                    class="flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all"
-                >
-                    <div :class="type === 'pegawai' ? 'bg-cyan-400/20' : 'bg-white/5'" class="w-10 h-10 rounded-xl flex items-center justify-center transition-all">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    </div>
-                    <span class="text-xs font-semibold">Pegawai</span>
-                </button>
-                <button
-                    @click="setType('pemagang')"
-                    :class="type === 'pemagang' ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-300' : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20 hover:text-slate-200'"
-                    class="flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all"
-                >
-                    <div :class="type === 'pemagang' ? 'bg-cyan-400/20' : 'bg-white/5'" class="w-10 h-10 rounded-xl flex items-center justify-center transition-all">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    </div>
-                    <span class="text-xs font-semibold">Pemagang</span>
-                </button>
+        <div class="space-y-4">
+            <!-- Modern Category Selector -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 text-center">Pilih Kategori Kepegawaian</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Pegawai Option -->
+                    <button
+                        type="button"
+                        @click="setType('pegawai')"
+                        :class="type === 'pegawai' ? 'is-active ring-2 ring-sky-500 dark:ring-cyan-400' : ''"
+                        class="auth-type-btn p-3.5 rounded-2xl border transition-all text-left flex flex-col justify-between"
+                    >
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="type-icon-box w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:bg-cyan-400/20 dark:text-cyan-400 flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                            <div class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center" :class="type === 'pegawai' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
+                                <div x-show="type === 'pegawai'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">Pegawai ASN</span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">PNS / PPPK</span>
+                        </div>
+                    </button>
+
+                    <!-- Pemagang Option -->
+                    <button
+                        type="button"
+                        @click="setType('pemagang')"
+                        :class="type === 'pemagang' ? 'is-active ring-2 ring-sky-500 dark:ring-cyan-400' : ''"
+                        class="auth-type-btn p-3.5 rounded-2xl border transition-all text-left flex flex-col justify-between"
+                    >
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="type-icon-box w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:bg-teal-400/20 dark:text-teal-400 flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            </div>
+                            <div class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center" :class="type === 'pemagang' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
+                                <div x-show="type === 'pemagang'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">Pemagang</span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Mahasiswa / Siswa PKL</span>
+                        </div>
+                    </button>
+                </div>
             </div>
 
-            <!-- Error display -->
+            <!-- Error Notification -->
             @if($errors->any())
-                <div class="px-4 py-3 rounded-xl border border-rose-400/40 bg-rose-400/10">
+                <div class="px-4 py-3 rounded-xl border border-rose-400/40 bg-rose-400/10 dark:bg-rose-950/40">
                     <ul class="space-y-1">
                         @foreach($errors->all() as $error)
-                            <li class="text-xs text-rose-300 flex items-start gap-2">
-                                <span class="text-rose-400 mt-0.5">•</span>{{ $error }}
+                            <li class="text-xs text-rose-600 dark:text-rose-300 flex items-start gap-2">
+                                <span class="text-rose-500 mt-0.5 font-bold">•</span>
+                                <span>{{ $error }}</span>
                             </li>
                         @endforeach
                     </ul>
@@ -62,41 +135,50 @@
             @endif
 
             <!-- Form Pegawai -->
-            <div x-show="type === 'pegawai'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-                <div class="rounded-2xl border border-white/10 shadow-2xl p-5" style="background: rgba(15,20,35,0.7); backdrop-filter: blur(24px);">
-                    <h3 class="font-bold text-white text-sm mb-4 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded bg-cyan-400/20 flex items-center justify-center text-cyan-400 text-xs">P</span>
-                        Form Registrasi Pegawai
-                    </h3>
-                    <form method="POST" action="{{ route('register.pegawai') }}" class="space-y-3">
+            <div x-show="type === 'pegawai'" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0">
+                <div class="auth-card p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:bg-cyan-400/20 dark:text-cyan-400 flex items-center justify-center text-xs font-bold">P</span>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm">Formulir Registrasi Pegawai ASN</h3>
+                    </div>
+
+                    <form method="POST" action="{{ route('register.pegawai') }}" class="space-y-3.5">
                         @csrf
                         <input type="hidden" name="tipe_user" value="pegawai">
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap</label>
-                            <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama sesuai identitas" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama sesuai identitas resmi" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">NIP</label>
-                            <input type="text" name="nip" value="{{ old('nip') }}" placeholder="Nomor Induk Pegawai" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor Induk Pegawai (NIP)</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="nip" value="{{ old('nip') }}" placeholder="18 digit NIP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-mono">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Email (opsional)</label>
-                            <input type="email" name="email" value="{{ old('email') }}" placeholder="email@kominfo.go.id" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Kedinasan (opsional)</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@sumutprov.go.id" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Bidang / UPT</label>
-                            <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Bidang IKP" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang / UPT Penempatan</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Bidang IKP / Aptika" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div x-data="{ show: false }">
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
-                            <div class="relative">
-                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Min. 8 karakter" class="w-full px-3 pr-10 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
-                                <button type="button" @click="show = !show" class="absolute inset-y-0 right-3 text-slate-500 hover:text-slate-300">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Min. 8 karakter" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none pr-3">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                                     <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>
@@ -104,75 +186,98 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Konfirmasi Password</label>
-                            <input type="password" name="password_confirmation" placeholder="Ulangi password" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="password" name="password_confirmation" placeholder="Ulangi password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Kode Akses</label>
-                            <input type="password" name="kode_akses" placeholder="Kode yang diberikan admin" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
-                            <p class="text-xs text-slate-500 mt-1">Hubungi administrator untuk mendapatkan kode akses</p>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Akses Registrasi</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="password" name="kode_akses" placeholder="Kode verifikasi dari admin" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-mono">
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diberikan oleh Administrator Diskominfo Sumut</p>
                         </div>
 
-                        <button type="submit" class="w-full py-3 rounded-xl font-semibold text-sm text-slate-900 mt-2 transition-all hover:opacity-90 active:scale-[0.98]" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
-                            Daftar sebagai Pegawai
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-cyan-500/25 transition-all duration-200 hover:shadow-cyan-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer mt-3"
+                            style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);"
+                        >
+                            Daftar sebagai Pegawai ASN
                         </button>
                     </form>
                 </div>
             </div>
 
             <!-- Form Pemagang -->
-            <div x-show="type === 'pemagang'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
-                <div class="rounded-2xl border border-white/10 shadow-2xl p-5" style="background: rgba(15,20,35,0.7); backdrop-filter: blur(24px);">
-                    <h3 class="font-bold text-white text-sm mb-4 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded bg-amber-400/20 flex items-center justify-center text-amber-400 text-xs">M</span>
-                        Form Registrasi Pemagang
-                    </h3>
-                    <form method="POST" action="{{ route('register.pemagang') }}" class="space-y-3">
+            <div x-show="type === 'pemagang'" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0">
+                <div class="auth-card p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
+                        <span class="w-6 h-6 rounded-lg bg-teal-500/15 text-teal-600 dark:bg-teal-400/20 dark:text-teal-400 flex items-center justify-center text-xs font-bold">M</span>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm">Formulir Registrasi Pemagang / PKL</h3>
+                    </div>
+
+                    <form method="POST" action="{{ route('register.pemagang') }}" class="space-y-3.5">
                         @csrf
                         <input type="hidden" name="tipe_user" value="pemagang">
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap</label>
-                            <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama sesuai identitas" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama sesuai identitas" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">NIM / NISN</label>
-                            <input type="text" name="nim_nisn" value="{{ old('nim_nisn') }}" placeholder="Nomor Induk Mahasiswa/Siswa" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">NIM / NISN</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="nim_nisn" value="{{ old('nim_nisn') }}" placeholder="Nomor Induk Mahasiswa / Siswa" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-mono">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Email (opsional)</label>
-                            <input type="email" name="email" value="{{ old('email') }}" placeholder="email@example.com" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="email@contoh.com" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Asal Sekolah / Kampus</label>
-                            <input type="text" name="asal_sekolah" value="{{ old('asal_sekolah') }}" placeholder="Universitas / Sekolah" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Asal Kampus / Sekolah</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="asal_sekolah" value="{{ old('asal_sekolah') }}" placeholder="Contoh: Universitas Sumatera Utara" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Bidang Penempatan</label>
-                            <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Bidang IKP" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang Penempatan</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Bidang Layanan E-Government" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Tanggal Mulai</label>
-                                <input type="date" name="tanggal_mulai_magang" value="{{ old('tanggal_mulai_magang') }}" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all [color-scheme:dark]">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
+                                <div class="auth-input-group rounded-xl px-3 py-2">
+                                    <input type="date" name="tanggal_mulai_magang" value="{{ old('tanggal_mulai_magang') }}" required class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none">
+                                </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Tanggal Selesai</label>
-                                <input type="date" name="tanggal_selesai_magang" value="{{ old('tanggal_selesai_magang') }}" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all [color-scheme:dark]">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
+                                <div class="auth-input-group rounded-xl px-3 py-2">
+                                    <input type="date" name="tanggal_selesai_magang" value="{{ old('tanggal_selesai_magang') }}" required class="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none">
+                                </div>
                             </div>
                         </div>
 
                         <div x-data="{ show: false }">
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
-                            <div class="relative">
-                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Min. 8 karakter" class="w-full px-3 pr-10 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
-                                <button type="button" @click="show = !show" class="absolute inset-y-0 right-3 text-slate-500 hover:text-slate-300">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Min. 8 karakter" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none pr-3">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                                     <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>
@@ -180,11 +285,17 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Konfirmasi Password</label>
-                            <input type="password" name="password_confirmation" placeholder="Ulangi password" class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/50 transition-all">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                <input type="password" name="password_confirmation" placeholder="Ulangi password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none">
+                            </div>
                         </div>
 
-                        <button type="submit" class="w-full py-3 rounded-xl font-semibold text-sm text-slate-900 mt-2 transition-all hover:opacity-90 active:scale-[0.98]" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-teal-500/25 transition-all duration-200 hover:shadow-teal-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer mt-3"
+                            style="background: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);"
+                        >
                             Daftar sebagai Pemagang
                         </button>
                     </form>
@@ -192,10 +303,12 @@
             </div>
         </div>
 
-        <p class="text-center text-xs text-slate-500 mt-6">
-            Sudah punya akun?
-            <a href="{{ route('login') }}" class="text-cyan-400 hover:text-cyan-300 font-medium transition-colors">Masuk di sini</a>
+        <!-- Login Link -->
+        <p class="text-center text-xs text-slate-500 dark:text-slate-400 mt-6 font-medium">
+            Sudah memiliki akun terdaftar?
+            <a href="{{ route('login') }}" class="text-sky-600 dark:text-cyan-400 hover:underline font-bold transition-colors ml-1">Masuk di sini</a>
         </p>
+
     </div>
 </div>
 @endsection

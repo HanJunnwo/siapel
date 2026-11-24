@@ -80,9 +80,36 @@ class AdminController extends Controller
             });
         }
 
+        // Base query for quick-switch role counts
+        $countQuery = Attendance::query();
+        if ($request->filled('tanggal_dari')) {
+            $countQuery->whereDate('tanggal', '>=', $request->tanggal_dari);
+        }
+        if ($request->filled('tanggal_sampai')) {
+            $countQuery->whereDate('tanggal', '<=', $request->tanggal_sampai);
+        }
+        if ($request->filled('jenis')) {
+            $countQuery->where('jenis', $request->jenis);
+        }
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $countQuery->whereHas('user', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nip', 'like', "%{$search}%")
+                  ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%");
+            });
+        }
+
+        $counts = [
+            'total'    => (clone $countQuery)->count(),
+            'pegawai'  => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pegawai'))->count(),
+            'pemagang' => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pemagang'))->count(),
+        ];
+
         $attendances = $query->paginate(15)->withQueryString();
 
-        return view('admin.rekap', compact('attendances'));
+        return view('admin.rekap', compact('attendances', 'counts'));
     }
 
     /**
@@ -112,12 +139,42 @@ class AdminController extends Controller
     }
 
     /**
+     * Monitoring Pegawai ASN Aktif.
+     */
+    public function pegawai(Request $request)
+    {
+        $query = User::where('tipe_user', 'pegawai')
+            ->withCount('attendances')
+            ->orderBy('name', 'asc');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nip', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $pegawai = $query->paginate(15)->withQueryString();
+
+        return view('admin.pegawai', compact('pegawai'));
+    }
+
+    /**
      * Hapus manual user pemagang beserta seluruh foto dan riwayat absensinya.
      */
-    public function deletePemagang(User $user)
+    public function deletePemagang($id)
     {
+        $user = User::findOrFail($id);
         if (!$user->isPemagang()) {
             return back()->with('error', 'Hanya data pemagang yang dapat dihapus dari menu ini.');
+        }
+
+        // Hapus foto wajah registrasi jika ada
+        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
+            Storage::disk('public')->delete($user->face_photo_path);
         }
 
         // Hapus foto absensi dari storage
@@ -137,6 +194,57 @@ class AdminController extends Controller
         $user->delete();
 
         return back()->with('success', "Data pemagang {$nama} beserta seluruh riwayat dan foto absensinya berhasil dihapus.");
+    }
+
+    /**
+     * Hapus manual user pegawai beserta seluruh foto dan riwayat absensinya.
+     */
+    public function deletePegawai($id)
+    {
+        $user = User::findOrFail($id);
+        if (!$user->isPegawai()) {
+            return back()->with('error', 'Hanya data pegawai ASN yang dapat dihapus dari menu ini.');
+        }
+
+        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
+            Storage::disk('public')->delete($user->face_photo_path);
+        }
+
+        $attendances = $user->attendances()->whereNotNull('foto_path')->get();
+        foreach ($attendances as $att) {
+            if (Storage::disk('public')->exists($att->foto_path)) {
+                Storage::disk('public')->delete($att->foto_path);
+            }
+        }
+
+        $folder = "absensi/{$user->id}";
+        if (Storage::disk('public')->exists($folder)) {
+            Storage::disk('public')->deleteDirectory($folder);
+        }
+
+        $nama = $user->name;
+        $user->delete();
+
+        return back()->with('success', "Data pegawai {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * Reset Biometrik Wajah Pengguna (Pegawai atau Pemagang).
+     */
+    public function resetFace($id)
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
+            Storage::disk('public')->delete($user->face_photo_path);
+        }
+
+        $user->update([
+            'face_photo_path'    => null,
+            'face_registered_at' => null,
+        ]);
+
+        return back()->with('success', "Data biometrik wajah {$user->name} berhasil di-reset. Pengguna dapat mendaftarkan wajah baru saat presensi berikutnya.");
     }
 
     /**
@@ -204,8 +312,10 @@ class AdminController extends Controller
     /**
      * Hapus record absensi dan file fotonya.
      */
-    public function deleteAttendance(Attendance $attendance)
+    public function deleteAttendance($id)
     {
+        $attendance = Attendance::findOrFail($id);
+
         if ($attendance->foto_path && Storage::disk('public')->exists($attendance->foto_path)) {
             Storage::disk('public')->delete($attendance->foto_path);
         }

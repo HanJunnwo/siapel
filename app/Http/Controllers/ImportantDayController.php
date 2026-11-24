@@ -63,16 +63,19 @@ class ImportantDayController extends Controller
     /**
      * Tampilkan form edit hari penting.
      */
-    public function edit(ImportantDay $hariPenting)
+    public function edit($id)
     {
+        $hariPenting = ImportantDay::findOrFail($id);
         return view('admin.hari-penting.edit', compact('hariPenting'));
     }
 
     /**
      * Perbarui jadwal hari penting.
      */
-    public function update(Request $request, ImportantDay $hariPenting)
+    public function update(Request $request, $id)
     {
+        $hariPenting = ImportantDay::findOrFail($id);
+
         $request->validate([
             'nama_acara'   => 'required|string|max:255',
             'tanggal'      => 'required|date',
@@ -92,8 +95,9 @@ class ImportantDayController extends Controller
     /**
      * Hapus jadwal hari penting.
      */
-    public function destroy(ImportantDay $hariPenting)
+    public function destroy($id)
     {
+        $hariPenting = ImportantDay::findOrFail($id);
         $hariPenting->delete();
 
         return redirect()->route('admin.hari-penting.index')->with('success', 'Jadwal Hari Penting berhasil dihapus.');

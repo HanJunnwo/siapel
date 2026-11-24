@@ -59,17 +59,19 @@ class AttendanceExport
     public function collection(): Collection
     {
         return $this->data->map(function (Attendance $a) {
+            $tipe = $a->user?->isPegawai() ? 'Pegawai ASN' : ($a->user?->isPemagang() ? 'Pemagang' : 'Admin');
             return [
-                'No'            => '',
-                'Nama'          => $a->user?->name,
-                'NIP/NIM'       => $a->user?->nip ?? $a->user?->nim_nisn,
-                'Bidang'        => $a->user?->bidang,
-                'Tipe'          => ucfirst($a->user?->tipe_user ?? '-'),
-                'Jenis Absen'   => $this->labelJenis($a->jenis),
-                'Tanggal'       => $a->tanggal?->format('d/m/Y'),
-                'Jam Masuk'     => $a->checked_in_at?->setTimezone('Asia/Jakarta')->format('H:i:s'),
-                'Jarak (m)'     => number_format((float) $a->jarak_meter, 2, ',', '.'),
-                'Acara'         => $a->importantDay?->nama_acara,
+                'No'             => '',
+                'Nama'           => $a->user?->name,
+                'Peran'          => $tipe,
+                'NIP/NIM'        => $a->user?->nip ?? $a->user?->nim_nisn,
+                'Instansi/Kampus'=> $a->user?->asal_sekolah ?? 'Dinas Kominfo Sumut',
+                'Bidang'         => $a->user?->bidang ?? '-',
+                'Jenis Absen'    => $this->labelJenis($a->jenis),
+                'Tanggal'        => $a->tanggal?->format('d/m/Y'),
+                'Jam Masuk'      => $a->checked_in_at?->setTimezone('Asia/Jakarta')->format('H:i:s'),
+                'Jarak (m)'      => number_format((float) $a->jarak_meter, 2, ',', '.'),
+                'Acara'          => $a->importantDay?->nama_acara ?? '-',
             ];
         });
     }
@@ -80,7 +82,7 @@ class AttendanceExport
     public function headings(): array
     {
         return [
-            'No', 'Nama', 'NIP/NIM', 'Bidang', 'Tipe', 'Jenis Absen',
+            'No', 'Nama', 'Peran', 'NIP/NIM', 'Instansi/Kampus', 'Bidang', 'Jenis Absen',
             'Tanggal', 'Jam Masuk', 'Jarak (m)', 'Acara',
         ];
     }

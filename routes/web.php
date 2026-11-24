@@ -50,6 +50,10 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::get('/pemagang',           [AdminController::class, 'pemagang'])->name('pemagang');
     Route::delete('/pemagang/{id}',   [AdminController::class, 'deletePemagang'])->name('pemagang.delete');
 
+    Route::get('/pegawai',            [AdminController::class, 'pegawai'])->name('pegawai');
+    Route::delete('/pegawai/{id}',    [AdminController::class, 'deletePegawai'])->name('pegawai.delete');
+    Route::post('/users/{id}/reset-face', [AdminController::class, 'resetFace'])->name('users.reset-face');
+
     Route::get('/pengaturan',         [AdminController::class, 'pengaturan'])->name('pengaturan');
     Route::post('/pengaturan',        [AdminController::class, 'updatePengaturan'])->name('pengaturan.update');
 

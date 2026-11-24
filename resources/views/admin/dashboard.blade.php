@@ -38,18 +38,18 @@
         </div>
 
         <!-- Total Pegawai ASN -->
-        <div class="p-4 rounded-3xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <p class="text-xs text-slate-400 font-medium">Total Pegawai</p>
-            <h3 class="text-2xl font-black text-purple-400 mt-1 tabular-nums">{{ $stats['total_pegawai'] }}</h3>
-            <span class="inline-block mt-2 text-[10px] text-purple-400 font-semibold px-2 py-0.5 rounded-full bg-purple-400/10 border border-purple-400/20">ASN Terdaftar</span>
-        </div>
+        <a href="{{ route('admin.pegawai') }}" class="p-4 rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-indigo-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <p class="text-xs text-slate-400 font-medium group-hover:text-indigo-300 transition-colors">Total Pegawai</p>
+            <h3 class="text-2xl font-black text-indigo-400 mt-1 tabular-nums">{{ $stats['total_pegawai'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-indigo-300 font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20">ASN Terdaftar &rarr;</span>
+        </a>
 
         <!-- Total Pemagang Aktif -->
-        <div class="p-4 rounded-3xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <p class="text-xs text-slate-400 font-medium">Pemagang Aktif</p>
-            <h3 class="text-2xl font-black text-pink-400 mt-1 tabular-nums">{{ $stats['total_pemagang'] }}</h3>
-            <span class="inline-block mt-2 text-[10px] text-pink-400 font-semibold px-2 py-0.5 rounded-full bg-pink-400/10 border border-pink-400/20">Aktif Magang</span>
-        </div>
+        <a href="{{ route('admin.pemagang') }}" class="p-4 rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-emerald-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <p class="text-xs text-slate-400 font-medium group-hover:text-emerald-300 transition-colors">Pemagang Aktif</p>
+            <h3 class="text-2xl font-black text-emerald-400 mt-1 tabular-nums">{{ $stats['total_pemagang'] }}</h3>
+            <span class="inline-block mt-2 text-[10px] text-emerald-300 font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">Aktif Magang &rarr;</span>
+        </a>
     </div>
 
     <!-- Layout Grid: 2 Columns on desktop -->
@@ -96,13 +96,22 @@
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-bold text-white leading-tight truncate">{{ $att->user->name ?? '-' }}</p>
                                 <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold {{ $att->user?->isPegawai() ? 'bg-purple-500/20 text-purple-300' : 'bg-cyan-500/20 text-cyan-300' }}">
-                                        {{ $att->user?->isPegawai() ? 'ASN' : 'Pemagang' }}
+                                    <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                        @if($att->user?->isPegawai())
+                                            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                            Pegawai ASN
+                                        @else
+                                            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
+                                            Pemagang
+                                        @endif
                                     </span>
                                     <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-white/5 text-slate-300">
-                                        {{ $att->jenis === 'apel' ? 'Apel' : ($att->jenis === 'harian' ? 'Harian' : 'Hari Penting') }}
+                                        {{ $att->jenis === 'apel' ? 'Apel Pagi' : ($att->jenis === 'harian' ? 'Harian' : 'Hari Penting') }}
                                     </span>
                                 </div>
+                                <p class="text-[11px] font-mono mt-1 {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
+                                    {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                </p>
                                 <p class="text-[11px] text-slate-400 mt-1 font-mono">
                                     {{ $att->checked_in_at->format('H:i:s') }} WIB · {{ number_format($att->jarak_meter, 0) }}m
                                 </p>
@@ -133,9 +142,14 @@
                                             </div>
                                             <div>
                                                 <p class="font-bold text-white text-xs">{{ $att->user->name ?? '-' }}</p>
-                                                <p class="text-[11px] text-slate-400">
-                                                    {{ $att->user?->isPegawai() ? 'ASN: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
-                                                </p>
+                                                <div class="flex items-center gap-1.5 mt-0.5">
+                                                    <span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                                        {{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                                                    </span>
+                                                    <span class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
+                                                        {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
                                     </td>

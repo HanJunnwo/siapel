@@ -2,7 +2,7 @@
 
 @section('title', 'Rekap Presensi - Siapel Admin')
 @section('page-title', 'Rekapitulasi Presensi')
-@section('page-subtitle', 'Laporan dan verifikasi kehadiran seluruh pegawai dan pemagang')
+@section('page-subtitle', 'Laporan dan verifikasi kehadiran seluruh pegawai ASN dan pemagang')
 
 @push('styles')
 <style>
@@ -47,6 +47,39 @@
                     Cetak
                 </button>
             </div>
+        </div>
+
+        <!-- Quick Role Switcher Tabs (Memudahkan Membedakan ASN & Pemagang) -->
+        <div class="flex items-center gap-2 pt-2 border-t border-white/5 flex-wrap">
+            <span class="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                Peran:
+            </span>
+            @php
+                $currentQuery = request()->except(['page', 'tipe_user']);
+            @endphp
+            <!-- Semua Peserta Tab -->
+            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => ''])) }}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ !request('tipe_user') ? 'bg-cyan-400 text-slate-900 shadow-lg shadow-cyan-400/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10' }}">
+                <span>Semua Peserta</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ !request('tipe_user') ? 'bg-slate-900/20 text-slate-900 font-black' : 'bg-white/10 text-slate-300' }}">{{ $counts['total'] }}</span>
+            </a>
+
+            <!-- Pegawai ASN Tab -->
+            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pegawai'])) }}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ request('tipe_user') === 'pegawai' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 ring-2 ring-indigo-400/50' : 'bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20' }}">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span>Pegawai ASN</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ request('tipe_user') === 'pegawai' ? 'bg-white/20 text-white font-black' : 'bg-indigo-500/20 text-indigo-300' }}">{{ $counts['pegawai'] }}</span>
+            </a>
+
+            <!-- Pemagang Tab -->
+            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pemagang'])) }}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ request('tipe_user') === 'pemagang' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25 ring-2 ring-emerald-400/50' : 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/20' }}">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
+                <span>Pemagang</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ request('tipe_user') === 'pemagang' ? 'bg-white/20 text-white font-black' : 'bg-emerald-500/20 text-emerald-300' }}">{{ $counts['pemagang'] }}</span>
+            </a>
         </div>
 
         <!-- Filter Form Grid (Wraps seamlessly on mobile) -->
@@ -114,13 +147,13 @@
                         <!-- Selfie Thumbnail -->
                         @if($att->foto_path)
                             <button
-                                @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalDetails = '{{ $att->tanggal->format('d/m/Y') }} • {{ $att->checked_in_at->format('H:i:s') }} WIB (Radius: {{ number_format($att->jarak_meter, 1) }}m)'; modalOpen = true"
-                                class="w-14 h-14 rounded-2xl overflow-hidden border border-white/15 flex-shrink-0 relative group"
+                                @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalDetails = '{{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • {{ $att->tanggal->format('d/m/Y') }} {{ $att->checked_in_at->format('H:i:s') }} WIB (Radius: {{ number_format($att->jarak_meter, 1) }}m)'; modalOpen = true"
+                                class="w-14 h-14 rounded-2xl overflow-hidden border {{ $att->user?->isPegawai() ? 'border-indigo-400/40' : 'border-emerald-400/40' }} flex-shrink-0 relative group"
                             >
                                 <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie" onerror="this.style.display='none'">
                             </button>
                         @else
-                            <div class="w-14 h-14 rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400 flex-shrink-0">
+                            <div class="w-14 h-14 rounded-2xl {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs flex-shrink-0">
                                 {{ strtoupper(substr($att->user->name ?? 'U', 0, 1)) }}
                             </div>
                         @endif
@@ -128,7 +161,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="font-bold text-white text-sm leading-tight truncate">{{ $att->user->name ?? '-' }}</h3>
-                                <!-- Badge Jenis -->
+                                <!-- Badge Jenis Kegiatan -->
                                 @switch($att->jenis)
                                     @case('apel')
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 flex-shrink-0">Apel</span>
@@ -142,10 +175,25 @@
                                 @endswitch
                             </div>
 
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                {{ $att->user?->isPegawai() ? 'ASN: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                            <!-- Pembeda Peran Tegas: ASN vs Pemagang -->
+                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                    @if($att->user?->isPegawai())
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                        Pegawai ASN
+                                    @else
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
+                                        Pemagang
+                                    @endif
+                                </span>
+                                <span class="text-xs font-mono font-bold {{ $att->user?->isPegawai() ? 'text-cyan-300' : 'text-slate-300' }}">
+                                    {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                </span>
+                            </div>
+
+                            <p class="text-[11px] text-slate-400 mt-1">
+                                {{ $att->user?->isPemagang() && $att->user->asal_sekolah ? $att->user->asal_sekolah . ' · ' : '' }}{{ $att->user->bidang ?? 'Dinas Kominfo Sumut' }}
                             </p>
-                            <p class="text-[11px] text-cyan-400 mt-0.5">{{ $att->user->bidang ?? '-' }}</p>
                         </div>
                     </div>
 
@@ -156,7 +204,7 @@
                             <span class="text-slate-400 text-[11px] ml-1.5 font-mono">({{ $att->tanggal->format('d/m/Y') }})</span>
                             <span class="text-slate-500 text-[11px] ml-1 font-mono">· {{ number_format($att->jarak_meter, 0) }}m</span>
                         </div>
-                        <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus data absensi ini?')" class="inline">
+                        <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran {{ $att->user->name ?? '' }}?')" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
@@ -175,7 +223,7 @@
                         <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400 bg-white/[0.02]">
                             <th class="py-3 px-4">Foto</th>
                             <th class="py-3 px-4">Identitas Peserta</th>
-                            <th class="py-3 px-4">Tipe & Bidang</th>
+                            <th class="py-3 px-4">Peran & Unit Kerja</th>
                             <th class="py-3 px-4">Jenis Presensi</th>
                             <th class="py-3 px-4">Tanggal & Jam (WIB)</th>
                             <th class="py-3 px-4">Jarak GPS</th>
@@ -188,28 +236,38 @@
                             <td class="py-3 px-4">
                                 @if($att->foto_path)
                                     <button
-                                        @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalDetails = '{{ $att->tanggal->format('d/m/Y') }} • {{ $att->checked_in_at->format('H:i:s') }} WIB (Radius: {{ number_format($att->jarak_meter, 1) }}m)'; modalOpen = true"
-                                        class="w-10 h-10 rounded-xl overflow-hidden border border-white/15 hover:border-cyan-400 transition-all block relative group"
+                                        @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalDetails = '{{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • {{ $att->tanggal->format('d/m/Y') }} {{ $att->checked_in_at->format('H:i:s') }} WIB (Radius: {{ number_format($att->jarak_meter, 1) }}m)'; modalOpen = true"
+                                        class="w-10 h-10 rounded-xl overflow-hidden border {{ $att->user?->isPegawai() ? 'border-indigo-400/40' : 'border-emerald-400/40' }} hover:scale-105 transition-all block relative group"
+                                        title="Klik untuk memperbesar foto absensi"
                                     >
                                         <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                                     </button>
                                 @else
-                                    <div class="w-10 h-10 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400">
+                                    <div class="w-10 h-10 rounded-xl {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($att->user->name ?? 'U', 0, 1)) }}
                                     </div>
                                 @endif
                             </td>
                             <td class="py-3 px-4">
                                 <p class="font-bold text-white text-xs">{{ $att->user->name ?? '-' }}</p>
-                                <p class="text-[11px] text-slate-400 font-mono">
+                                <p class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
                                     {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
                                 </p>
                             </td>
                             <td class="py-3 px-4">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $att->user?->isPegawai() ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }}">
-                                    {{ $att->user?->isPegawai() ? 'ASN' : 'Pemagang' }}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                    @if($att->user?->isPegawai())
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                        Pegawai ASN
+                                    @else
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
+                                        Pemagang
+                                    @endif
                                 </span>
-                                <p class="text-[11px] text-slate-400 mt-1">{{ $att->user->bidang ?? '-' }}</p>
+                                <p class="text-[11px] text-slate-300 mt-1 font-medium">{{ $att->user->bidang ?? 'Dinas Kominfo Sumut' }}</p>
+                                @if($att->user?->isPemagang() && $att->user->asal_sekolah)
+                                    <p class="text-[10px] text-slate-400 truncate max-w-[150px]">{{ $att->user->asal_sekolah }}</p>
+                                @endif
                             </td>
                             <td class="py-3 px-4">
                                 @switch($att->jenis)
@@ -241,7 +299,7 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-center no-print">
-                                <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran ini?')">
+                                <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran {{ $att->user->name ?? '' }}?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Presensi">

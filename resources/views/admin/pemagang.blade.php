@@ -2,13 +2,13 @@
 
 @section('title', 'Monitoring Pemagang - Siapel Admin')
 @section('page-title', 'Monitoring Pemagang')
-@section('page-subtitle', 'Kelola data peserta magang, masa aktif, dan auto-cleanup berkas')
+@section('page-subtitle', 'Kelola data peserta magang, status biometrik wajah, masa aktif, dan auto-cleanup berkas')
 
 @section('content')
-<div class="space-y-5">
+<div class="space-y-5" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
     <!-- Header & Info Banner -->
-    <div class="p-4 rounded-3xl border border-cyan-400/20 bg-cyan-400/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+    <div class="p-4 rounded-3xl border border-cyan-400/20 bg-cyan-400/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -39,9 +39,18 @@
                 <div class="p-4 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-sm flex-shrink-0">
-                                {{ strtoupper(substr($intern->name, 0, 1)) }}
-                            </div>
+                            @if($intern->face_photo_path)
+                                <button
+                                    @click="modalImg = '{{ asset('storage/' . $intern->face_photo_path) }}'; modalName = '{{ addslashes($intern->name) }}'; modalDetails = 'NIM: {{ $intern->nim_nisn ?? '-' }} • Kampus: {{ addslashes($intern->asal_sekolah ?? '-') }}'; modalOpen = true"
+                                    class="w-11 h-11 rounded-2xl overflow-hidden border border-amber-400/30 flex-shrink-0 relative group"
+                                >
+                                    <img src="{{ asset('storage/' . $intern->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
+                                </button>
+                            @else
+                                <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-sm flex-shrink-0">
+                                    {{ strtoupper(substr($intern->name, 0, 1)) }}
+                                </div>
+                            @endif
                             <div>
                                 <h3 class="font-bold text-white text-sm leading-tight">{{ $intern->name }}</h3>
                                 <p class="text-xs text-slate-400 font-mono mt-0.5">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
@@ -85,18 +94,39 @@
                             </span>
                         </div>
                         <div class="flex justify-between">
+                            <span class="text-slate-400">Status Wajah:</span>
+                            <span class="text-right">
+                                @if($intern->hasFaceRegistered())
+                                    <span class="text-emerald-400 font-bold">Terdaftar</span>
+                                @else
+                                    <span class="text-amber-400">Belum Rekam</span>
+                                @endif
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
                             <span class="text-slate-400">Total Absen:</span>
                             <span class="text-emerald-400 font-bold">{{ $intern->attendances_count }} kali hadir</span>
                         </div>
                     </div>
 
-                    <!-- Action Button -->
-                    <div class="flex justify-end pt-1">
-                        <form method="POST" action="{{ route('admin.pemagang.delete', $intern) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')" class="w-full">
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        @if($intern->hasFaceRegistered())
+                            <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah pemagang {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat presensi berikutnya.')">
+                                @csrf
+                                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
+                                    Reset Wajah
+                                </button>
+                            </form>
+                        @else
+                            <div class="py-2.5 text-center text-[11px] text-slate-500 italic">Wajah belum ada</div>
+                        @endif
+
+                        <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
-                                Hapus Manual Pemagang
+                                Hapus Pemagang
                             </button>
                         </form>
                     </div>
@@ -114,7 +144,7 @@
                             <th class="py-3 px-4">Periode Magang</th>
                             <th class="py-3 px-4">Sisa Masa Aktif</th>
                             <th class="py-3 px-4 text-center">Total Absen</th>
-                            <th class="py-3 px-4 text-center">Aksi</th>
+                            <th class="py-3 px-4 text-center">Aksi Pengelolaan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5 text-sm">
@@ -123,12 +153,22 @@
                         <tr class="hover:bg-white/[0.02] transition-colors">
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs flex-shrink-0">
-                                        {{ strtoupper(substr($intern->name, 0, 1)) }}
-                                    </div>
+                                    @if($intern->face_photo_path)
+                                        <button
+                                            @click="modalImg = '{{ asset('storage/' . $intern->face_photo_path) }}'; modalName = '{{ addslashes($intern->name) }}'; modalDetails = 'NIM: {{ $intern->nim_nisn ?? '-' }} • Kampus: {{ addslashes($intern->asal_sekolah ?? '-') }}'; modalOpen = true"
+                                            class="w-9 h-9 rounded-xl overflow-hidden border border-amber-400/30 flex-shrink-0 relative group"
+                                            title="Klik untuk melihat foto wajah terdaftar"
+                                        >
+                                            <img src="{{ asset('storage/' . $intern->face_photo_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                                        </button>
+                                    @else
+                                        <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs flex-shrink-0">
+                                            {{ strtoupper(substr($intern->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                     <div>
-                                        <p class="font-bold text-white">{{ $intern->name }}</p>
-                                        <p class="text-xs text-slate-400 font-mono">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
+                                        <p class="font-bold text-white text-xs">{{ $intern->name }}</p>
+                                        <p class="text-[11px] text-slate-400 font-mono">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -158,16 +198,29 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold text-white">
-                                {{ $intern->attendances_count }} kali
+                                <span class="bg-emerald-400/10 text-emerald-400 px-2 py-1 rounded-lg">
+                                    {{ $intern->attendances_count }} kali
+                                </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <form method="POST" action="{{ route('admin.pemagang.delete', $intern) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all">
-                                        Hapus Manual
-                                    </button>
-                                </form>
+                                <div class="flex items-center justify-center gap-1.5">
+                                    @if($intern->hasFaceRegistered())
+                                        <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat absensi berikutnya.')">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-300 border border-amber-400/25 bg-amber-400/10 hover:bg-amber-400/20 transition-all" title="Reset Biometrik Wajah">
+                                                Reset Wajah
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Pemagang">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         @endforeach
@@ -175,11 +228,39 @@
                 </table>
             </div>
 
-            <div class="p-4 border-t border-white/5">
-                {{ $pemagang->links() }}
-            </div>
+            <!-- Pagination -->
+            @if($pemagang->hasPages())
+                <div class="p-4 border-t border-white/5 flex justify-center">
+                    {{ $pemagang->links() }}
+                </div>
+            @endif
         @endif
     </div>
 
+    <!-- Modal Preview Foto Selfie Wajah Terdaftar -->
+    <div
+        x-show="modalOpen"
+        x-cloak
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        @keydown.escape.window="modalOpen = false"
+    >
+        <div class="relative max-w-sm w-full rounded-3xl p-5 border border-white/10 shadow-2xl space-y-4" style="background: rgba(15,23,42,0.95);" @click.outside="modalOpen = false">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-white text-sm" x-text="modalName"></h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5" x-text="modalDetails"></p>
+                </div>
+                <button @click="modalOpen = false" class="p-1 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="aspect-square rounded-2xl overflow-hidden border border-white/15 bg-black">
+                <img :src="modalImg" class="w-full h-full object-cover" alt="Foto Wajah">
+            </div>
+            <button @click="modalOpen = false" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                Tutup Pratinjau
+            </button>
+        </div>
+    </div>
 </div>
 @endsection

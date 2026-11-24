@@ -88,7 +88,9 @@
                         Cari
                     </button>
                     @if(request()->anyFilled(['tanggal_dari', 'tanggal_sampai', 'jenis', 'tipe_user', 'search']))
-                        <a href="{{ route('admin.rekap') }}" class="px-2.5 py-2 rounded-xl border border-white/15 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center">✕</a>
+                        <a href="{{ route('admin.rekap') }}" class="px-2.5 py-2 rounded-xl border border-white/15 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </a>
                     @endif
                 </div>
             </div>
@@ -233,7 +235,10 @@
                             </td>
                             <td class="py-3 px-4 font-mono text-xs text-slate-300">
                                 <div>{{ number_format($att->jarak_meter, 1) }}m</div>
-                                <div class="text-[10px] text-emerald-400">✓ Valid Geofence</div>
+                                <div class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Valid Geofence</span>
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-center no-print">
                                 <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran ini?')">
@@ -264,7 +269,9 @@
                     <h3 class="font-bold text-white text-sm" x-text="modalName"></h3>
                     <p class="text-xs text-slate-400 mt-0.5" x-text="modalDetails"></p>
                 </div>
-                <button @click="modalOpen = false" class="text-slate-400 hover:text-white p-1">✕</button>
+                <button @click="modalOpen = false" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
             <div class="rounded-2xl overflow-hidden border border-white/10 aspect-[3/4] bg-black">
                 <img :src="modalImg" class="w-full h-full object-cover" alt="Preview Foto">

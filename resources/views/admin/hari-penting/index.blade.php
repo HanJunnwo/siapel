@@ -32,7 +32,9 @@
                 Filter
             </button>
             @if(request()->anyFilled(['search', 'target_user']))
-                <a href="{{ route('admin.hari-penting.index') }}" class="px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center">✕</a>
+                <a href="{{ route('admin.hari-penting.index') }}" class="px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </a>
             @endif
         </form>
     </div>

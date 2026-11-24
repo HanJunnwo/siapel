@@ -222,11 +222,11 @@
 
         /* Biometric Icon */
         html.light .biometric-empty-icon {
-            background: #f1f5f9 !important;
-            border-color: #cbd5e1 !important;
+            background: #fef3c7 !important;
+            border-color: #fde68a !important;
         }
         html.light .biometric-empty-icon svg {
-            color: #64748b !important;
+            color: #b45309 !important;
         }
 
         /* Toast Notifications in Light Mode */
@@ -374,28 +374,26 @@
         <!-- Success Case -->
         <template x-if="resultSuccess">
             <div>
-                <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center pulse-green"
-                     style="background:#14532d;border:2px solid #22c55e;">
-                    <svg class="w-10 h-10 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="result-icon-circle w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center pulse-green">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-1">Absensi Berhasil!</h3>
-                <p class="text-sm text-gray-300 mb-4" x-text="resultMessage"></p>
-                <div class="rounded-2xl p-3.5 mb-4 text-left" style="background:#0a2014;border:1px solid #22c55e35;">
-                    <div class="flex items-center justify-between text-xs mb-1.5">
-                        <span class="text-gray-400">Waktu Tercatat:</span>
-                        <span class="text-green-400 font-bold" x-text="resultCheckinTime"></span>
+                <h3 class="text-xl font-bold mb-1">Absensi Berhasil!</h3>
+                <p class="result-msg text-sm mb-4 leading-relaxed" x-text="resultMessage"></p>
+                <div class="result-detail-box rounded-2xl p-4 mb-4 text-left space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="detail-label font-medium">Waktu Tercatat:</span>
+                        <span class="detail-val-time font-bold font-mono" x-text="resultCheckinTime"></span>
                     </div>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-gray-400">Jarak Lokasi:</span>
-                        <span class="text-green-400 font-bold" x-text="resultDistance"></span>
+                        <span class="detail-label font-medium">Jarak Lokasi:</span>
+                        <span class="detail-val-dist font-bold" x-text="resultDistance"></span>
                     </div>
                 </div>
-                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="w-24 h-24 rounded-2xl object-cover mx-auto mb-4 border-2 border-green-500/40 shadow-md" alt="Selfie absen" x-on:error="$el.style.display='none'">
+                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="result-selfie-img w-24 h-24 rounded-2xl object-cover mx-auto mb-4 shadow-md" alt="Selfie absen" x-on:error="$el.style.display='none'">
                 <button @click="showResult=false; window.location.reload()"
-                        class="w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition"
-                        style="background:linear-gradient(135deg,#059669,#06b6d4);color:#fff;">
+                        class="result-btn-submit w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition active:scale-95">
                     Selesai & Muat Ulang
                 </button>
             </div>
@@ -403,17 +401,15 @@
         <!-- Error / Mismatch Case -->
         <template x-if="!resultSuccess">
             <div>
-                <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center"
-                     style="background:#2d1515;border:2px solid #ef4444;">
-                    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="result-icon-circle-error w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-1">Absensi Gagal</h3>
-                <p class="text-sm text-red-300 mb-5 leading-relaxed" x-text="resultMessage"></p>
+                <h3 class="text-xl font-bold mb-1">Absensi Gagal</h3>
+                <p class="result-msg-error text-sm mb-5 leading-relaxed" x-text="resultMessage"></p>
                 <button @click="showResult=false"
-                        class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:bg-gray-700"
-                        style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;">
+                        class="result-btn-retry w-full py-3.5 rounded-2xl font-bold text-sm transition active:scale-95">
                     Coba Lagi
                 </button>
             </div>
@@ -561,7 +557,7 @@
                         </div>
                         <p class="text-sm font-medium mt-1 text-gray-400">
                             @if($todayAttendances->count())
-                                <span style="color:#4ade80;font-weight:700;">✓ Sudah absen masuk hari ini</span> · WIB
+                                <span class="text-emerald-500 font-bold">Sudah absen masuk hari ini</span> · WIB
                             @else
                                 <span style="color:#94a3b8;">Belum absen masuk</span> · WIB
                             @endif
@@ -623,7 +619,7 @@
                                               :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
                                                                     (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
                                                                               : 'background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)')"
-                                              x-text="isLocating ? 'Memperbarui...' : (inRadius ? '✓ Dalam radius kantor' : '✗ Di luar radius kantor')">
+                                              x-text="isLocating ? 'Memperbarui...' : (inRadius ? 'Dalam radius kantor' : 'Di luar radius kantor')">
                                         </span>
                                     </div>
                                 </div>
@@ -641,7 +637,7 @@
                                      ? 'background:rgba(20,184,166,.2);border:1px solid rgba(20,184,166,.5);color:#34d399;'
                                      : 'background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#f87171;'"
                                  x-show="distance !== '--'" x-cloak>
-                                <span x-text="inRadius ? '✓ Dalam Radius' : '✗ Di Luar Radius'"></span>
+                                <span x-text="inRadius ? 'Dalam Radius' : 'Di Luar Radius'"></span>
                                 <span class="opacity-70" x-text="distance + 'm'"></span>
                             </div>
 
@@ -770,7 +766,7 @@
                                 <p class="text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
                             </div>
                             @if($sch['sudah_absen'])
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">✓ Hadir</span>
+                                <span class="attendance-status-badge text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">Hadir</span>
                             @elseif($sch['is_active'])
                                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
                             @else
@@ -813,7 +809,7 @@
                                     @if($att->jarak_meter) · {{ $att->jarak_meter }}m @endif
                                 </p>
                             </div>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">✓ Tercatat</span>
+                            <span class="attendance-status-badge text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">Tercatat</span>
                         </div>
                         @endforeach
                     </div>
@@ -1073,7 +1069,7 @@ function absenPage() {
                     // Update posisi user di mini map
                     this.updateGeoMapUserPosition(this.latitude, this.longitude);
                     if (this.inRadius) {
-                        this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor ✓', 'info');
+                        this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor', 'info');
                     } else {
                         this.showToast('Anda berada ' + Math.round(d) + 'm dari kantor · Di luar radius absensi', 'error');
                     }

@@ -460,3 +460,253 @@ html.light .user-role-badge {
     color: #0369a1 !important;
     border-color: #bae6fd !important;
 }
+
+/* ── Biometric Verification Status Elements ── */
+.biometric-pill-active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.biometric-pill-inactive {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.biometric-avatar-box {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+.user-face-badge {
+    background: #0f2d1a;
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+/* Light Mode Overrides for Biometric Elements */
+html.light .biometric-pill-active {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 1px 2px rgba(16, 185, 129, 0.08) !important;
+}
+html.light .biometric-pill-inactive {
+    background: #fffbeb !important;
+    color: #92400e !important;
+    border-color: #fcd34d !important;
+    box-shadow: 0 1px 2px rgba(245, 158, 11, 0.08) !important;
+}
+html.light .biometric-avatar-box {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border-color: #fde68a !important;
+}
+html.light .user-face-badge {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+
+/* ── Result Modal Dialog Elements ── */
+.result-icon-circle {
+    background: #14532d;
+    border: 2px solid #22c55e;
+    color: #4ade80;
+}
+.result-detail-box {
+    background: #0a2014;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+.result-detail-box .detail-label {
+    color: #9ca3af;
+}
+.result-detail-box .detail-val-time,
+.result-detail-box .detail-val-dist {
+    color: #4ade80;
+}
+.result-selfie-img {
+    border: 2px solid rgba(34, 197, 94, 0.4);
+}
+.result-btn-submit {
+    background: linear-gradient(135deg, #059669, #06b6d4);
+    color: #ffffff !important;
+}
+.result-icon-circle-error {
+    background: #2d1515;
+    border: 2px solid #ef4444;
+    color: #f87171;
+}
+.result-msg-error {
+    color: #fca5a5;
+}
+.result-btn-retry {
+    background: #1f2937;
+    color: #e5e7eb;
+    border: 1px solid #374151;
+}
+
+/* Result Modal Light Mode */
+html.light .result-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12) !important;
+}
+html.light .result-card h3 {
+    color: #0f172a !important;
+}
+html.light .result-card .result-msg {
+    color: #475569 !important;
+}
+html.light .result-icon-circle {
+    background: #ecfdf5 !important;
+    border: 2px solid #10b981 !important;
+    color: #059669 !important;
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.25) !important;
+}
+html.light .result-detail-box {
+    background: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+}
+html.light .result-detail-box .detail-label {
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+html.light .result-detail-box .detail-val-time,
+html.light .result-detail-box .detail-val-dist {
+    color: #047857 !important;
+    font-weight: 700 !important;
+}
+html.light .result-selfie-img {
+    border: 2px solid #10b981 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+}
+html.light .result-btn-submit {
+    background: linear-gradient(135deg, #059669, #0891b2) !important;
+    color: #ffffff !important;
+}
+html.light .result-btn-submit * {
+    color: #ffffff !important;
+}
+html.light .result-icon-circle-error {
+    background: #fef2f2 !important;
+    border: 2px solid #ef4444 !important;
+    color: #dc2626 !important;
+    box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.25) !important;
+}
+html.light .result-card .result-msg-error {
+    color: #b91c1c !important;
+}
+html.light .result-btn-retry {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+html.light .result-btn-retry:hover {
+    background: #e2e8f0 !important;
+}
+
+/* ── Global Dark Box / Pill / Badge Overrides in Light Mode ── */
+html.light [style*="background:#0c1f33"],
+html.light [style*="background: #0c1f33"] {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+}
+
+html.light [style*="background:#0f2d1a"],
+html.light [style*="background: #0f2d1a"],
+html.light [style*="background:#14532d"],
+html.light [style*="background: #14532d"] {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+
+html.light [style*="background:#2d1515"],
+html.light [style*="background: #2d1515"] {
+    background-color: #fef2f2 !important;
+    color: #b91c1c !important;
+    border-color: #fecaca !important;
+}
+
+html.light [style*="background:#0a2014"],
+html.light [style*="background: #0a2014"] {
+    background-color: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+}
+
+html.light [style*="background:#111827"],
+html.light [style*="background: #111827"] {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light [style*="background:#083344"] {
+    background-color: #e0f2fe !important;
+    color: #0284c7 !important;
+    border-color: #bae6fd !important;
+}
+
+html.light [style*="background:#1e1b4b"] {
+    background-color: #f3e8ff !important;
+    color: #7c3aed !important;
+    border-color: #ddd6fe !important;
+}
+
+html.light [style*="background:#292014"] {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    border-color: #fde68a !important;
+}
+
+html.light [style*="background: rgba(15,23,42,0.95)"],
+html.light [style*="background: rgba(15, 23, 42, 0.95)"],
+html.light [style*="background:rgba(15,23,42,0.95)"] {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html.light .header-role-badge {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+}
+
+html.light .header-sisa-badge {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+
+html.light .header-wib-badge {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+html.light .header-wib-badge span.text-gray-300 {
+    color: #475569 !important;
+}
+
+html.light .location-status-badge.in-radius,
+html.light .map-status-pill.in-radius {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+
+html.light .location-status-badge.out-radius,
+html.light .map-status-pill.out-radius {
+    background-color: #fef2f2 !important;
+    color: #b91c1c !important;
+    border-color: #fecaca !important;
+}
+
+html.light .attendance-status-badge {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}

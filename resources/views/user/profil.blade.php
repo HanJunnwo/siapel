@@ -182,9 +182,9 @@
                 {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
             </span>
             @if(auth()->user()->hasFaceRegistered())
-                <span class="text-xs px-3 py-1 rounded-full font-semibold border"
-                      style="background:#0f2d1a;color:#4ade80;border-color:#22c55e40;">
-                    ✓ Biometrik Wajah Aktif
+                <span class="user-face-badge text-xs px-3 py-1 rounded-full font-semibold border inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span>Biometrik Wajah Aktif</span>
                 </span>
             @endif
         </div>
@@ -415,25 +415,64 @@
     </div>
 
     <!-- Section 3: Status Biometrik Wajah -->
-    <div class="card-box rounded-3xl p-5 sm:p-6 space-y-3" style="background:#0f172a;border:1px solid #1e293b;">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            Status Biometrik Wajah
-        </h3>
-        <div class="p-3.5 rounded-2xl card-inner flex items-center justify-between gap-3 border border-gray-800" style="background-color:rgba(15,23,42,0.4);">
-            <div>
-                <p class="text-xs font-semibold text-white">Verifikasi Wajah</p>
-                <p class="text-[11px] text-gray-400 mt-0.5">
-                    @if(auth()->user()->hasFaceRegistered())
-                        Terdaftar pada {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+    <div class="card-box rounded-3xl p-5 sm:p-6 space-y-4" style="background:#0f172a;border:1px solid #1e293b;">
+        <div class="pb-3 border-b border-gray-800">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Status Biometrik Wajah
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">Sistem verifikasi presensi berbasis pengenalan wajah</p>
+        </div>
+
+        <div class="p-4 sm:p-4.5 rounded-2xl card-inner border border-gray-800 space-y-3" style="background-color:rgba(15,23,42,0.4);">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    @if(auth()->user()->face_photo_path)
+                        <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
+                            <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
+                        </div>
                     @else
-                        Wajah belum direkam. Ambil foto wajah di halaman Beranda saat melakukan absensi.
+                        <div class="biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                <circle cx="12" cy="12" r="3.2"/>
+                            </svg>
+                        </div>
                     @endif
-                </p>
+                    <div class="min-w-0">
+                        <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">Verifikasi Wajah</h4>
+                        <p class="text-[11px] text-gray-400 font-medium mt-0.5 truncate">
+                            {{ auth()->user()->hasFaceRegistered() ? 'Biometrik Terverifikasi' : 'Sistem Pengenalan Wajah' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Status Badge (Single line, Never squashed or wrapped) -->
+                @if(auth()->user()->hasFaceRegistered())
+                    <span class="biometric-pill-active shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Aktif
+                    </span>
+                @else
+                    <span class="biometric-pill-inactive shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Belum Terdaftar
+                    </span>
+                @endif
             </div>
-            <span class="text-xs font-bold px-3 py-1 rounded-full border {{ auth()->user()->hasFaceRegistered() ? 'text-emerald-400 border-emerald-400/30 bg-emerald-400/10' : 'text-amber-400 border-amber-400/30 bg-amber-400/10' }}">
-                {{ auth()->user()->hasFaceRegistered() ? 'Aktif' : 'Belum Ada' }}
-            </span>
+
+            <div class="pt-2.5 border-t border-gray-800/80 text-xs text-gray-400 leading-relaxed">
+                @if(auth()->user()->hasFaceRegistered())
+                    <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span>Terdaftar pada {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                    </div>
+                @else
+                    <p class="text-[11px] sm:text-xs">
+                        Wajah belum direkam. Ambil foto wajah di halaman Beranda saat melakukan absensi pertama kali.
+                    </p>
+                @endif
+            </div>
         </div>
     </div>
 

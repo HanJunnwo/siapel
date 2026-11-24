@@ -185,7 +185,9 @@
                                 <h3 class="font-bold text-white text-sm" x-text="modalName"></h3>
                                 <p class="text-xs text-slate-400 mt-0.5" x-text="modalTime + ' • Radius: ' + modalDist"></p>
                             </div>
-                            <button @click="modalOpen = false" class="text-slate-400 hover:text-white p-1">✕</button>
+                            <button @click="modalOpen = false" class="text-slate-400 hover:text-white p-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
                         </div>
                         <div class="rounded-2xl overflow-hidden border border-white/10 aspect-[3/4] bg-black">
                             <img :src="modalImg" class="w-full h-full object-cover" alt="Preview Foto">

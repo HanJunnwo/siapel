@@ -199,7 +199,7 @@ class AttendanceController extends Controller
 
         return response()->json([
             'success'    => true,
-            'message'    => "✓ {$jenisLabel} berhasil dicatat pada " . $now->format('H:i:s') . " WIB{$scoreInfo}",
+            'message'    => "{$jenisLabel} berhasil dicatat pada " . $now->format('H:i:s') . " WIB{$scoreInfo}",
             'foto_url'   => asset('storage/' . $filename),
             'attendance' => [
                 'id'            => $att->id,

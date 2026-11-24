@@ -73,7 +73,7 @@
                 <p class="text-xs text-gray-400">{{ auth()->user()->name }} · {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}</p>
             </div>
         </div>
-        <span class="text-xs px-3 py-1.5 rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+        <span class="header-role-badge text-xs px-3 py-1.5 rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
             {{ $attendances->total() }} Catatan
         </span>
     </div>
@@ -147,8 +147,8 @@
 
             <!-- Status Check Badge -->
             <div class="flex-shrink-0 text-right">
-                <span class="text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1" style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
-                    ✓ Hadir
+                <span class="attendance-status-badge text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1" style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
+                    Hadir
                 </span>
             </div>
         </div>

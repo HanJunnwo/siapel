@@ -27,6 +27,13 @@
     </script>
 
     <style>
+        :root, html.dark, html:not(.light) {
+            color-scheme: dark !important;
+        }
+        html.light {
+            color-scheme: light !important;
+        }
+
         body {
             background-color: #090D16;
             background-image: radial-gradient(ellipse at top left, rgba(6,182,212,0.08) 0%, transparent 50%), radial-gradient(ellipse at bottom right, rgba(59,130,246,0.08) 0%, transparent 50%);
@@ -185,6 +192,35 @@
             color: #0f172a !important;
             color-scheme: light !important;
         }
+        html.light input[type="time"],
+        html.light input[type="date"] {
+            color-scheme: light !important;
+            color: #0f172a !important;
+        }
+        html.light input[type="time"]:not(.time-input-field)::-webkit-calendar-picker-indicator,
+        html.light input[type="date"]:not(.time-input-field)::-webkit-calendar-picker-indicator {
+            filter: none !important;
+            opacity: 0.65 !important;
+            cursor: pointer !important;
+        }
+        html.light .time-input-field::-webkit-calendar-picker-indicator {
+            opacity: 0 !important;
+            position: absolute !important;
+            right: 0 !important;
+            top: 0 !important;
+            width: 40px !important;
+            height: 100% !important;
+            cursor: pointer !important;
+            z-index: 2 !important;
+        }
+        html.light input[type="time"]::-webkit-datetime-edit,
+        html.light input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+        html.light input[type="time"]::-webkit-datetime-edit-text,
+        html.light input[type="time"]::-webkit-datetime-edit-hour,
+        html.light input[type="time"]::-webkit-datetime-edit-minute,
+        html.light input[type="time"]::-webkit-datetime-edit-ampm-field {
+            color: #0f172a !important;
+        }
         html.light input:focus,
         html.light select:focus,
         html.light textarea:focus {
@@ -193,6 +229,47 @@
         }
         html.light input::placeholder {
             color: #94a3b8 !important;
+        }
+
+        /* Form Controls in Dark Mode */
+        html:not(.light) input[type="time"],
+        html.dark input[type="time"],
+        html:not(.light) input[type="date"],
+        html.dark input[type="date"] {
+            color-scheme: dark !important;
+            color: #f8fafc !important;
+        }
+        html:not(.light) input[type="time"]:not(.time-input-field),
+        html.dark input[type="time"]:not(.time-input-field) {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 3'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 10px center !important;
+            background-size: 16px 16px !important;
+        }
+        html:not(.light) input[type="time"]:not(.time-input-field)::-webkit-calendar-picker-indicator,
+        html.dark input[type="time"]:not(.time-input-field)::-webkit-calendar-picker-indicator {
+            opacity: 0 !important;
+            cursor: pointer !important;
+        }
+        html:not(.light) input[type="date"]::-webkit-calendar-picker-indicator,
+        html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(1.3) !important;
+            opacity: 0.9 !important;
+            cursor: pointer !important;
+        }
+        html:not(.light) input[type="time"]::-webkit-datetime-edit,
+        html:not(.light) input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+        html:not(.light) input[type="time"]::-webkit-datetime-edit-text,
+        html:not(.light) input[type="time"]::-webkit-datetime-edit-hour,
+        html:not(.light) input[type="time"]::-webkit-datetime-edit-minute,
+        html:not(.light) input[type="time"]::-webkit-datetime-edit-ampm-field,
+        html.dark input[type="time"]::-webkit-datetime-edit,
+        html.dark input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+        html.dark input[type="time"]::-webkit-datetime-edit-text,
+        html.dark input[type="time"]::-webkit-datetime-edit-hour,
+        html.dark input[type="time"]::-webkit-datetime-edit-minute,
+        html.dark input[type="time"]::-webkit-datetime-edit-ampm-field {
+            color: #f8fafc !important;
         }
 
         /* Tables in Light Mode */

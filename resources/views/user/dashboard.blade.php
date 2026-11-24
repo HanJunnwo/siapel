@@ -299,6 +299,71 @@
             transition: transform .15s, box-shadow .15s;
         }
         .nav-center-btn:active { transform: scale(.93); }
+        .nav-center-btn.is-out-radius {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
+            box-shadow: 0 0 24px rgba(225, 29, 72, .6), 0 4px 16px rgba(0, 0, 0, .4) !important;
+        }
+
+        /* ── MAIN ACTION CTA BUTTON ─────────────────────────────────── */
+        .btn-main-action {
+            position: relative;
+            cursor: pointer;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-main-action:active {
+            transform: scale(0.985);
+        }
+        .btn-main-action * {
+            color: #ffffff !important;
+        }
+
+        /* 1. Out of Radius (Vibrant Rose-Crimson Gradient) */
+        .btn-main-action.is-out-radius {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
+            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+        .btn-main-action.is-out-radius:hover {
+            box-shadow: 0 12px 30px rgba(225, 29, 72, 0.5) !important;
+            filter: brightness(1.04);
+        }
+
+        /* 2. In Radius (Cyan-Teal Gradient) */
+        .btn-main-action.is-in-radius {
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%) !important;
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+        .btn-main-action.is-in-radius:hover {
+            box-shadow: 0 12px 30px rgba(6, 182, 212, 0.5) !important;
+            filter: brightness(1.04);
+        }
+
+        /* 3. Locating & Submitting (Deep Ocean Blue Gradient) */
+        .btn-main-action.is-locating,
+        .btn-main-action.is-submitting {
+            background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%) !important;
+            box-shadow: 0 8px 20px rgba(8, 145, 178, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        }
+
+        /* Light Mode Specific Overrides for CTA Button */
+        html.light .btn-main-action,
+        html.light .btn-main-action * {
+            color: #ffffff !important;
+        }
+        html.light .btn-main-action.is-out-radius {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
+            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.35) !important;
+        }
+        html.light .btn-main-action.is-in-radius {
+            background: linear-gradient(135deg, #0284c7 0%, #06b6d4 50%, #0d9488 100%) !important;
+            box-shadow: 0 8px 25px rgba(2, 132, 199, 0.35) !important;
+        }
+        html.light .nav-center-btn.is-out-radius {
+            box-shadow: 0 0 20px rgba(225, 29, 72, .45), 0 4px 12px rgba(0, 0, 0, .1) !important;
+        }
 
         /* ── LIVENESS OVERLAY ───────────────────────────────────────── */
         #liveness-overlay {
@@ -668,26 +733,68 @@
                         </div>
                     </div>
 
-                    <!-- Main Action CTA Button (Smiling Face ID Scanner Icon) -->
+                    <!-- Main Action CTA Button (Smiling Face ID Scanner Icon / Out of Radius Alert) -->
                     <div>
                         @if($canAbsenNow)
-                        <button @click="openLiveness()"
-                                :disabled="!inRadius || isSubmitting || isLocating"
-                                class="w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
-                                :style="(!inRadius || isLocating)
-                                    ? 'background:#1f2937;cursor:not-allowed;opacity:.7;'
-                                    : 'background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);box-shadow:0 8px 24px rgba(6,182,212,.35);'">
-                            <!-- Smiling Face-ID Scanner SVG Icon (Mirip Battuta HRIS) -->
-                            <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-                                <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
-                                <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-                                <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                                <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
-                                <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
-                                <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
-                            </svg>
-                            <span x-text="{{ auth()->user()->hasFaceRegistered() ? 'false' : 'true' }} ? 'Daftarkan Wajah & Masuk' : 'Verifikasi Wajah & Masuk'"></span>
+                        <button @click="handleMainActionClick()"
+                                :disabled="isSubmitting"
+                                class="btn-main-action w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
+                                :class="{
+                                    'is-submitting': isSubmitting,
+                                    'is-locating': !isSubmitting && isLocating,
+                                    'is-out-radius': !isSubmitting && !isLocating && !inRadius,
+                                    'is-in-radius': !isSubmitting && !isLocating && inRadius
+                                }">
+                            
+                            <!-- State 1: Submitting Spinner -->
+                            <template x-if="isSubmitting">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Memproses Absensi...</span>
+                                </div>
+                            </template>
+
+                            <!-- State 2: Locating GPS -->
+                            <template x-if="!isSubmitting && isLocating">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Mendeteksi Lokasi GPS...</span>
+                                </div>
+                            </template>
+
+                            <!-- State 3: Out of Radius (Vibrant Rose-Crimson Warning Action) -->
+                            <template x-if="!isSubmitting && !isLocating && !inRadius">
+                                <div class="flex items-center justify-center gap-2.5">
+                                    <svg class="w-6 h-6 flex-shrink-0 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
+                                    </svg>
+                                    <span class="tracking-wide">Di Luar Radius Kantor</span>
+                                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/25 text-white font-mono font-bold border border-white/20" x-text="distance + ' m'"></span>
+                                </div>
+                            </template>
+
+                            <!-- State 4: In Radius (Cyan-Teal Success Action) -->
+                            <template x-if="!isSubmitting && !isLocating && inRadius">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+                                        <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+                                        <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                        <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
+                                        <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
+                                        <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+                                    </svg>
+                                    <span x-text="{{ auth()->user()->hasFaceRegistered() ? 'false' : 'true' }} ? 'Daftarkan Wajah & Masuk' : 'Verifikasi Wajah & Masuk'"></span>
+                                </div>
+                            </template>
+
                         </button>
                         @else
                         <div class="no-session-banner w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
@@ -843,9 +950,12 @@
 
         <!-- Absen Center Button (Face ID Smiling Scanner Icon) -->
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
-            <div class="nav-center-btn" @click="@if($canAbsenNow) openLiveness() @endif"
+            <div class="nav-center-btn"
+                 @click="@if($canAbsenNow) handleMainActionClick() @endif"
+                 :class="!inRadius ? 'is-out-radius' : ''"
                  :style="{{ $canAbsenNow ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
-                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Smiling Face ID Icon when inRadius -->
+                <svg x-show="inRadius" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
                     <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
                     <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
@@ -854,8 +964,16 @@
                     <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
                     <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                 </svg>
+                <!-- Location Warning Icon when !inRadius -->
+                <svg x-show="!inRadius" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
+                </svg>
             </div>
-            <span class="text-xs font-bold text-cyan-400">Absen</span>
+            <span class="text-xs font-bold"
+                  :class="inRadius ? 'text-cyan-400' : 'text-rose-500'"
+                  x-text="inRadius ? 'Absen' : 'Di Luar'"></span>
         </div>
 
         <!-- Riwayat -->
@@ -1093,6 +1211,25 @@ function absenPage() {
             const dLon = (lon2 - lon1) * Math.PI / 180;
             const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        },
+
+        // ── Main Action Handler (Klik Tombol Presensi) ────────────
+        handleMainActionClick() {
+            if (this.isSubmitting) return;
+            if (this.isLocating) {
+                this.showToast('Sedang mendeteksi sinyal GPS kantor. Mohon tunggu...', 'info');
+                return;
+            }
+            if (!this.canAbsen) {
+                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
+                return;
+            }
+            if (!this.inRadius) {
+                this.showToast('Anda terdeteksi ' + this.distance + ' m dari kantor (batas radius ' + this.maxR + ' m). Silakan mendekat ke area kantor.', 'error');
+                this.refreshLocation();
+                return;
+            }
+            this.openLiveness();
         },
 
         // ── Liveness Flow ──────────────────────────────────────────

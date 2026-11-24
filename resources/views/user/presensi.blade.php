@@ -445,15 +445,15 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold mb-1">Absensi Berhasil!</h3>
+                <h3 class="text-xl font-bold mb-1" x-text="isMagangBelumMulai ? 'Data Biometrik Terdaftar!' : 'Absensi Berhasil!'"></h3>
                 <p class="result-msg text-sm mb-4 leading-relaxed" x-text="resultMessage"></p>
                 <div class="result-detail-box rounded-2xl p-4 mb-4 text-left space-y-2">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="detail-label font-medium">Waktu Tercatat:</span>
+                        <span class="detail-label font-medium" x-text="isMagangBelumMulai ? 'Status Akun:' : 'Waktu Tercatat:'"></span>
                         <span class="detail-val-time font-bold font-mono" x-text="resultCheckinTime"></span>
                     </div>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="detail-label font-medium">Jarak Lokasi:</span>
+                        <span class="detail-label font-medium" x-text="isMagangBelumMulai ? 'Verifikasi:' : 'Jarak Lokasi:'"></span>
                         <span class="detail-val-dist font-bold" x-text="resultDistance"></span>
                     </div>
                 </div>
@@ -637,6 +637,20 @@
                     </div>
 
                     <!-- Step Chips -->
+                    @if($isMagangBelumMulai)
+                    <div class="flex gap-2.5 sm:gap-3 mb-4">
+                        <div class="chip step-face-active border-cyan-500/40 text-cyan-400"
+                             style="background:rgba(6,182,212,.08)">
+                            <div class="chip-num" style="background:rgba(6,182,212,.2);color:#22d3ee">1</div>
+                            <span class="truncate">{{ auth()->user()->hasFaceRegistered() ? 'Wajah Terdaftar' : 'Pendaftaran Biometrik' }}</span>
+                        </div>
+                        <div class="chip step-face-disabled border-gray-700 text-gray-500"
+                             style="background:rgba(55,65,81,.2)">
+                            <div class="chip-num" style="background:rgba(55,65,81,.5);color:#4b5563">2</div>
+                            <span class="truncate">Mulai: {{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d M Y') : '-' }}</span>
+                        </div>
+                    </div>
+                    @else
                     <div class="flex gap-2.5 sm:gap-3 mb-4">
                         <div class="chip"
                              :class="inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400'"
@@ -653,6 +667,7 @@
                             <span class="truncate">Verifikasi wajah</span>
                         </div>
                     </div>
+                    @endif
 
                     <!-- Warning Box jika di luar radius -->
                     <div x-show="!inRadius && distance !== '--'" x-cloak
@@ -742,7 +757,45 @@
 
                     <!-- Main Action CTA Button (Smiling Face ID Scanner Icon / Out of Radius Alert) -->
                     <div>
-                        @if($canAbsenNow)
+                        @if($isMagangBelumMulai && !$canAbsenNow)
+                            @if(!auth()->user()->hasFaceRegistered())
+                                <div class="space-y-3">
+                                    <button @click="openFaceRegistrationEarly()"
+                                            :disabled="isSubmitting || isRegisteringFace"
+                                            class="btn-main-action is-in-radius w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base shadow-lg transition-all">
+                                        <svg class="w-6 h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                            <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+                                        </svg>
+                                        <span>Daftarkan Wajah Biometrik Sekarang</span>
+                                    </button>
+                                    <p class="text-xs text-center text-amber-400 font-medium leading-relaxed">
+                                        Periode magang Anda dijadwalkan pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong>. Anda belum dapat absen harian, tetapi data biometrik wajah dapat didaftarkan sekarang agar siap digunakan.
+                                    </p>
+                                </div>
+                            @else
+                                <div class="rounded-2xl p-4 text-center border"
+                                     style="background:rgba(6,182,212,.06);border-color:rgba(6,182,212,.3);">
+                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-2"
+                                         style="background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3);">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span>Wajah Biometrik Siap Digunakan</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-white">Masa Magang Belum Dimulai</h4>
+                                    <p class="text-xs text-gray-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                                        Masa magang Anda baru akan dimulai pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ auth()->user()->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays(auth()->user()->tanggal_mulai_magang) : 0 }} hari lagi). Tombol presensi harian akan otomatis aktif saat masa magang dimulai.
+                                    </p>
+                                </div>
+                            @endif
+                        @elseif($isMagangSelesai)
+                            <div class="rounded-2xl p-4 text-center border border-red-500/30"
+                                 style="background:rgba(239,68,68,.06);">
+                                <h4 class="text-sm font-bold text-red-400">Masa Magang Telah Berakhir</h4>
+                                <p class="text-xs text-gray-400 mt-1">
+                                    Periode magang Anda telah selesai pada {{ auth()->user()->tanggal_selesai_magang ? auth()->user()->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}. Terima kasih atas partisipasi dan kontribusi Anda.
+                                </p>
+                            </div>
+                        @elseif($canAbsenNow)
                         <button @click="handleMainActionClick()"
                                 :disabled="isSubmitting"
                                 class="btn-main-action w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
@@ -860,28 +913,38 @@
                     </div>
                     <div class="space-y-2.5">
                         @forelse($activeSchedules as $sch)
+                        @php
+                            $isSessionBelumMulai = ($sch['jenis'] === 'harian' && $isMagangBelumMulai);
+                            $sessionIsActive = $sch['is_active'] && !$isSessionBelumMulai && !$isMagangSelesai;
+                        @endphp
                         <div class="rounded-2xl px-4 py-3 flex items-center gap-3 transition-all"
-                             style="background:{{ $sch['is_active'] && !$sch['sudah_absen'] ? 'rgba(6,182,212,.08)' : '#111827' }};
-                                    border:1px solid {{ $sch['sudah_absen'] ? 'rgba(34,197,94,.3)' : ($sch['is_active'] ? 'rgba(6,182,212,.4)' : '#1f2937') }};">
+                             style="background:{{ $isSessionBelumMulai ? '#111827' : ($sessionIsActive && !$sch['sudah_absen'] ? 'rgba(6,182,212,.08)' : '#111827') }};
+                                    border:1px solid {{ $isSessionBelumMulai ? '#1f2937' : ($sch['sudah_absen'] ? 'rgba(34,197,94,.3)' : ($sessionIsActive ? 'rgba(6,182,212,.4)' : '#1f2937')) }};">
                             <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                                 style="background:{{ $sch['sudah_absen'] ? 'rgba(34,197,94,.15)' : ($sch['is_active'] ? 'rgba(6,182,212,.15)' : 'rgba(55,65,81,.3)') }};">
-                                @if($sch['sudah_absen'])
+                                 style="background:{{ $isSessionBelumMulai ? 'rgba(55,65,81,.3)' : ($sch['sudah_absen'] ? 'rgba(34,197,94,.15)' : ($sessionIsActive ? 'rgba(6,182,212,.15)' : 'rgba(55,65,81,.3)')) }};">
+                                @if($isSessionBelumMulai)
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                @elseif($sch['sudah_absen'])
                                     <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                @elseif($sch['is_active'])
+                                @elseif($sessionIsActive)
                                     <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 pulse-green"></div>
                                 @else
                                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 @endif
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-semibold {{ $sch['sudah_absen'] ? 'text-green-400' : ($sch['is_active'] ? 'text-cyan-300' : 'text-gray-400') }}">
+                                <p class="text-sm font-semibold {{ $isSessionBelumMulai ? 'text-gray-400' : ($sch['sudah_absen'] ? 'text-green-400' : ($sessionIsActive ? 'text-cyan-300' : 'text-gray-400')) }}">
                                     {{ $sch['label'] }}
                                 </p>
                                 <p class="text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
                             </div>
-                            @if($sch['sudah_absen'])
+                            @if($isSessionBelumMulai)
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);">Belum Mulai</span>
+                            @elseif($isMagangSelesai)
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);">Selesai</span>
+                            @elseif($sch['sudah_absen'])
                                 <span class="attendance-status-badge text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">Hadir</span>
-                            @elseif($sch['is_active'])
+                            @elseif($sessionIsActive)
                                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
                             @else
                                 <span class="text-xs text-gray-600">Terkunci</span>
@@ -958,11 +1021,11 @@
         <!-- Absen Center Button (Face ID Smiling Scanner Icon) -->
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
             <div class="nav-center-btn"
-                 @click="@if($canAbsenNow) handleMainActionClick() @endif"
-                 :class="!inRadius ? 'is-out-radius' : ''"
-                 :style="{{ $canAbsenNow ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
-                <!-- Smiling Face ID Icon when inRadius -->
-                <svg x-show="inRadius" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                 @click="@if($isMagangBelumMulai && !auth()->user()->hasFaceRegistered()) openFaceRegistrationEarly() @elseif($canAbsenNow) handleMainActionClick() @else showToast('{{ $isMagangBelumMulai ? 'Masa magang baru dimulai pada ' . ($user->tanggal_mulai_magang ? $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '') . '. Presensi belum dibuka.' : 'Tidak ada sesi absensi yang aktif saat ini.' }}', 'info') @endif"
+                 :class="!inRadius && !({{ $isMagangBelumMulai && !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }}) ? 'is-out-radius' : ''"
+                 :style="{{ ($canAbsenNow || ($isMagangBelumMulai && !auth()->user()->hasFaceRegistered())) ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
+                <!-- Smiling Face ID Icon when inRadius or registering early -->
+                <svg x-show="inRadius || {{ $isMagangBelumMulai && !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }}" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
                     <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
                     <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
@@ -971,16 +1034,16 @@
                     <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
                     <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                 </svg>
-                <!-- Location Warning Icon when !inRadius -->
-                <svg x-show="!inRadius" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- Location Warning Icon when !inRadius and not registering early -->
+                <svg x-show="!inRadius && !({{ $isMagangBelumMulai && !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }})" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
                 </svg>
             </div>
             <span class="text-xs font-bold"
-                  :class="inRadius ? 'text-cyan-400' : 'text-rose-500'"
-                  x-text="inRadius ? 'Absen' : 'Di Luar'"></span>
+                  :class="inRadius || {{ $isMagangBelumMulai && !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} ? 'text-cyan-400' : 'text-rose-500'"
+                  x-text="{{ ($isMagangBelumMulai && !auth()->user()->hasFaceRegistered()) ? 'true' : 'false' }} ? 'Daftar' : (inRadius ? 'Absen' : 'Di Luar')"></span>
         </div>
 
         <!-- Riwayat -->
@@ -1024,7 +1087,9 @@ function absenPage() {
         clockH: '--', clockM: '--', clockS: '--',
 
         // ── Biometric & Face Registration ──────────────────────────
-        faceRegistered: {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }},
+        faceRegistered:     {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }},
+        isMagangBelumMulai: {{ ($isMagangBelumMulai ?? false) ? 'true' : 'false' }},
+        isMagangSelesai:    {{ ($isMagangSelesai ?? false) ? 'true' : 'false' }},
 
         // ── Liveness Flow ──────────────────────────────────────────
         showLiveness:         false,
@@ -1240,6 +1305,19 @@ function absenPage() {
         },
 
         // ── Liveness Flow ──────────────────────────────────────────
+        openFaceRegistrationEarly() {
+            this.livenessTitle = 'Registrasi Wajah Biometrik';
+            this.showLiveness = true;
+            this.livenessStep = 0;
+            this.capturedPhoto = null;
+            this.isSubmitting = false;
+            this.isRegisteringFace = false;
+            this.$nextTick(async () => {
+                await this.startCamera();
+                this.startLivenessTimer();
+            });
+        },
+
         async openLiveness() {
             if (!this.inRadius) {
                 this.showToast('Anda harus berada di dalam radius kantor untuk dapat absen.', 'error');
@@ -1336,8 +1414,21 @@ function absenPage() {
 
                 if (data.success) {
                     this.faceRegistered = true;
-                    // Lanjut otomatis kirim absensi dengan foto yang sama
-                    await this.doAbsenSubmit();
+                    this.stopCamera();
+                    this.showLiveness = false;
+
+                    if (this.isMagangBelumMulai) {
+                        // Selesai registrasi awal untuk pemagang yang belum mulai magang: JANGAN kirim absensi!
+                        this.resultSuccess = true;
+                        this.resultMessage = data.message || 'Wajah Anda berhasil didaftarkan sebagai data biometrik! Akun Anda telah siap untuk presensi saat masa magang dimulai.';
+                        this.resultCheckinTime = 'Menunggu Mulai Magang';
+                        this.resultDistance = 'Biometrik Terverifikasi';
+                        this.resultFotoUrl = this.capturedPhoto || data.foto_url || '';
+                        this.showResult = true;
+                    } else {
+                        // Lanjut otomatis kirim absensi dengan foto yang sama
+                        await this.doAbsenSubmit();
+                    }
                 } else {
                     this.stopCamera();
                     this.showLiveness = false;

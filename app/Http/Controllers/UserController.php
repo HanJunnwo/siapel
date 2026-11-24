@@ -111,6 +111,27 @@ class UserController extends Controller
             }
         }
 
+        $isMagangBelumMulai = $user->isMagangBelumMulai();
+        $isMagangSelesai    = $user->isMagangSelesai();
+
+        if ($user->isPemagang()) {
+            if ($isMagangBelumMulai) {
+                // Kunci sesi absen harian jika masa magang belum dimulai
+                $activeSchedules = array_map(function ($s) {
+                    if ($s['jenis'] === 'harian') {
+                        $s['is_active'] = false;
+                    }
+                    return $s;
+                }, $activeSchedules);
+            } elseif ($isMagangSelesai) {
+                // Kunci semua sesi presensi jika masa magang telah berakhir
+                $activeSchedules = array_map(function ($s) {
+                    $s['is_active'] = false;
+                    return $s;
+                }, $activeSchedules);
+            }
+        }
+
         $canAbsenNow = collect($activeSchedules)->contains(function ($s) {
             return ($s['is_active'] ?? false) && !($s['sudah_absen'] ?? false);
         });
@@ -121,7 +142,7 @@ class UserController extends Controller
             ->orderBy('checked_in_at', 'desc')
             ->get();
 
-        return compact('settings', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'now');
+        return compact('settings', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'now', 'isMagangBelumMulai', 'isMagangSelesai');
     }
 
     /**
@@ -195,7 +216,7 @@ class UserController extends Controller
         $attendedWeekdays = array_intersect($workingDays, $attendedDates);
         $totalHadir       = count($attendances);
         $totalAlpa        = max(0, $totalHariKerja - count($attendedWeekdays));
-        $rate             = $totalHariKerja > 0 ? min(100, round((count($attendedWeekdays) / $totalHariKerja) * 100, 1)) : 100;
+        $rate             = $totalHariKerja > 0 ? min(100, round((count($attendedWeekdays) / $totalHariKerja) * 100, 1)) : 0;
         $sisaHariMagang   = $user->sisaHariMagang();
 
         // Bangun day-by-day logs untuk timeline (tanggal terbaru di atas)
@@ -240,16 +261,162 @@ class UserController extends Controller
         $state = $this->getAttendanceState($user);
         $stats = $this->calculateAttendanceMetrics($user);
 
+        $today = Carbon::today('Asia/Jakarta');
+        $now = Carbon::now('Asia/Jakarta');
+        $todayDate = $now->toDateString();
+        $currentTime = $now->format('H:i');
+        $twoDaysAhead = $today->copy()->addDays(2);
+
         // Agenda hari penting terdekat (3 agenda mendatang)
-        $upcomingAgendas = ImportantDay::whereDate('tanggal', '>=', Carbon::today('Asia/Jakarta'))
+        $upcomingAgendas = ImportantDay::whereDate('tanggal', '>=', $today)
             ->orderBy('tanggal', 'asc')
             ->take(3)
             ->get();
 
+        // ── Notifikasi Mengambang Hari Penting (Hari Ini s/d 2 Hari Lagi) ──
+        $floatingNotices = collect();
+
+        // 1. Hari Penting dari database
+        $hpNotices = ImportantDay::whereBetween('tanggal', [$today->toDateString(), $twoDaysAhead->toDateString()])
+            ->orderBy('tanggal', 'asc')
+            ->get()
+            ->filter(function ($hp) use ($user, $today, $currentTime, $todayDate) {
+                // Target user check
+                if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
+                    return false;
+                }
+
+                $hpDate = Carbon::parse($hp->tanggal, 'Asia/Jakarta')->startOfDay();
+                $diffDays = $today->diffInDays($hpDate, false);
+
+                // Jika acara berlangsung HARI INI:
+                if ($diffDays == 0) {
+                    $hpSelesai = substr($hp->jam_selesai, 0, 5);
+                    // 1. Jika waktu sesi absensi acara sudah lewat, jangan tampilkan pop up
+                    if ($currentTime > $hpSelesai) {
+                        return false;
+                    }
+
+                    // 2. Jika user sudah pernah absen untuk acara ini, jangan tampilkan lagi
+                    $sudahAbsen = Attendance::where('user_id', $user->id)
+                        ->where('jenis', 'hari_penting')
+                        ->where('important_day_id', $hp->id)
+                        ->whereDate('tanggal', $todayDate)
+                        ->exists();
+
+                    if ($sudahAbsen) {
+                        return false;
+                    }
+                }
+
+                return true;
+            })
+            ->map(function ($hp) use ($today) {
+                $hpDate = Carbon::parse($hp->tanggal, 'Asia/Jakarta')->startOfDay();
+                $diffDays = $today->diffInDays($hpDate, false);
+                if ($diffDays == 0) {
+                    $badgeLabel = 'HARI INI';
+                    $badgeColor = 'rose';
+                    $waktu = 'Hari ini pukul ' . substr($hp->jam_mulai, 0, 5) . ' – ' . substr($hp->jam_selesai, 0, 5) . ' WIB';
+                } elseif ($diffDays == 1) {
+                    $badgeLabel = 'BESOK (H-1)';
+                    $badgeColor = 'amber';
+                    $waktu = 'Besok (' . $hpDate->locale('id')->translatedFormat('l') . ') pukul ' . substr($hp->jam_mulai, 0, 5) . ' – ' . substr($hp->jam_selesai, 0, 5) . ' WIB';
+                } else {
+                    $badgeLabel = '2 HARI LAGI (H-2)';
+                    $badgeColor = 'cyan';
+                    $waktu = $hpDate->locale('id')->translatedFormat('l, d M Y') . ' (' . substr($hp->jam_mulai, 0, 5) . ' WIB)';
+                }
+                return [
+                    'id'          => 'hp_' . $hp->id,
+                    'nama_acara'  => $hp->nama_acara,
+                    'badge_label' => $badgeLabel,
+                    'badge_color' => $badgeColor,
+                    'diff_days'   => $diffDays,
+                    'waktu'       => $waktu,
+                    'keterangan'  => $hp->keterangan ?? 'Upacara / Peringatan Resmi Kedinasan',
+                    'is_today'    => ($diffDays == 0),
+                ];
+            });
+
+        foreach ($hpNotices as $hn) {
+            $floatingNotices->push($hn);
+        }
+
+        // 2. Apel Pagi Gabungan (Rutin Senin)
+        $dayOfWeek = $today->dayOfWeek; // 0=Sun, 1=Mon, 2=Tue... 6=Sat
+        $apelMulai = $state['settings']['apel_jam_mulai'] ?? '07:30';
+        $apelSelesai = $state['settings']['apel_jam_selesai'] ?? '08:00';
+
+        // Tentukan tanggal pelaksanaan apel berikutnya
+        $apelDate = null;
+        if ($dayOfWeek === 1) {
+            $apelDate = $today->copy();
+        } elseif ($dayOfWeek === 0) {
+            $apelDate = $today->copy()->addDay();
+        } elseif ($dayOfWeek === 6) {
+            $apelDate = $today->copy()->addDays(2);
+        }
+
+        // Cek apakah tanggal apel masuk dalam rentang magang user (jika pemagang)
+        $isApelEligible = true;
+        if ($apelDate && $user->isPemagang() && $user->tanggal_mulai_magang) {
+            if ($apelDate->lt($user->tanggal_mulai_magang)) {
+                $isApelEligible = false;
+            }
+        }
+
+        if ($isApelEligible) {
+            if ($dayOfWeek === 1) { // Senin = Hari Ini
+                // Waktu lewat atau sudah absen -> jangan tampilkan pop up
+                $isApelExpired = ($currentTime > $apelSelesai);
+                $sudahApel = Attendance::where('user_id', $user->id)
+                    ->where('jenis', 'apel')
+                    ->whereDate('tanggal', $todayDate)
+                    ->exists();
+
+                if (!$isApelExpired && !$sudahApel) {
+                    $floatingNotices->push([
+                        'id'          => 'apel_today',
+                        'nama_acara'  => 'Apel Pagi Gabungan Diskominfo Provsu',
+                        'badge_label' => 'HARI INI',
+                        'badge_color' => 'rose',
+                        'diff_days'   => 0,
+                        'waktu'       => "Hari ini pukul {$apelMulai} – {$apelSelesai} WIB",
+                        'keterangan'  => 'Halaman Depan Kantor Diskominfo Sumut. Berseragam kemeja putih & bawahan hitam.',
+                        'is_today'    => true,
+                    ]);
+                }
+            } elseif ($dayOfWeek === 0) { // Minggu = Besok
+                $floatingNotices->push([
+                    'id'          => 'apel_tomorrow',
+                    'nama_acara'  => 'Apel Pagi Gabungan Diskominfo Provsu',
+                    'badge_label' => 'BESOK (H-1)',
+                    'badge_color' => 'amber',
+                    'diff_days'   => 1,
+                    'waktu'       => "Besok (Senin) pukul {$apelMulai} – {$apelSelesai} WIB",
+                    'keterangan'  => 'Halaman Kantor Diskominfo Sumut. Persiapkan seragam kemeja putih & bawahan hitam.',
+                    'is_today'    => false,
+                ]);
+            } elseif ($dayOfWeek === 6) { // Sabtu = 2 Hari Lagi
+                $floatingNotices->push([
+                    'id'          => 'apel_2days',
+                    'nama_acara'  => 'Apel Pagi Gabungan Diskominfo Provsu',
+                    'badge_label' => '2 HARI LAGI (H-2)',
+                    'badge_color' => 'cyan',
+                    'diff_days'   => 2,
+                    'waktu'       => "Senin mendatang pukul {$apelMulai} – {$apelSelesai} WIB",
+                    'keterangan'  => 'Halaman Kantor Diskominfo Sumut. Jangan lupa seragam hitam putih.',
+                    'is_today'    => false,
+                ]);
+            }
+        }
+
         return view('user.dashboard', array_merge($state, [
-            'user'            => $user,
-            'stats'           => $stats,
-            'upcomingAgendas' => $upcomingAgendas,
+            'user'                 => $user,
+            'stats'                => $stats,
+            'upcomingAgendas'      => $upcomingAgendas,
+            'floatingNotices'      => $floatingNotices,
         ]));
     }
 
@@ -430,10 +597,17 @@ class UserController extends Controller
             'face_registered_at' => Carbon::now('Asia/Jakarta'),
         ]);
 
+        $isBelumMulai = ($user->isPemagang() && $user->isMagangBelumMulai());
+        $message = $isBelumMulai
+            ? 'Wajah berhasil didaftarkan! Data biometrik Anda telah siap. Presensi akan dapat digunakan saat masa magang dimulai pada tanggal ' . $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') . '.'
+            : 'Wajah berhasil didaftarkan sebagai data biometrik Anda.';
+
         return response()->json([
-            'success'   => true,
-            'message'   => 'Wajah berhasil didaftarkan sebagai data biometrik Anda.',
-            'face_url'  => Storage::url($dir . '/' . $filename),
+            'success'           => true,
+            'message'           => $message,
+            'is_magang_belum'   => $isBelumMulai,
+            'tanggal_mulai_str' => $user->tanggal_mulai_magang?->locale('id')->translatedFormat('d F Y'),
+            'face_url'          => Storage::url($dir . '/' . $filename),
         ]);
     }
 }

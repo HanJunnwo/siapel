@@ -271,10 +271,22 @@
                     <span class="text-[11px] font-bold text-cyan-500 uppercase tracking-wider">
                         {{ $user->isPemagang() ? 'Periode Magang' : 'Periode Tugas' }}
                     </span>
-                    @if($user->isPemagang() && $analytics['sisaHariMagang'] !== null)
-                        <span class="badge-sisa-magang text-[11px] px-2.5 py-0.5 rounded-full">
-                            Sisa {{ $analytics['sisaHariMagang'] }} Hari Lagi
-                        </span>
+                    @if($user->isPemagang())
+                        @if($user->isMagangBelumMulai())
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold"
+                                  style="background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);">
+                                Mulai {{ Carbon\Carbon::today('Asia/Jakarta')->diffInDays($user->tanggal_mulai_magang) }} Hari Lagi
+                            </span>
+                        @elseif($user->isMagangSelesai())
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold"
+                                  style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);">
+                                Masa Magang Selesai
+                            </span>
+                        @elseif($analytics['sisaHariMagang'] !== null)
+                            <span class="badge-sisa-magang text-[11px] px-2.5 py-0.5 rounded-full">
+                                Sisa {{ $analytics['sisaHariMagang'] }} Hari Lagi
+                            </span>
+                        @endif
                     @endif
                 </div>
 
@@ -315,9 +327,14 @@
         <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
             <div>
                 <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Tingkat Hadir</p>
-                <p class="text-2xl sm:text-3xl font-black text-cyan-400 kpi-val-cyan leading-none">
-                    {{ $analytics['rate'] }}%
-                </p>
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <p class="text-2xl sm:text-3xl font-black text-cyan-400 kpi-val-cyan leading-none">
+                        {{ $analytics['rate'] }}%
+                    </p>
+                    @if($user->isMagangBelumMulai())
+                        <span class="text-[10px] text-amber-400 font-semibold">(Belum Mulai)</span>
+                    @endif
+                </div>
             </div>
             <div class="w-full h-1 rounded-full bg-gray-800 overflow-hidden mt-3" style="background:#1e293b;">
                 <div class="h-full rounded-full transition-all duration-300"

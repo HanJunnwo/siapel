@@ -73,6 +73,46 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah masa magang belum dimulai (tanggal mulai di masa depan).
+     */
+    public function isMagangBelumMulai(): bool
+    {
+        if (!$this->isPemagang() || !$this->tanggal_mulai_magang) {
+            return false;
+        }
+        return $this->tanggal_mulai_magang->gt(Carbon::today('Asia/Jakarta'));
+    }
+
+    /**
+     * Cek apakah masa magang sudah selesai.
+     */
+    public function isMagangSelesai(): bool
+    {
+        if (!$this->isPemagang() || !$this->tanggal_selesai_magang) {
+            return false;
+        }
+        return $this->tanggal_selesai_magang->lt(Carbon::today('Asia/Jakarta'));
+    }
+
+    /**
+     * Cek apakah masa magang sedang aktif berjalan hari ini.
+     */
+    public function isMagangAktif(): bool
+    {
+        if (!$this->isPemagang()) {
+            return true;
+        }
+        $today = Carbon::today('Asia/Jakarta');
+        if ($this->tanggal_mulai_magang && $this->tanggal_mulai_magang->gt($today)) {
+            return false;
+        }
+        if ($this->tanggal_selesai_magang && $this->tanggal_selesai_magang->lt($today)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Hitung sisa hari magang (hari kalender).
      */
     public function sisaHariMagang(): ?int

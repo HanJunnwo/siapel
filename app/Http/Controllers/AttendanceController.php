@@ -47,6 +47,22 @@ class AttendanceController extends Controller
             ], 403);
         }
 
+        // ── 1b. Validasi Periode Magang Pemagang ────────────────────────────
+        if ($user->isPemagang()) {
+            if ($request->jenis !== 'hari_penting' && $user->isMagangBelumMulai()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Masa magang Anda baru akan dimulai pada tanggal ' . $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') . '. Anda belum dapat melakukan absensi ini.',
+                ], 422);
+            }
+            if ($user->isMagangSelesai()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Masa magang Anda telah berakhir pada tanggal ' . $user->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') . '.',
+                ], 422);
+            }
+        }
+
         // ── 2. Validasi Jadwal Real-time WIB (Backend) ─────────────────────
         $apelMulai   = AppSetting::get('apel_jam_mulai',   '07:30');
         $apelSelesai = AppSetting::get('apel_jam_selesai', '08:00');

@@ -214,6 +214,14 @@
         color: #ffffff !important;
     }
 
+    /* Hide Leaflet watermark & attribution bar permanently */
+    .leaflet-control-attribution {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
     /* ── Time & Date Input Styling (Dark & Light Mode) ── */
     .time-input-wrapper {
         position: relative;
@@ -654,13 +662,14 @@ function officeSettings() {
                 this.map = L.map('adminMap', {
                     center: [centerLat, centerLng],
                     zoom: 17,
-                    zoomControl: true
+                    zoomControl: true,
+                    attributionControl: false
                 });
 
                 // OpenStreetMap Standard Tiles (Zero API key required, 100% free uptime)
                 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors • Diskominfo Sumut',
-                    maxZoom: 19
+                    maxZoom: 19,
+                    attribution: ''
                 }).addTo(this.map);
 
                 // Custom User/Person Pin Icon (Pengganti Logo Bangunan)

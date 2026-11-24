@@ -183,6 +183,14 @@
             border-color: #e2e8f0 !important;
         }
 
+        /* Hide Leaflet watermark & attribution bar */
+        .leaflet-control-attribution {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
         /* Form Controls in Light Mode */
         html.light input,
         html.light select,

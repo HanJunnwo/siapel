@@ -27,6 +27,7 @@
 
     <style>
         .leaflet-container { background-color: #0b1120 !important; font-family: inherit !important; }
+        .leaflet-control-attribution { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
         .leaflet-tile { filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important; }
         .user-geo-pin, .office-geo-pin { background: transparent !important; border: none !important; }
         :root {
@@ -1080,7 +1081,7 @@ function absenPage() {
 
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: '© OpenStreetMap'
+                attribution: ''
             }).addTo(this.geoMap);
 
             // Office / Kantor marker (pin bangunan kantor - tidak bisa digeser)

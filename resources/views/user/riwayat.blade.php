@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Riwayat Presensi – SIAPEL Diskominfo Sumut</title>
+    <title>Rincian Presensi – SIAPEL Diskominfo Sumut</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Zero-Flicker Theme Detection & Application Script -->
@@ -22,169 +22,539 @@
     </script>
 
     <style>
-        :root { --bg: #090d16; --card: #0f172a; --border: #1e293b; }
-        body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
-        html.light { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; }
-        html.light body { background-color: #f8fafc !important; color: #0f172a !important; }
-        html.light [style*="background:#0f172a"], html.light [style*="background: #0f172a"] { background: #ffffff !important; border-color: #e2e8f0 !important; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05) !important; }
+        :root {
+            --bg: #090d16;
+            --card: #0f172a;
+            --border: #1e293b;
+        }
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+            color: #f3f4f6;
+            min-height: 100dvh;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        html.light {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #cbd5e1;
+        }
+        html.light body {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+        }
+
+        /* ── THEMED CARDS ────────────────────────────────────────── */
+        .period-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+        }
+        html.light .period-card {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        .kpi-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+        }
+        html.light .kpi-card {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06) !important;
+        }
+
+        .log-row-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+        }
+        html.light .log-row-card {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        }
+        html.light .log-row-card.is-alpa {
+            border: 1.5px solid #fca5a5 !important;
+            background: #fff8f8 !important;
+        }
+
+        /* ── VIBRANT CONTRAST IN LIGHT MODE (NOT FADED) ──────────── */
         html.light .text-white { color: #0f172a !important; }
-        html.light .text-gray-200, html.light .text-gray-300 { color: #1e293b !important; }
-        html.light .text-gray-400, html.light .text-gray-500 { color: #475569 !important; }
-        html.light .border-gray-800 { border-color: #e2e8f0 !important; }
-        html.light .bottom-nav { background: rgba(255, 255, 255, 0.96) !important; border-top: 1px solid #e2e8f0 !important; }
-        html.light .bottom-nav .nav-item { color: #64748b !important; }
-        html.light .bottom-nav .nav-item.text-cyan-400 { color: #0284c7 !important; }
-        html.light .badge-jenis-apel {
-            background-color: #e0f2fe !important;
-            color: #0369a1 !important;
+        html.light .text-gray-100 { color: #0f172a !important; }
+        html.light .text-gray-200 { color: #1e293b !important; }
+        html.light .text-gray-300 { color: #334155 !important; }
+        html.light .text-gray-400 { color: #475569 !important; }
+        html.light .text-gray-500 { color: #475569 !important; }
+        html.light .border-gray-800 { border-color: #cbd5e1 !important; }
+
+        /* Metric numbers vibrant in Light Mode */
+        html.light .kpi-val-cyan { color: #0284c7 !important; }
+        html.light .kpi-val-emerald { color: #16a34a !important; }
+        html.light .kpi-val-rose { color: #dc2626 !important; }
+        html.light .kpi-val-neutral { color: #0f172a !important; }
+
+        /* ── BADGES & DATE BOXES ─────────────────────────────────── */
+        .badge-sisa-magang {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
         }
-        html.light .badge-jenis-harian {
-            background-color: #f3e8ff !important;
-            color: #7e22ce !important;
+        html.light .badge-sisa-magang {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border: 1px solid #86efac !important;
+            font-weight: 700 !important;
         }
-        html.light .badge-jenis-hari_penting {
-            background-color: #fef3c7 !important;
-            color: #b45309 !important;
+
+        .badge-status-hadir {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
         }
-        .bottom-nav { background: rgba(13, 17, 23, .95); backdrop-filter: blur(20px); border-top: 1px solid #1f2937; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+        html.light .badge-status-hadir {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border: 1px solid #86efac !important;
+            font-weight: 700 !important;
+        }
+
+        .badge-status-alpa {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        html.light .badge-status-alpa {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fca5a5 !important;
+            font-weight: 700 !important;
+        }
+
+        .date-box-hadir {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+        html.light .date-box-hadir {
+            background: #ecfdf5 !important;
+            border: 1.5px solid #86efac !important;
+            color: #15803d !important;
+            font-weight: 800 !important;
+        }
+
+        .date-box-alpa {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+        html.light .date-box-alpa {
+            background: #fef2f2 !important;
+            border: 1.5px solid #fca5a5 !important;
+            color: #b91c1c !important;
+            font-weight: 800 !important;
+        }
+
+        /* ── PAGINATION CONTROLS (CRISP IN BOTH MODES) ───────────── */
+        .btn-page-action {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #ffffff;
+            transition: all 0.15s ease;
+        }
+        .btn-page-action:hover {
+            background: #334155;
+            color: #38bdf8;
+        }
+        html.light .btn-page-action {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+            font-weight: 700 !important;
+        }
+        html.light .btn-page-action:hover {
+            background: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+            color: #0284c7 !important;
+        }
+
+        .btn-page-disabled {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+        }
+        html.light .btn-page-disabled {
+            background: #f1f5f9 !important;
+            border: 1.5px solid #e2e8f0 !important;
+            color: #94a3b8 !important;
+            cursor: not-allowed;
+            font-weight: 600 !important;
+        }
+
+        .page-indicator-text {
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+        html.light .page-indicator-text {
+            color: #0f172a !important;
+            font-weight: 800 !important;
+        }
+
+        /* ── BOTTOM NAVIGATION ───────────────────────────────────── */
+        .bottom-nav {
+            background: rgba(13, 17, 23, .95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+        html.light .bottom-nav {
+            background: rgba(255, 255, 255, 0.96) !important;
+            border-top: 1.5px solid #cbd5e1 !important;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.04) !important;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 6px 10px; cursor: pointer; text-decoration: none; transition: color .15s;
+        }
         .nav-item span { font-size: .68rem; font-weight: 600; }
+        html.light .nav-item { color: #64748b !important; }
+        html.light .nav-item.active { color: #0284c7 !important; font-weight: 700 !important; }
+
         .nav-center-btn {
             width: 58px; height: 58px; border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
             margin-top: -24px;
+            position: relative;
+            transition: transform .15s, box-shadow .15s;
         }
+        .nav-center-btn:active { transform: scale(.93); }
+
+        [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="text-white min-h-screen pb-28">
+<body class="min-h-screen pb-28" x-data="{ previewPhoto: null, previewTitle: '' }">
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
 
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+    <!-- ── 1. HEADER & USER INFO ────────────────────────────────────────── -->
+    <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-800">
         <div class="flex items-center gap-3">
-            <a href="{{ route('user.dashboard') }}" class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition">
-                <svg class="w-5 h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <a href="{{ route('user.dashboard') }}"
+               class="btn-page-action w-10 h-10 rounded-2xl flex items-center justify-center transition"
+               title="Kembali ke Beranda">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <div>
-                <h1 class="text-xl font-bold text-white">Riwayat Presensi</h1>
-                <p class="text-xs text-gray-400">{{ auth()->user()->name }} · {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}</p>
+                <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Rincian Presensi</h1>
+                <p class="text-xs text-gray-400 mt-0.5">
+                    {{ $user->name }} · {{ $user->isPegawai() ? 'Pegawai ASN' : 'Peserta Magang' }}
+                </p>
             </div>
         </div>
-        <span class="header-role-badge text-xs px-3 py-1.5 rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
-            {{ $attendances->total() }} Catatan
-        </span>
+        <div class="hidden sm:flex items-center gap-2">
+            <span class="text-xs px-3 py-1.5 rounded-xl font-semibold"
+                  style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+                {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }}
+            </span>
+        </div>
     </div>
 
-    <!-- Filter Form -->
-    <form method="GET" class="flex flex-wrap gap-2.5 mb-6">
-        <div class="flex-1 min-w-[140px]">
-            <select name="bulan" class="w-full rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" style="background:#0f172a;border:1px solid #1e293b;">
-                <option value="">Semua Bulan</option>
-                @foreach(range(1,12) as $m)
-                <option value="{{ $m }}" {{ request('bulan') == $m ? 'selected' : '' }}>
-                    {{ \Carbon\Carbon::create()->month($m)->locale('id')->translatedFormat('F') }}
-                </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="flex-1 min-w-[110px]">
-            <select name="tahun" class="w-full rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" style="background:#0f172a;border:1px solid #1e293b;">
-                @foreach(range(date('Y'), date('Y')-2) as $y)
-                <option value="{{ $y }}" {{ request('tahun', date('Y')) == $y ? 'selected' : '' }}>{{ $y }}</option>
-                @endforeach
-            </select>
-        </div>
-        <button type="submit" class="px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg transition" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);">
-            Filter
-        </button>
-    </form>
-
-    <!-- Attendance List / Cards -->
-    <div class="space-y-3 mb-6">
-        @forelse($attendances as $att)
-        @php
-            $jenis = match($att->jenis) {
-                'apel'        => ['label' => 'Apel Pagi',    'color' => '#38bdf8', 'bg' => '#083344'],
-                'harian'      => ['label' => 'Absen Harian', 'color' => '#a78bfa', 'bg' => '#1e1b4b'],
-                'hari_penting'=> ['label' => $att->importantDay?->nama_acara ?? 'Hari Penting', 'color' => '#fbbf24', 'bg' => '#292014'],
-                default       => ['label' => ucfirst($att->jenis), 'color' => '#9ca3af', 'bg' => '#1f2937'],
-            };
-            $checkinWib = \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta');
-        @endphp
-        <div class="rounded-2xl p-4 flex items-center gap-4 transition hover:bg-slate-900/80" style="background:#0f172a;border:1px solid #1e293b;">
-            <!-- Selfie Thumbnail -->
-            @if($att->foto_path)
-            <div class="w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-800 ring-1 ring-cyan-500/30">
-                <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Foto selfie" onerror="this.style.display='none'">
-            </div>
-            @else
-            <div class="w-16 h-16 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 text-gray-600">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </div>
-            @endif
-
-            <!-- Details -->
-            <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-jenis-{{ $att->jenis }}" style="background:{{ $jenis['bg'] }};color:{{ $jenis['color'] }};">
-                        {{ $jenis['label'] }}
+    <!-- ── 2. PERIODE MAGANG (CLEAN & NON-REDUNDANT) ───────────────────── -->
+    <div class="period-card rounded-2xl p-4 sm:p-5 mb-5 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="text-[11px] font-bold text-cyan-500 uppercase tracking-wider">
+                        {{ $user->isPemagang() ? 'Periode Magang' : 'Periode Tugas' }}
                     </span>
-                    <span class="text-xs text-gray-500 hidden sm:inline">
-                        {{ $checkinWib->locale('id')->translatedFormat('l, d F Y') }}
+                    @if($user->isPemagang() && $analytics['sisaHariMagang'] !== null)
+                        <span class="badge-sisa-magang text-[11px] px-2.5 py-0.5 rounded-full">
+                            Sisa {{ $analytics['sisaHariMagang'] }} Hari Lagi
+                        </span>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-base sm:text-lg font-black text-white">
+                        {{ $analytics['fullStart']->locale('id')->translatedFormat('d M Y') }}
+                    </span>
+                    <span class="text-xs text-gray-400 font-bold">—</span>
+                    <span class="text-base sm:text-lg font-black text-white">
+                        {{ $analytics['fullEnd']->locale('id')->translatedFormat('d M Y') }}
                     </span>
                 </div>
-                <p class="text-base font-bold text-white leading-tight">{{ $checkinWib->format('H:i:s') }} WIB</p>
-                <p class="text-xs text-gray-400 mt-0.5 sm:hidden">
-                    {{ $checkinWib->locale('id')->translatedFormat('d M Y') }}
-                </p>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Jarak: {{ $att->jarak_meter ?? 0 }}m dari kantor
+
+                <p class="text-xs text-gray-400 mt-1">
+                    @if($user->isPemagang())
+                        {{ $user->asal_sekolah ?? 'Universitas / Sekolah Mitra' }}
+                        @if($user->bidang) · <span class="text-gray-300 font-medium">{{ $user->bidang }}</span> @endif
+                    @else
+                        Dinas Komunikasi dan Informatika Provinsi Sumatera Utara
+                    @endif
                 </p>
             </div>
 
-            <!-- Status Check Badge -->
-            <div class="flex-shrink-0 text-right">
-                <span class="attendance-status-badge text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1" style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
-                    Hadir
+            <!-- Indicator tag -->
+            <div class="self-start sm:self-center">
+                <span class="text-xs px-3 py-1.5 rounded-xl font-bold"
+                      style="background:#111827;border:1px solid #1f2937;color:#94a3b8;">
+                    {{ $analytics['totalHariKerja'] }} Hari Kerja Berjalan
                 </span>
             </div>
         </div>
-        @empty
-        <div class="rounded-3xl p-12 text-center" style="background:#0f172a;border:1px solid #1e293b;">
-            <div class="w-16 h-16 rounded-full bg-gray-800/60 flex items-center justify-center mx-auto mb-3 text-gray-500">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+
+    <!-- ── 3. 4 KPI METRIC CARDS (CLEAN & VIBRANT) ──────────────────────── -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+
+        <!-- KPI 1: Kehadiran (%) -->
+        <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Tingkat Hadir</p>
+                <p class="text-2xl sm:text-3xl font-black text-cyan-400 kpi-val-cyan leading-none">
+                    {{ $analytics['rate'] }}%
+                </p>
             </div>
-            <p class="font-bold text-white text-base">Belum Ada Catatan Absensi</p>
-            <p class="text-xs text-gray-400 mt-1">Riwayat kehadiran Anda akan otomatis tercatat dan tersimpan di sini.</p>
+            <div class="w-full h-1 rounded-full bg-gray-800 overflow-hidden mt-3" style="background:#1e293b;">
+                <div class="h-full rounded-full transition-all duration-300"
+                     style="width: {{ min(100, $analytics['rate']) }}%; background: #06b6d4;"></div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Hadir -->
+        <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Total Hadir</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-3xl font-black text-emerald-400 kpi-val-emerald leading-none">
+                        {{ $analytics['totalHadir'] }}
+                    </span>
+                    <span class="text-xs font-semibold text-gray-400">Hari</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-gray-500 mt-3 font-medium">Presensi tercatat</p>
+        </div>
+
+        <!-- KPI 3: Tidak Hadir / Alpa -->
+        <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Tidak Hadir</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-3xl font-black text-rose-400 kpi-val-rose leading-none">
+                        {{ $analytics['totalAlpa'] }}
+                    </span>
+                    <span class="text-xs font-semibold text-gray-400">Hari</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-gray-500 mt-3 font-medium">Tanpa presensi</p>
+        </div>
+
+        <!-- KPI 4: Hari Kerja Efektif -->
+        <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Hari Kerja</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-3xl font-black text-white kpi-val-neutral leading-none">
+                        {{ $analytics['totalHariKerja'] }}
+                    </span>
+                    <span class="text-xs font-semibold text-gray-400">Hari</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-gray-500 mt-3 font-medium">Senin – Jumat</p>
+        </div>
+
+    </div>
+
+    <!-- ── 4. FILTER RENTANG WAKTU / BULAN ──────────────────────────────── -->
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Log Rincian Presensi Harian</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Daftar kehadiran dan ketidakhadiran per hari kerja</p>
+        </div>
+
+        <!-- Month Filter Dropdown -->
+        <form method="GET" action="{{ route('user.riwayat') }}" class="flex items-center gap-2">
+            <select name="periode" onchange="this.form.submit()"
+                    class="rounded-xl px-3.5 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    style="background:#0f172a;border:1px solid #1e293b;">
+                <option value="">Seluruh Periode Magang</option>
+                @foreach($analytics['filterMonths'] as $fm)
+                    <option value="{{ $fm['value'] }}" {{ $selectedPeriode === $fm['value'] ? 'selected' : '' }}>
+                        Bulan {{ $fm['label'] }}
+                    </option>
+                @endforeach
+            </select>
+            @if($selectedPeriode)
+                <a href="{{ route('user.riwayat') }}"
+                   class="btn-page-action text-xs px-2.5 py-2 rounded-xl transition"
+                   title="Reset ke Seluruh Periode">
+                    Reset
+                </a>
+            @endif
+        </form>
+    </div>
+
+    <!-- ── 5. TIMELINE / DAY-BY-DAY ATTENDANCE LOG (KAYA TADI AJA) ───────── -->
+    <div class="space-y-3 mb-8">
+        @forelse($dailyLogs as $item)
+        @php
+            $isHadir = ($item['status'] === 'hadir');
+            $dateCarbon = $item['carbon'];
+            $firstAtt = $isHadir ? $item['attendances']->first() : null;
+        @endphp
+
+        <div class="log-row-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition {{ !$isHadir ? 'is-alpa' : '' }}">
+
+            <!-- Left: Date & Status Indicator -->
+            <div class="flex items-start gap-3.5">
+                <!-- Date Square Box (12x12) -->
+                <div class="w-12 h-12 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : 'date-box-alpa' }}">
+                    <span class="text-sm">{{ $dateCarbon->format('d') }}</span>
+                    <span class="text-[10px] uppercase font-semibold">{{ $dateCarbon->translatedFormat('M') }}</span>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-sm font-bold text-white">
+                            {{ $dateCarbon->translatedFormat('l, d F Y') }}
+                        </h3>
+                        @if($dateCarbon->isToday())
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500 text-white">HARI INI</span>
+                        @endif
+                    </div>
+
+                    @if($isHadir)
+                        <div class="mt-1 flex items-center gap-2 flex-wrap text-xs">
+                            <span class="font-semibold text-cyan-400">
+                                @switch($firstAtt->jenis)
+                                    @case('apel') Apel Pagi Gabungan @break
+                                    @case('harian') Absen Masuk Harian @break
+                                    @case('hari_penting') {{ $firstAtt->importantDay?->nama_acara ?? 'Hari Penting' }} @break
+                                    @default {{ ucfirst($firstAtt->jenis) }}
+                                @endswitch
+                            </span>
+                            <span class="text-gray-400">·</span>
+                            <span class="text-gray-300 font-mono font-medium">
+                                {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB
+                            </span>
+                            @if($firstAtt->jarak_meter)
+                                <span class="text-gray-400">·</span>
+                                <span class="text-teal-400 font-semibold">Jarak: {{ $firstAtt->jarak_meter }} m</span>
+                            @endif
+                        </div>
+                    @else
+                        <p class="text-xs text-rose-500 mt-1 flex items-center gap-1.5 font-semibold">
+                            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>Tidak ada catatan presensi pada hari kerja ini (Alpa / Belum Absen)</span>
+                        </p>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Right: Thumbnail & Status Badge -->
+            <div class="flex items-center gap-3 self-end sm:self-center">
+                @if($isHadir && $firstAtt->foto_path)
+                    <button type="button"
+                            @click="previewPhoto = '{{ asset('storage/' . $firstAtt->foto_path) }}'; previewTitle = '{{ $dateCarbon->translatedFormat('l, d F Y') }} · {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB'"
+                            class="relative group w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-cyan-500/40 hover:scale-105 transition shadow-sm"
+                            title="Klik untuk melihat foto selfie">
+                        <img src="{{ asset('storage/' . $firstAtt->foto_path) }}" class="w-full h-full object-cover" alt="Foto Selfie Presensi" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                        </div>
+                    </button>
+                @endif
+
+                @if($isHadir)
+                    <span class="badge-status-hadir text-xs px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        <span>Hadir</span>
+                    </span>
+                @else
+                    <span class="badge-status-alpa text-xs px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Tidak Hadir</span>
+                    </span>
+                @endif
+            </div>
+
+        </div>
+        @empty
+        <div class="log-row-card rounded-2xl p-8 text-center">
+            <p class="text-sm font-bold text-gray-300">Tidak Ada Rekaman untuk Periode Ini</p>
+            <p class="text-xs text-gray-500 mt-1">Belum ada hari kerja yang berjalan pada rentang waktu yang dipilih.</p>
         </div>
         @endforelse
     </div>
 
-    <!-- Pagination -->
-    @if($attendances->hasPages())
-    <div class="flex justify-center gap-2 mt-6">
-        @if($attendances->onFirstPage())
-            <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-600 bg-gray-900 border border-gray-800">← Sebelumnya</span>
+    <!-- ── 6. PAGINATION CONTROLS (PERBAIKAN KHUSUS MODE LIGHT & DARK) ──── -->
+    @if($dailyLogs->hasPages())
+    <div class="flex items-center justify-between mb-8 px-1">
+        <!-- Tombol Sebelumnya -->
+        @if($dailyLogs->onFirstPage())
+            <span class="btn-page-disabled px-4 py-2 rounded-xl text-xs font-semibold">
+                ← Sebelumnya
+            </span>
         @else
-            <a href="{{ $attendances->previousPageUrl() }}" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-cyan-400 bg-gray-900 border border-gray-800 hover:bg-gray-800 transition">← Sebelumnya</a>
+            <a href="{{ $dailyLogs->previousPageUrl() }}"
+               class="btn-page-action px-4 py-2 rounded-xl text-xs font-bold transition">
+                ← Sebelumnya
+            </a>
         @endif
-        <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-400 bg-gray-900 border border-gray-800">
-            Hal. {{ $attendances->currentPage() }} dari {{ $attendances->lastPage() }}
+
+        <!-- Text Indikator Halaman -->
+        <span class="page-indicator-text text-xs">
+            Hal {{ $dailyLogs->currentPage() }} dari {{ $dailyLogs->lastPage() }}
         </span>
-        @if($attendances->hasMorePages())
-            <a href="{{ $attendances->nextPageUrl() }}" class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-cyan-400 bg-gray-900 border border-gray-800 hover:bg-gray-800 transition">Selanjutnya →</a>
+
+        <!-- Tombol Selanjutnya -->
+        @if($dailyLogs->hasMorePages())
+            <a href="{{ $dailyLogs->nextPageUrl() }}"
+               class="btn-page-action px-4 py-2 rounded-xl text-xs font-bold transition">
+                Selanjutnya →
+            </a>
         @else
-            <span class="px-4 py-2.5 rounded-2xl text-xs font-semibold text-gray-600 bg-gray-900 border border-gray-800">Selanjutnya →</span>
+            <span class="btn-page-disabled px-4 py-2 rounded-xl text-xs font-semibold">
+                Selanjutnya →
+            </span>
         @endif
     </div>
     @endif
 
 </div>
 
-<!-- Bottom Navigation Bar -->
+<!-- ── 7. MODAL PREVIEW FOTO SELFIE PRESENSI ────────────────────────── -->
+<div x-show="previewPhoto" x-cloak
+     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+     @click.self="previewPhoto = null">
+    <div class="rounded-3xl max-w-xs w-full overflow-hidden shadow-2xl relative" style="background:#0f172a;border:1px solid #1e293b;">
+        <div class="p-3.5 flex items-center justify-between border-b border-gray-800">
+            <div>
+                <h3 class="text-xs font-bold text-white">Foto Selfie Presensi</h3>
+                <p class="text-[10px] text-gray-400 mt-0.5" x-text="previewTitle"></p>
+            </div>
+            <button @click="previewPhoto = null" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="p-3 bg-black flex items-center justify-center">
+            <img :src="previewPhoto" class="w-full h-72 object-cover rounded-xl ring-1 ring-cyan-500/30" alt="Selfie Absensi">
+        </div>
+        <div class="p-3 text-center border-t border-gray-800">
+            <button @click="previewPhoto = null" class="w-full py-2 rounded-xl font-bold text-xs text-white bg-slate-800 hover:bg-slate-700 transition border border-gray-700">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════
+     BOTTOM NAVIGATION (Mobile Native App Bar)
+══════════════════════════════════════════════════════════ --}}
 <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
     <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
         <!-- Beranda -->
@@ -203,7 +573,7 @@
 
         <!-- Absen Center Button -->
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
-            <a href="{{ route('user.dashboard') }}" class="nav-center-btn">
+            <a href="{{ route('user.presensi') }}" class="nav-center-btn" title="Buka Kamera Presensi">
                 <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                     <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
@@ -213,7 +583,7 @@
         </div>
 
         <!-- Riwayat Active -->
-        <a href="{{ route('user.riwayat') }}" class="nav-item text-cyan-400">
+        <a href="{{ route('user.riwayat') }}" class="nav-item active text-cyan-400">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span>Riwayat</span>
         </a>

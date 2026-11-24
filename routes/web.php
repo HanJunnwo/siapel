@@ -31,6 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // ─── User Routes ──────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard',          [UserController::class, 'dashboard'])->name('dashboard');
+    Route::get('/presensi',           [UserController::class, 'presensi'])->name('presensi');
     Route::get('/agenda',             [UserController::class, 'agenda'])->name('agenda');
     Route::get('/riwayat',            [UserController::class, 'riwayat'])->name('riwayat');
     Route::get('/profil',             [UserController::class, 'profil'])->name('profil');

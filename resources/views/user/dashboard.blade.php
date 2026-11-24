@@ -3,12 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Absensi – SIAPEL Diskominfo Sumut</title>
+    <title>Beranda – SIAPEL Diskominfo Sumut</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <!-- Leaflet for Geofence Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <!-- Zero-Flicker Theme Detection & Application Script -->
     <script>
@@ -26,19 +22,17 @@
     </script>
 
     <style>
-        .leaflet-container { background-color: #0b1120 !important; font-family: inherit !important; }
-        .leaflet-control-attribution { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
-        .leaflet-tile { filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important; }
-        .user-geo-pin, .office-geo-pin { background: transparent !important; border: none !important; }
         :root {
             --bg: #090d16;
-            --card: #111827;
-            --border: #1f2937;
-            --cyan: #06b6d4;
-            --teal: #14b8a6;
-            --red: #ef4444;
-            --green: #22c55e;
-            --amber: #f59e0b;
+            --card: #0f172a;
+            --border: #1e293b;
+        }
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+            color: #f3f4f6;
+            min-height: 100dvh;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
         html.light {
             --bg: #f8fafc;
@@ -46,250 +40,103 @@
             --border: #e2e8f0;
         }
         html.light body {
-            background-color: var(--bg);
-            color: #0f172a;
-        }
-        /* All Main Container Cards in Light Mode */
-        html.light [style*="background:#0f172a"],
-        html.light [style*="background: #0f172a"] {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
+            background-color: var(--bg) !important;
             color: #0f172a !important;
-        }
-        /* Inner Sub-cards / Wells in Light Mode */
-        html.light [style*="background:#111827"],
-        html.light [style*="background: #111827"] {
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
-        }
-        html.light .leaflet-container { background-color: #f8fafc !important; }
-        html.light .leaflet-tile { filter: none !important; }
-        html.light .bottom-nav {
-            background: rgba(255, 255, 255, 0.96) !important;
-            border-top: 1px solid #e2e8f0 !important;
-            box-shadow: 0 -4px 16px rgba(0,0,0,0.03) !important;
-        }
-        html.light .bottom-nav .nav-item {
-            color: #64748b !important;
-        }
-        html.light .bottom-nav .nav-item.text-cyan-400 {
-            color: #0284c7 !important;
         }
 
-        /* Typography & Headings in Light Mode */
+        /* ── THEMED CARDS ────────────────────────────────────────── */
+        .home-hero-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+        }
+        html.light .home-hero-card {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        .home-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+        }
+        html.light .home-card {
+            background: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.04) !important;
+        }
+
+        .home-inner-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+        }
+        html.light .home-inner-card {
+            background: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        /* ── TYPOGRAPHY IN LIGHT MODE ────────────────────────────── */
         html.light .text-white { color: #0f172a !important; }
-        html.light .text-slate-100 { color: #0f172a !important; }
-        html.light .text-slate-200 { color: #1e293b !important; }
-        html.light .text-slate-300 { color: #334155 !important; }
-        html.light .text-slate-400 { color: #64748b !important; }
-        html.light .text-slate-500 { color: #64748b !important; }
+        html.light .text-gray-100 { color: #0f172a !important; }
         html.light .text-gray-200 { color: #1e293b !important; }
         html.light .text-gray-300 { color: #334155 !important; }
         html.light .text-gray-400 { color: #64748b !important; }
         html.light .text-gray-500 { color: #64748b !important; }
-        html.light .text-gray-600 { color: #94a3b8 !important; }
-        html.light .bg-slate-900, html.light .bg-slate-950 { background-color: #f1f5f9 !important; }
-        html.light .border-white\/10, html.light .border-white\/5, html.light .border-gray-800 { border-color: #e2e8f0 !important; }
+        html.light .border-gray-800 { border-color: #e2e8f0 !important; }
         html.light header.border-b { border-bottom-color: #e2e8f0 !important; }
 
-        /* Clock in Light Mode */
-        html.light .clock-h { color: #0f172a !important; font-weight: 800; }
-        html.light .clock-s { color: #64748b !important; }
+        /* ── STATUS PILLS IN LIGHT MODE ──────────────────────────── */
+        .status-pill-hadir {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        html.light .status-pill-hadir {
+            background: #ecfdf5 !important;
+            color: #047857 !important;
+            border-color: #a7f3d0 !important;
+        }
 
-        /* White text preservation for buttons, badges, overlays */
+        .status-pill-belum {
+            background: rgba(14, 165, 233, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+        html.light .status-pill-belum {
+            background: #e0f2fe !important;
+            color: #0284c7 !important;
+            border-color: #bae6fd !important;
+        }
+
+        /* ── BUTTON TEXT PRESERVATION ────────────────────────────── */
+        html.light .btn-cta-absen,
+        html.light .btn-cta-absen *,
         html.light .nav-center-btn,
         html.light .nav-center-btn *,
-        html.light button[style*="linear-gradient"],
-        html.light button[style*="linear-gradient"] *,
         html.light .header-user-avatar,
-        html.light .header-user-avatar *,
-        html.light #liveness-overlay,
-        html.light #liveness-overlay * {
+        html.light .header-user-avatar * {
             color: #ffffff !important;
         }
 
-        /* Header Badges */
-        html.light .header-role-badge {
-            background: #e0f2fe !important;
-            color: #0369a1 !important;
-            border-color: #bae6fd !important;
-            font-weight: 700 !important;
-        }
-        html.light .header-sisa-badge {
-            background: #dcfce7 !important;
-            color: #15803d !important;
-            border-color: #bbf7d0 !important;
-            font-weight: 700 !important;
-        }
-        html.light .header-wib-badge {
-            background: #f1f5f9 !important;
-            border-color: #e2e8f0 !important;
-            color: #475569 !important;
-        }
-
-        /* Step Chips */
-        html.light .chip {
-            background: #ffffff !important;
-            border-width: 1.5px !important;
-        }
-        html.light .chip.step-in-radius {
-            background: #ecfdf5 !important;
-            border-color: #6ee7b7 !important;
-            color: #065f46 !important;
-        }
-        html.light .chip.step-in-radius .chip-num {
-            background: #d1fae5 !important;
-            color: #047857 !important;
-        }
-        html.light .chip.step-out-radius {
-            background: #fef2f2 !important;
-            border-color: #fca5a5 !important;
-            color: #991b1b !important;
-        }
-        html.light .chip.step-out-radius .chip-num {
-            background: #fee2e2 !important;
-            color: #b91c1c !important;
-        }
-        html.light .chip.step-face-active {
-            background: #f0f9ff !important;
-            border-color: #7dd3fc !important;
-            color: #0369a1 !important;
-        }
-        html.light .chip.step-face-active .chip-num {
-            background: #e0f2fe !important;
-            color: #0284c7 !important;
-        }
-        html.light .chip.step-face-disabled {
-            background: #f8fafc !important;
-            border-color: #cbd5e1 !important;
-            color: #64748b !important;
-        }
-        html.light .chip.step-face-disabled .chip-num {
-            background: #e2e8f0 !important;
-            color: #64748b !important;
-        }
-
-        /* Warning Banner */
-        html.light [style*="rgba(245,158,11"] {
-            background: #fffbeb !important;
-            border-color: #fde68a !important;
-        }
-        html.light [style*="rgba(245,158,11"] p {
-            color: #92400e !important;
-        }
-
-        /* Location Card & Map Callouts */
-        html.light .location-status-badge.in-radius {
-            background: #ecfdf5 !important;
-            border-color: #a7f3d0 !important;
-            color: #065f46 !important;
-        }
-        html.light .location-status-badge.out-radius {
-            background: #fef2f2 !important;
-            border-color: #fecaca !important;
-            color: #991b1b !important;
-        }
-        html.light .location-refresh-btn {
-            background-color: #f0f9ff !important;
-            color: #0369a1 !important;
-            font-weight: 700 !important;
-            border-top: 1px solid #e2e8f0 !important;
-        }
-        html.light .location-refresh-btn:hover {
-            background-color: #e0f2fe !important;
-            color: #0c4a6e !important;
-        }
-        html.light .map-status-pill {
-            background: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
-        }
-        html.light .map-status-pill.in-radius {
-            border-color: #059669 !important;
-            color: #065f46 !important;
-        }
-        html.light .map-status-pill.out-radius {
-            border-color: #dc2626 !important;
-            color: #991b1b !important;
-        }
-
-        /* Inactive session banner */
-        html.light .no-session-banner {
-            background: #f8fafc !important;
-            border-color: #cbd5e1 !important;
-            color: #64748b !important;
-        }
-
-        /* Biometric Icon */
-        html.light .biometric-empty-icon {
-            background: #fef3c7 !important;
-            border-color: #fde68a !important;
-        }
-        html.light .biometric-empty-icon svg {
-            color: #b45309 !important;
-        }
-
-        /* Toast Notifications in Light Mode */
-        html.light #toast.success {
-            background: #ecfdf5 !important;
-            border: 1px solid #6ee7b7 !important;
-            color: #065f46 !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-        }
-        html.light #toast.error {
-            background: #fef2f2 !important;
-            border: 1px solid #fca5a5 !important;
-            color: #991b1b !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-        }
-        html.light #toast.info {
-            background: #f0f9ff !important;
-            border: 1px solid #7dd3fc !important;
-            color: #0369a1 !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-        }
-
-        /* Result Card in Light Mode */
-        html.light .result-card {
-            background: #ffffff !important;
-            border-color: #e2e8f0 !important;
-            box-shadow: 0 25px 60px rgba(0,0,0,.15) !important;
-        }
-        html.light .result-card h3 {
-            color: #0f172a !important;
-        }
-        html.light .result-card p {
-            color: #475569 !important;
-        }
-        * { -webkit-tap-highlight-color: transparent; }
-        body {
-            background-color: var(--bg);
-            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-            color: #f3f4f6;
-            min-height: 100dvh;
-        }
-
-        /* ── CLOCK ──────────────────────────────────────────────────── */
-        .clock-h { font-size: clamp(3.2rem, 12vw, 4.8rem); font-weight: 800; letter-spacing: -3px; line-height: 1; }
-        .clock-s { font-size: clamp(1.4rem, 5vw, 2.2rem); font-weight: 600; color: #6b7280; vertical-align: super; margin-left: 2px; }
-
-        /* ── STEP CHIPS ─────────────────────────────────────────────── */
-        .chip { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1.5px solid; flex: 1; min-width: 0; transition: all .2s; }
-        .chip-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; }
-
-        /* ── BOTTOM NAV ─────────────────────────────────────────────── */
+        /* ── BOTTOM NAVIGATION ───────────────────────────────────── */
         .bottom-nav {
             background: rgba(13, 17, 23, .95);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-top: 1px solid var(--border);
         }
+        html.light .bottom-nav {
+            background: rgba(255, 255, 255, 0.96) !important;
+            border-top: 1px solid #e2e8f0 !important;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.03) !important;
+        }
         .nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 3px;
             padding: 6px 10px; cursor: pointer; text-decoration: none; transition: color .15s;
         }
         .nav-item span { font-size: .68rem; font-weight: 600; }
+        html.light .nav-item { color: #64748b !important; }
+        html.light .nav-item.active { color: #0284c7 !important; }
+
         .nav-center-btn {
             width: 58px; height: 58px; border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
@@ -300,634 +147,305 @@
             transition: transform .15s, box-shadow .15s;
         }
         .nav-center-btn:active { transform: scale(.93); }
-        .nav-center-btn.is-out-radius {
-            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
-            box-shadow: 0 0 24px rgba(225, 29, 72, .6), 0 4px 16px rgba(0, 0, 0, .4) !important;
-        }
 
-        /* ── MAIN ACTION CTA BUTTON ─────────────────────────────────── */
-        .btn-main-action {
-            position: relative;
-            cursor: pointer;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        .pulse-green {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
-        .btn-main-action:active {
-            transform: scale(0.985);
-        }
-        .btn-main-action * {
-            color: #ffffff !important;
-        }
-
-        /* 1. Out of Radius (Vibrant Rose-Crimson Gradient) */
-        .btn-main-action.is-out-radius {
-            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
-            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        }
-        .btn-main-action.is-out-radius:hover {
-            box-shadow: 0 12px 30px rgba(225, 29, 72, 0.5) !important;
-            filter: brightness(1.04);
-        }
-
-        /* 2. In Radius (Cyan-Teal Gradient) */
-        .btn-main-action.is-in-radius {
-            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%) !important;
-            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        }
-        .btn-main-action.is-in-radius:hover {
-            box-shadow: 0 12px 30px rgba(6, 182, 212, 0.5) !important;
-            filter: brightness(1.04);
-        }
-
-        /* 3. Locating & Submitting (Deep Ocean Blue Gradient) */
-        .btn-main-action.is-locating,
-        .btn-main-action.is-submitting {
-            background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%) !important;
-            box-shadow: 0 8px 20px rgba(8, 145, 178, 0.3) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        }
-
-        /* Light Mode Specific Overrides for CTA Button */
-        html.light .btn-main-action,
-        html.light .btn-main-action * {
-            color: #ffffff !important;
-        }
-        html.light .btn-main-action.is-out-radius {
-            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
-            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.35) !important;
-        }
-        html.light .btn-main-action.is-in-radius {
-            background: linear-gradient(135deg, #0284c7 0%, #06b6d4 50%, #0d9488 100%) !important;
-            box-shadow: 0 8px 25px rgba(2, 132, 199, 0.35) !important;
-        }
-        html.light .nav-center-btn.is-out-radius {
-            box-shadow: 0 0 20px rgba(225, 29, 72, .45), 0 4px 12px rgba(0, 0, 0, .1) !important;
-        }
-
-        /* ── LIVENESS OVERLAY ───────────────────────────────────────── */
-        #liveness-overlay {
-            position: fixed; inset: 0; background: #000; z-index: 9999;
-            display: flex; flex-direction: column;
-        }
-        #liveness-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-        #liveness-canvas { display: none; }
-        .camera-corners::before, .camera-corners::after,
-        .camera-corners span::before, .camera-corners span::after {
-            content: ''; position: absolute; width: 48px; height: 48px; border-color: var(--cyan); border-style: solid; pointer-events: none;
-        }
-        .camera-corners::before { top: 16px; left: 16px; border-width: 3px 0 0 3px; border-radius: 10px 0 0 0; }
-        .camera-corners::after  { bottom: 16px; right: 16px; border-width: 0 3px 3px 0; border-radius: 0 0 10px 0; }
-        .camera-corners span::before { top: 16px; right: 16px; border-width: 3px 3px 0 0; border-radius: 0 10px 0 0; }
-        .camera-corners span::after  { bottom: 16px; left: 16px; border-width: 0 0 3px 3px; border-radius: 0 0 0 10px; }
-
-        .liveness-dot { width: 8px; height: 8px; border-radius: 50%; background: #374151; transition: all .3s; }
-        .liveness-dot.active { background: var(--cyan); transform: scale(1.3); }
-        .liveness-dot.done   { background: var(--green); }
-
-        /* ── TOAST ──────────────────────────────────────────────────── */
-        #toast {
-            position: fixed; top: 1rem; left: 50%; transform: translateX(-50%) translateY(-120%);
-            z-index: 10000; min-width: 280px; max-width: 380px;
-            padding: 14px 18px; border-radius: 16px;
-            font-size: .85rem; font-weight: 600;
-            display: flex; align-items: flex-start; gap: 10px;
-            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
-            opacity: 0; box-shadow: 0 20px 40px rgba(0,0,0,.6);
-        }
-        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        #toast.success { background: #0f2d1a; border: 1px solid #22c55e60; color: #4ade80; }
-        #toast.error   { background: #2d1515; border: 1px solid #ef444460; color: #fca5a5; }
-        #toast.info    { background: #0c1f33; border: 1px solid #38bdf860; color: #7dd3fc; }
-
-        /* ── RESULT OVERLAY ─────────────────────────────────────────── */
-        #result-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, .8); z-index: 9998;
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-        }
-        .result-card {
-            background: #111827; border-radius: 28px; padding: 32px 24px;
-            text-align: center; max-width: 360px; width: 90%;
-            border: 1px solid var(--border); box-shadow: 0 25px 60px rgba(0,0,0,.7);
-        }
-
-        /* ── PULSE ──────────────────────────────────────────────────── */
         @keyframes pulse-ring {
-            0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, .5); }
-            70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.15); }
         }
-        .pulse-green { animation: pulse-ring 1.5s infinite; }
     </style>
 </head>
-<body x-data="absenPage()" x-init="init()" class="text-white">
+<body class="min-h-screen pb-28">
 
-{{-- ══════════════════════════════════════════════════════════
-     TOAST NOTIFICATION
-══════════════════════════════════════════════════════════ --}}
-<div id="toast" role="alert">
-    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"></svg>
-    <p id="toast-msg" class="leading-relaxed"></p>
-</div>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
 
-{{-- ══════════════════════════════════════════════════════════
-     SUCCESS / FAIL RESULT MODAL OVERLAY
-══════════════════════════════════════════════════════════ --}}
-<div id="result-overlay" x-show="showResult" x-cloak @click.self="showResult=false">
-    <div class="result-card" x-show="showResult" x-transition>
-        <!-- Success Case -->
-        <template x-if="resultSuccess">
+    <!-- ── 1. TOP HEADER & SALAM DINAS ──────────────────────────────────── -->
+    <header class="flex items-center justify-between pb-4 mb-5 border-b border-gray-800">
+        <div class="flex items-center gap-3">
+            <div class="header-user-avatar w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-md flex-shrink-0"
+                 style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
+                {{ strtoupper(substr($user->name, 0, 2)) }}
+            </div>
             <div>
-                <div class="result-icon-circle w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center pulse-green">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="font-bold text-base sm:text-lg text-white leading-tight">
+                        @php
+                            $jamSekarang = (int) $now->format('H');
+                            $salam = 'Selamat Datang';
+                            if ($jamSekarang >= 5 && $jamSekarang < 11) $salam = 'Selamat Pagi';
+                            elseif ($jamSekarang >= 11 && $jamSekarang < 15) $salam = 'Selamat Siang';
+                            elseif ($jamSekarang >= 15 && $jamSekarang < 18) $salam = 'Selamat Sore';
+                            else $salam = 'Selamat Malam';
+                        @endphp
+                        {{ $salam }}, {{ explode(' ', $user->name)[0] }}
+                    </h1>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                          style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+                        {{ $user->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                    </span>
                 </div>
-                <h3 class="text-xl font-bold mb-1">Absensi Berhasil!</h3>
-                <p class="result-msg text-sm mb-4 leading-relaxed" x-text="resultMessage"></p>
-                <div class="result-detail-box rounded-2xl p-4 mb-4 text-left space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="detail-label font-medium">Waktu Tercatat:</span>
-                        <span class="detail-val-time font-bold font-mono" x-text="resultCheckinTime"></span>
-                    </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="detail-label font-medium">Jarak Lokasi:</span>
-                        <span class="detail-val-dist font-bold" x-text="resultDistance"></span>
-                    </div>
-                </div>
-                <img x-show="resultFotoUrl" :src="resultFotoUrl" class="result-selfie-img w-24 h-24 rounded-2xl object-cover mx-auto mb-4 shadow-md" alt="Selfie absen" x-on:error="$el.style.display='none'">
-                <button @click="showResult=false; window.location.reload()"
-                        class="result-btn-submit w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition active:scale-95">
-                    Selesai & Muat Ulang
-                </button>
+                <p class="text-xs text-gray-400 mt-0.5">
+                    {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }} · Diskominfo Prov. Sumatera Utara
+                </p>
             </div>
-        </template>
-        <!-- Error / Mismatch Case -->
-        <template x-if="!resultSuccess">
+        </div>
+
+        <!-- Header Right: Clock & Date -->
+        <div class="hidden sm:flex flex-col items-end">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium home-inner-card">
+                <span class="w-2 h-2 rounded-full bg-green-400 pulse-green"></span>
+                <span class="text-gray-300 font-mono">{{ $now->format('H:i') }} WIB</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">
+                {{ $now->locale('id')->translatedFormat('l, d F Y') }}
+            </p>
+        </div>
+    </header>
+
+    <!-- ── 2. QUICK PRESENSI STATUS HERO CARD (CLEAN & THEMED) ─────────── -->
+    <div class="home-hero-card rounded-2xl p-5 sm:p-6 mb-5 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="result-icon-circle-error w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2 {{ $todayAttendances->count() ? 'status-pill-hadir' : 'status-pill-belum' }}">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $todayAttendances->count() ? 'bg-emerald-400' : 'bg-cyan-400 animate-pulse' }}"></span>
+                    <span>{{ $todayAttendances->count() ? 'Presensi Hari Ini Tercatat' : 'Belum Absen Masuk' }}</span>
+                </div>
+
+                <h2 class="text-base sm:text-lg font-bold text-white leading-snug">
+                    @if($todayAttendances->count())
+                        Presensi Anda Telah Tercatat
+                    @else
+                        Sesi Presensi Siap Digunakan
+                    @endif
+                </h2>
+
+                <p class="text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
+                    @if($todayAttendances->count())
+                        Tercatat pada pukul <strong class="text-gray-300">{{ \Carbon\Carbon::parse($todayAttendances->first()->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB</strong>. Tetap semangat menjalankan aktivitas dinas.
+                    @else
+                        Tekan tombol di bawah untuk verifikasi wajah dan GPS di area kantor Diskominfo Sumut.
+                    @endif
+                </p>
+            </div>
+
+            <!-- Direct CTA Button -->
+            <div class="flex-shrink-0">
+                <a href="{{ route('user.presensi') }}"
+                   class="btn-cta-absen inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                   style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                     </svg>
-                </div>
-                <h3 class="text-xl font-bold mb-1">Absensi Gagal</h3>
-                <p class="result-msg-error text-sm mb-5 leading-relaxed" x-text="resultMessage"></p>
-                <button @click="showResult=false"
-                        class="result-btn-retry w-full py-3.5 rounded-2xl font-bold text-sm transition active:scale-95">
-                    Coba Lagi
-                </button>
-            </div>
-        </template>
-    </div>
-</div>
-
-{{-- ══════════════════════════════════════════════════════════
-     LIVENESS CAMERA OVERLAY (Mirip Battuta HRIS Gambar 1)
-══════════════════════════════════════════════════════════ --}}
-<div id="liveness-overlay" x-show="showLiveness" x-cloak>
-    <!-- Top Bar -->
-    <div class="flex items-center justify-between px-4 py-3 flex-shrink-0" style="background:rgba(0,0,0,.85);border-bottom:1px solid rgba(255,255,255,.08);">
-        <button @click="closeLiveness()" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/10 transition"
-                style="background:rgba(255,255,255,.1);">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-        <div class="text-center">
-            <p class="text-sm font-bold text-white" x-text="livenessTitle"></p>
-            <p class="text-xs text-cyan-400 font-mono mt-0.5" x-text="clockH+':'+clockM+':'+clockS + ' WIB'"></p>
-        </div>
-        <div class="w-10"></div>
-    </div>
-
-    <!-- Instruction Banner (dengan tombol arrow kanan untuk lewati/lanjut cepat) -->
-    <div class="px-4 py-2.5 flex-shrink-0" style="background:rgba(0,0,0,.85);">
-        <div class="flex items-center gap-3 rounded-2xl px-4 py-3" style="background:#1a1f29;border:1px solid rgba(6,182,212,.35);">
-            <!-- Clickable Arrow button to advance step immediately -->
-            <button @click="advanceLiveness()"
-                    title="Klik untuk langsung lanjut ke gerakan berikutnya"
-                    class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition hover:scale-105 active:scale-95"
-                    style="background:rgba(6,182,212,.2);border:1px solid rgba(6,182,212,.4);">
-                <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                </svg>
-            </button>
-            <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-white leading-tight"
-                   x-text="livenessStep < livenessInstructions.length ? livenessInstructions[livenessStep].title : 'Memproses foto...'"></p>
-                <p class="text-xs text-gray-400 mt-0.5"
-                   x-text="livenessStep < livenessInstructions.length ? livenessInstructions[livenessStep].sub : 'Mohon tunggu verifikasi'"></p>
-            </div>
-            <div class="text-right flex-shrink-0">
-                <div class="text-cyan-400 font-black text-xl tabular-nums leading-none" x-show="livenessStep < livenessInstructions.length">
-                    <span x-text="livenessCountdown"></span><span class="text-xs font-normal ml-0.5">s</span>
-                </div>
-                <!-- Progress dots -->
-                <div class="flex gap-1 mt-1.5 justify-end">
-                    <template x-for="(_, i) in livenessInstructions" :key="i">
-                        <div class="liveness-dot" :class="{ active: livenessStep===i, done: livenessStep>i }"></div>
-                    </template>
-                </div>
+                    <span>{{ $todayAttendances->count() ? 'Buka Terminal Absen' : 'Absen Sekarang' }}</span>
+                </a>
             </div>
         </div>
-    </div>
 
-    <!-- Camera Feed Viewfinder -->
-    <div class="flex-1 relative overflow-hidden bg-black">
-        <video id="liveness-video" autoplay playsinline muted></video>
-        <canvas id="liveness-canvas"></canvas>
-        <!-- Corner brackets -->
-        <div class="camera-corners absolute inset-0 pointer-events-none"><span></span></div>
-        <!-- Center face oval guide -->
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div style="width:210px;height:280px;border-radius:50%;border:2px dashed rgba(6,182,212,.45);box-shadow:0 0 20px rgba(6,182,212,.15) inset;"></div>
-        </div>
-        <!-- Processing Spinner Overlay -->
-        <div x-show="isSubmitting || isRegisteringFace" class="absolute inset-0 flex items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);">
-            <div class="text-center px-4">
-                <svg class="w-14 h-14 text-cyan-400 animate-spin mx-auto mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                <p class="text-white font-bold text-base" x-text="isRegisteringFace ? 'Mendaftarkan Wajah Biometrik...' : 'Memverifikasi Biometrik & Jarak...'"></p>
-                <p class="text-xs text-gray-400 mt-1">Mohon jangan menutup aplikasi</p>
+        <!-- Single-line clean summary footer -->
+        <div class="mt-4 pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400 flex-wrap gap-2">
+            <div>
+                Tingkat Hadir: <strong class="text-cyan-400 font-bold">{{ $stats['rate'] }}%</strong> · {{ $stats['totalHadir'] }} Hadir dari {{ $stats['totalHariKerja'] }} Hari Kerja
             </div>
+            <a href="{{ route('user.riwayat') }}" class="text-cyan-400 font-semibold hover:underline flex items-center gap-1">
+                <span>Rincian Absen</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
         </div>
     </div>
 
-    <!-- Bottom Caption Bar -->
-    <div class="flex-shrink-0 px-4 py-3 flex items-center gap-3" style="background:rgba(0,0,0,.85);border-top:1px solid rgba(255,255,255,.08);">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,255,255,.08);">
-            <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    <!-- ── 3. PUSAT INFORMASI & PENGUMUMAN KEDINASAN ─────────────────────── -->
+    <div class="mb-5">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Informasi & Pengumuman Kedinasan</h2>
+            <span class="text-[11px] text-gray-500">Diskominfo Prov. Sumut</span>
         </div>
-        <p class="text-xs md:text-sm text-gray-300 leading-relaxed"
-           x-text="livenessStep < livenessInstructions.length
-               ? 'Toleh sesuai instruksi di atas atau klik tombol panah kanan untuk langsung lanjut.'
-               : 'Pengambilan foto selesai, memverifikasi...'"></p>
-    </div>
-</div>
 
-{{-- ══════════════════════════════════════════════════════════
-     RESPONSIVE MAIN CONTAINER (Mobile full-width, Desktop 2-column)
-══════════════════════════════════════════════════════════ --}}
-<div class="min-h-screen flex flex-col justify-between pb-24 md:pb-8">
-    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-6">
+        <!-- 3 Info Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
 
-        <!-- Top Bar Desktop/Tablet Header -->
-        <header class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
-            <div class="flex items-center gap-3">
-                <div class="header-user-avatar w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-lg"
-                     style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                </div>
+            <!-- Card 1: Biometrik -->
+            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-base md:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
-                        <span class="header-role-badge text-xs px-2.5 py-0.5 rounded-full font-semibold"
-                              style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
-                            {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
-                        </span>
-                    </div>
-                    <p class="text-xs text-gray-400 mt-0.5">
-                        {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }} · Diskominfo Prov. Sumatera Utara
+                    <span class="text-[10px] font-bold text-cyan-500 uppercase tracking-wider">Proteksi Sistem</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Biometrik Wajah & Radius 40m</h3>
+                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                        Verifikasi gerakan wajah liveness dan geofence GPS kantor 40 meter untuk menjamin kehadiran asli.
                     </p>
                 </div>
+                <p class="text-[11px] text-cyan-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                    Aktif & Terintegrasi
+                </p>
             </div>
 
-            <!-- Header Right Badges -->
-            <div class="hidden sm:flex items-center gap-3">
-                @if(auth()->user()->isPemagang())
-                    @php $sisa = auth()->user()->sisaHariMagang(); @endphp
-                    <span class="header-sisa-badge text-xs px-3 py-1.5 rounded-xl font-semibold"
-                          style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
-                        Sisa {{ $sisa ?? 0 }} Hari
-                    </span>
-                @endif
-                <div class="header-wib-badge flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
-                     style="background:#111827;border:1px solid #21262d;">
-                    <span class="w-2 h-2 rounded-full bg-green-400 pulse-green"></span>
-                    <span class="text-gray-300">WIB (UTC+7)</span>
+            <!-- Card 2: Apel Pagi -->
+            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Jadwal Mingguan</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Apel Pagi Gabungan</h3>
+                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                        Setiap Senin pukul 07:30 – 08:00 WIB di Halaman Kantor Diskominfo Sumut. Seluruh ASN & Pemagang wajib hadir.
+                    </p>
+                </div>
+                <p class="text-[11px] text-amber-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                    Senin · 07:30 WIB
+                </p>
+            </div>
+
+            <!-- Card 3: Jam Kerja -->
+            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Ketentuan Dinas</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Jam Operasional Dinas</h3>
+                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                        Senin s/d Kamis pukul 07:30 – 16:00 WIB, dan Jumat pukul 07:30 – 16:30 WIB.
+                    </p>
+                </div>
+                <p class="text-[11px] text-emerald-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                    Senin – Jumat
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── 4. TATA TERTIB SERAGAM (DRESS CODE) ───────────────────────────── -->
+    <div class="home-card rounded-2xl p-4 sm:p-5 mb-5">
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Ketentuan Seragam (Dress Code)</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Panduan pakaian dinas harian pegawai dan pemagang</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-cyan-500/10 text-cyan-400 font-semibold border border-cyan-500/20">
+                Hari Ini: {{ $now->locale('id')->translatedFormat('l') }}
+            </span>
+        </div>
+
+        @php $todayDayNum = $now->dayOfWeek; @endphp
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+
+            <!-- Senin -->
+            <div class="home-inner-card rounded-xl p-3 flex flex-col justify-between"
+                 style="border-color: {{ $todayDayNum === 1 ? '#06b6d4' : '' }};">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-white">Senin</span>
+                        @if($todayDayNum === 1)
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500 text-white font-bold">HARI INI</span>
+                        @endif
+                    </div>
+                    <p class="text-xs font-bold text-cyan-400">Putih & Hitam</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Kemeja putih formal, bawahan hitam (Apel).</p>
                 </div>
             </div>
-        </header>
 
-        <!-- Responsive Grid Layout: Left Column = Main Terminal, Right Column = Widgets -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- ── LEFT COLUMN: Absensi Terminal ──────────────────── -->
-            <div class="lg:col-span-7 flex flex-col">
-                <div class="rounded-3xl p-5 md:p-6" style="background:#0f172a;border:1px solid #1e293b;box-shadow:0 20px 40px rgba(0,0,0,.5);">
-
-                    <!-- Clock Section -->
-                    <div class="mb-4">
-                        <div class="flex items-baseline gap-0">
-                            <span class="clock-h text-white font-mono" x-text="clockH + '.' + clockM"></span>
-                            <span class="clock-s font-mono" x-text="'.' + clockS"></span>
-                        </div>
-                        <p class="text-sm font-medium mt-1 text-gray-400">
-                            @if($todayAttendances->count())
-                                <span class="text-emerald-500 font-bold">Sudah absen masuk hari ini</span> · WIB
-                            @else
-                                <span style="color:#94a3b8;">Belum absen masuk</span> · WIB
-                            @endif
-                        </p>
+            <!-- Selasa - Rabu -->
+            <div class="home-inner-card rounded-xl p-3 flex flex-col justify-between"
+                 style="border-color: {{ in_array($todayDayNum, [2, 3]) ? '#06b6d4' : '' }};">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-white">Selasa & Rabu</span>
+                        @if(in_array($todayDayNum, [2, 3]))
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500 text-white font-bold">HARI INI</span>
+                        @endif
                     </div>
+                    <p class="text-xs font-bold text-teal-400">PDH / Kemeja Rapi</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Pakaian dinas harian atau kemeja rapi.</p>
+                </div>
+            </div>
 
-                    <!-- Step Chips -->
-                    <div class="flex gap-2.5 sm:gap-3 mb-4">
-                        <div class="chip"
-                             :class="inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400'"
-                             :style="inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)'">
-                            <div class="chip-num"
-                                 :style="inRadius ? 'background:rgba(34,197,94,.2);color:#4ade80' : 'background:rgba(239,68,68,.2);color:#f87171'">1</div>
-                            <span class="truncate" x-text="isLocating ? 'Cek lokasi...' : (inRadius ? 'Dalam radius' : 'Di luar radius')"></span>
-                        </div>
-                        <div class="chip"
-                             :class="inRadius ? 'step-face-active border-cyan-500/40 text-cyan-400' : 'step-face-disabled border-gray-700 text-gray-500'"
-                             :style="inRadius ? 'background:rgba(6,182,212,.08)' : 'background:rgba(55,65,81,.2)'">
-                            <div class="chip-num"
-                                 :style="inRadius ? 'background:rgba(6,182,212,.2);color:#22d3ee' : 'background:rgba(55,65,81,.5);color:#4b5563'">2</div>
-                            <span class="truncate">Verifikasi wajah</span>
-                        </div>
+            <!-- Kamis -->
+            <div class="home-inner-card rounded-xl p-3 flex flex-col justify-between"
+                 style="border-color: {{ $todayDayNum === 4 ? '#06b6d4' : '' }};">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-white">Kamis</span>
+                        @if($todayDayNum === 4)
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500 text-white font-bold">HARI INI</span>
+                        @endif
                     </div>
+                    <p class="text-xs font-bold text-amber-400">Batik</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Kemeja batik nusantara / batik daerah.</p>
+                </div>
+            </div>
 
-                    <!-- Warning Box jika di luar radius -->
-                    <div x-show="!inRadius && distance !== '--'" x-cloak
-                         class="mb-4 rounded-2xl p-4 flex items-start gap-3"
-                         style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);">
-                        <svg class="w-5 h-5 mt-0.5 flex-shrink-0" style="color:#f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                        </svg>
-                        <p class="text-sm leading-relaxed" style="color:#fcd34d;">
-                            Anda terdeteksi <strong x-text="distance + ' m'"></strong> dari titik kantor. Batas radius absen <strong>{{ $settings['radius_maksimal'] ?? 50 }} m</strong>. Absensi akan ditolak di luar radius ini.
-                        </p>
+            <!-- Jumat -->
+            <div class="home-inner-card rounded-xl p-3 flex flex-col justify-between"
+                 style="border-color: {{ $todayDayNum === 5 ? '#06b6d4' : '' }};">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-white">Jumat</span>
+                        @if($todayDayNum === 5)
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500 text-white font-bold">HARI INI</span>
+                        @endif
                     </div>
+                    <p class="text-xs font-bold text-emerald-400">Olahraga / Casual Rapi</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Pakaian olahraga senam, lalu busana rapi.</p>
+                </div>
+            </div>
 
-                    <!-- Location Card + Live Geofence Mini Map -->
-                    <div class="mb-5 rounded-2xl overflow-hidden" style="background:#111827;border:1px solid #1f2937;">
-                        <!-- Info Row -->
-                        <div class="p-4">
-                            <div class="flex items-start gap-3">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                     :style="inRadius ? 'background:rgba(20,184,166,.15)' : 'background:rgba(239,68,68,.12)'">
-                                    <svg class="w-5 h-5" :class="inRadius ? 'text-teal-400' : 'text-red-400'"
-                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-bold text-sm text-white">Dinas Kominfo Provinsi Sumatera Utara</p>
-                                    <p class="text-xs text-gray-400 mt-0.5">
-                                        <span x-text="distance === '--' ? 'Mengambil koordinat GPS...' : distance + ' m dari titik kantor'"></span>
-                                        <span x-show="accuracy !== '--'" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
-                                    </p>
-                                    <div class="mt-2.5">
-                                        <span class="location-status-badge text-xs px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1.5"
-                                              :class="inRadius ? 'in-radius' : 'out-radius'"
-                                              :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
-                                                                    (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
-                                                                              : 'background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)')"
-                                              x-text="isLocating ? 'Memperbarui...' : (inRadius ? 'Dalam radius kantor' : 'Di luar radius kantor')">
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+        </div>
+    </div>
 
-                        <!-- Mini Geofence Map -->
-                        <div class="relative" style="border-top:1px solid rgba(255,255,255,.05);">
-                            <div id="userGeoMap" style="height:200px;width:100%;background:#0b1120;"></div>
+    <!-- ── 5. SESI HARI INI & AGENDA TERDEKAT ────────────────────────────── -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
 
-                            <!-- Status Overlay Badge -->
-                            <div class="map-status-pill absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
-                                 :class="inRadius ? 'in-radius' : 'out-radius'"
-                                 :style="inRadius
-                                     ? 'background:rgba(20,184,166,.2);border:1px solid rgba(20,184,166,.5);color:#34d399;'
-                                     : 'background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#f87171;'"
-                                 x-show="distance !== '--'" x-cloak>
-                                <span x-text="inRadius ? 'Dalam Radius' : 'Di Luar Radius'"></span>
-                                <span class="opacity-70" x-text="distance + 'm'"></span>
-                            </div>
-
-                            <!-- Loading spinner overlay saat belum ada posisi user -->
-                            <div x-show="latitude === null" x-cloak
-                                 class="absolute inset-0 z-10 flex items-center justify-center"
-                                 style="background:rgba(11,17,32,.85);">
-                                <div class="text-center">
-                                    <svg class="w-7 h-7 text-cyan-400 animate-spin mx-auto mb-1" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                    </svg>
-                                    <p class="text-[11px] text-gray-400">Mendeteksi lokasi GPS…</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Refresh Button -->
-                        <div style="border-top:1px solid rgba(255,255,255,.05);">
-                            <button @click="refreshLocation()" :disabled="isLocating"
-                                    class="location-refresh-btn w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold transition hover:bg-white/5 disabled:opacity-40"
-                                    style="color:#9ca3af;">
-                                <svg class="w-4 h-4" :class="isLocating ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                </svg>
-                                <span x-text="isLocating ? 'Memperbarui lokasi GPS...' : 'Perbarui Lokasi GPS'"></span>
-                            </button>
+        <!-- Sesi Hari Ini -->
+        <div class="home-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h3>
+                <span class="text-xs text-cyan-400 font-mono">{{ $now->format('H:i') }} WIB</span>
+            </div>
+            <div class="space-y-2">
+                @forelse($activeSchedules as $sch)
+                <div class="home-inner-card rounded-xl p-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-2 h-2 rounded-full {{ $sch['sudah_absen'] ? 'bg-emerald-400' : ($sch['is_active'] ? 'bg-cyan-400 pulse-green' : 'bg-gray-600') }}"></div>
+                        <div>
+                            <p class="text-xs font-bold text-white">{{ $sch['label'] }}</p>
+                            <p class="text-[11px] text-gray-400">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
                         </div>
                     </div>
+                    @if($sch['sudah_absen'])
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-green-500/20 text-green-400">Hadir</span>
+                    @elseif($sch['is_active'])
+                        <a href="{{ route('user.presensi') }}" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-cyan-500 text-white hover:bg-cyan-400 transition">Absen</a>
+                    @else
+                        <span class="text-[10px] text-gray-500">Terkunci</span>
+                    @endif
+                </div>
+                @empty
+                <p class="text-xs text-gray-500 py-3 text-center">Tidak ada sesi absensi aktif saat ini.</p>
+                @endforelse
+            </div>
+        </div>
 
-                    <!-- Main Action CTA Button (Smiling Face ID Scanner Icon / Out of Radius Alert) -->
+        <!-- Agenda Mendatang -->
+        <div class="home-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Agenda Kegiatan</h3>
+                <a href="{{ route('user.agenda') }}" class="text-xs text-cyan-400 hover:underline">Semua →</a>
+            </div>
+            <div class="space-y-2">
+                @forelse($upcomingAgendas as $agenda)
+                <div class="home-inner-card rounded-xl p-2.5 flex items-center justify-between gap-3">
                     <div>
-                        @if($canAbsenNow)
-                        <button @click="handleMainActionClick()"
-                                :disabled="isSubmitting"
-                                class="btn-main-action w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
-                                :class="{
-                                    'is-submitting': isSubmitting,
-                                    'is-locating': !isSubmitting && isLocating,
-                                    'is-out-radius': !isSubmitting && !isLocating && !inRadius,
-                                    'is-in-radius': !isSubmitting && !isLocating && inRadius
-                                }">
-                            
-                            <!-- State 1: Submitting Spinner -->
-                            <template x-if="isSubmitting">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                    </svg>
-                                    <span>Memproses Absensi...</span>
-                                </div>
-                            </template>
-
-                            <!-- State 2: Locating GPS -->
-                            <template x-if="!isSubmitting && isLocating">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                    </svg>
-                                    <span>Mendeteksi Lokasi GPS...</span>
-                                </div>
-                            </template>
-
-                            <!-- State 3: Out of Radius (Vibrant Rose-Crimson Warning Action) -->
-                            <template x-if="!isSubmitting && !isLocating && !inRadius">
-                                <div class="flex items-center justify-center gap-2.5">
-                                    <svg class="w-6 h-6 flex-shrink-0 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
-                                    </svg>
-                                    <span class="tracking-wide">Di Luar Radius Kantor</span>
-                                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/25 text-white font-mono font-bold border border-white/20" x-text="distance + ' m'"></span>
-                                </div>
-                            </template>
-
-                            <!-- State 4: In Radius (Cyan-Teal Success Action) -->
-                            <template x-if="!isSubmitting && !isLocating && inRadius">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-                                        <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
-                                        <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-                                        <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                                        <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
-                                        <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
-                                        <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
-                                    </svg>
-                                    <span x-text="{{ auth()->user()->hasFaceRegistered() ? 'false' : 'true' }} ? 'Daftarkan Wajah & Masuk' : 'Verifikasi Wajah & Masuk'"></span>
-                                </div>
-                            </template>
-
-                        </button>
-                        @else
-                        <div class="no-session-banner w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
-                             style="background:#111827;border:1px dashed #374151;">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                            </svg>
-                            <span>Tidak Ada Sesi Absensi yang Aktif</span>
-                        </div>
-                        @endif
+                        <p class="text-xs font-bold text-white">{{ $agenda->nama_acara }}</p>
+                        <p class="text-[11px] text-gray-400">{{ \Carbon\Carbon::parse($agenda->tanggal)->locale('id')->translatedFormat('d M Y') }} · {{ substr($agenda->jam_mulai,0,5) }} WIB</p>
                     </div>
-
+                    <span class="text-[9px] px-1.5 py-0.5 rounded font-semibold {{ $agenda->target_user === 'pegawai_saja' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300' }}">
+                        {{ $agenda->target_user === 'pegawai_saja' ? 'ASN' : 'Semua' }}
+                    </span>
                 </div>
-            </div>
-
-            <!-- ── RIGHT COLUMN: Schedule & History Widgets ──────── -->
-            <div class="lg:col-span-5 flex flex-col gap-5">
-
-                <!-- Biometric & Profile Status Card -->
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Status Biometrik Wajah</h2>
-                    <div class="flex items-center gap-4">
-                        @if(auth()->user()->face_photo_path)
-                            <div class="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
-                                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
-                                    <p class="text-sm font-bold text-green-400">Wajah Terdaftar</p>
-                                </div>
-                                <p class="text-xs text-gray-400 mt-0.5">
-                                    Terdaftar: {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
-                                </p>
-                            </div>
-                        @else
-                            <div class="biometric-empty-icon w-14 h-14 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
-                                <svg class="w-7 h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                </svg>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-amber-400">Belum Terdaftar</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada absensi pertama Anda.</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- Active Schedule Cards -->
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h2>
-                        <a href="{{ route('user.agenda') }}" class="text-xs text-cyan-400 hover:underline">Lihat Agenda →</a>
-                    </div>
-                    <div class="space-y-2.5">
-                        @forelse($activeSchedules as $sch)
-                        <div class="rounded-2xl px-4 py-3 flex items-center gap-3 transition-all"
-                             style="background:{{ $sch['is_active'] && !$sch['sudah_absen'] ? 'rgba(6,182,212,.08)' : '#111827' }};
-                                    border:1px solid {{ $sch['sudah_absen'] ? 'rgba(34,197,94,.3)' : ($sch['is_active'] ? 'rgba(6,182,212,.4)' : '#1f2937') }};">
-                            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                                 style="background:{{ $sch['sudah_absen'] ? 'rgba(34,197,94,.15)' : ($sch['is_active'] ? 'rgba(6,182,212,.15)' : 'rgba(55,65,81,.3)') }};">
-                                @if($sch['sudah_absen'])
-                                    <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                @elseif($sch['is_active'])
-                                    <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 pulse-green"></div>
-                                @else
-                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                @endif
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-semibold {{ $sch['sudah_absen'] ? 'text-green-400' : ($sch['is_active'] ? 'text-cyan-300' : 'text-gray-400') }}">
-                                    {{ $sch['label'] }}
-                                </p>
-                                <p class="text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
-                            </div>
-                            @if($sch['sudah_absen'])
-                                <span class="attendance-status-badge text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">Hadir</span>
-                            @elseif($sch['is_active'])
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
-                            @else
-                                <span class="text-xs text-gray-600">Terkunci</span>
-                            @endif
-                        </div>
-                        @empty
-                        <div class="rounded-2xl p-4 text-center" style="background:#111827;border:1px solid #1f2937;">
-                            <p class="text-xs text-gray-500">Tidak ada sesi absensi untuk hari ini.</p>
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-
-                <!-- Today's Attendance Feed Widget -->
-                @if($todayAttendances->count())
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Riwayat Absensi Hari Ini</h2>
-                        <a href="{{ route('user.riwayat') }}" class="text-xs text-cyan-400 hover:underline">Semua Riwayat →</a>
-                    </div>
-                    <div class="space-y-3">
-                        @foreach($todayAttendances as $att)
-                        <div class="flex items-center gap-3 p-3 rounded-2xl" style="background:#111827;border:1px solid #1f2937;">
-                            @if($att->foto_path)
-                            <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-green-500/30">
-                                <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie Absensi" onerror="this.style.display='none'">
-                            </div>
-                            @endif
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-white">
-                                    @switch($att->jenis)
-                                        @case('apel') Apel Pagi @break
-                                        @case('harian') Absen Masuk Harian @break
-                                        @case('hari_penting') {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }} @break
-                                    @endswitch
-                                </p>
-                                <p class="text-xs text-gray-400 mt-0.5">
-                                    {{ \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB
-                                    @if($att->jarak_meter) · {{ $att->jarak_meter }}m @endif
-                                </p>
-                            </div>
-                            <span class="attendance-status-badge text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">Tercatat</span>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
-
+                @empty
+                <p class="text-xs text-gray-500 py-3 text-center">Belum ada agenda mendatang.</p>
+                @endforelse
             </div>
         </div>
 
     </div>
+
 </div>
 
 {{-- ══════════════════════════════════════════════════════════
@@ -935,13 +453,13 @@
 ══════════════════════════════════════════════════════════ --}}
 <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
     <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
-        <!-- Beranda -->
-        <a href="{{ route('user.dashboard') }}" class="nav-item text-cyan-400">
+        <!-- Beranda Active -->
+        <a href="{{ route('user.dashboard') }}" class="nav-item active text-cyan-400">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
             <span>Beranda</span>
         </a>
 
-        <!-- Agenda (Pengganti Cuti) -->
+        <!-- Agenda -->
         <a href="{{ route('user.agenda') }}" class="nav-item text-gray-400 hover:text-gray-200">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -949,32 +467,15 @@
             <span>Agenda</span>
         </a>
 
-        <!-- Absen Center Button (Face ID Smiling Scanner Icon) -->
+        <!-- Absen Center Button -->
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
-            <div class="nav-center-btn"
-                 @click="@if($canAbsenNow) handleMainActionClick() @endif"
-                 :class="!inRadius ? 'is-out-radius' : ''"
-                 :style="{{ $canAbsenNow ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
-                <!-- Smiling Face ID Icon when inRadius -->
-                <svg x-show="inRadius" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-                    <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
-                    <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-                    <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                    <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/>
-                    <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
-                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
+            <a href="{{ route('user.presensi') }}" class="nav-center-btn" title="Buka Kamera Presensi">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                    <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                 </svg>
-                <!-- Location Warning Icon when !inRadius -->
-                <svg x-show="!inRadius" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
-                </svg>
-            </div>
-            <span class="text-xs font-bold"
-                  :class="inRadius ? 'text-cyan-400' : 'text-rose-500'"
-                  x-text="inRadius ? 'Absen' : 'Di Luar'"></span>
+            </a>
+            <span class="text-xs font-bold text-cyan-400">Absen</span>
         </div>
 
         <!-- Riwayat -->
@@ -991,444 +492,5 @@
     </div>
 </nav>
 
-{{-- ══════════════════════════════════════════════════════════
-     ALPINE.JS CONTROLLER LOGIC
-══════════════════════════════════════════════════════════ --}}
-<script>
-function absenPage() {
-    return {
-        // ── GPS Coordinates & Haversine ────────────────────────────
-        distance:   '--',
-        accuracy:   '--',
-        inRadius:   false,
-        isLocating: false,
-        latitude:   null,
-        longitude:  null,
-        offLat: {{ $settings['kantor_lat'] ?? 3.5952 }},
-        offLng: {{ $settings['kantor_lng'] ?? 98.6722 }},
-        maxR:   {{ $settings['radius_maksimal'] ?? 50 }},
-
-        // ── Leaflet Mini Map ───────────────────────────────────────
-        geoMap:         null,
-        geoOfficeCircle: null,
-        geoOfficeMarker: null,
-        geoUserMarker:   null,
-
-        // ── Realtime Clock ─────────────────────────────────────────
-        clockH: '--', clockM: '--', clockS: '--',
-
-        // ── Biometric & Face Registration ──────────────────────────
-        faceRegistered: {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }},
-
-        // ── Liveness Flow ──────────────────────────────────────────
-        showLiveness:         false,
-        livenessStep:         0,
-        livenessTitle:        'Absen Masuk',
-        livenessInstructions: [
-            { title: 'Hadapkan Wajah ke Depan',   sub: 'Posisikan wajah di dalam bingkai' },
-            { title: 'Toleh ke Kiri',            sub: 'Lalu hadapkan wajah kembali' },
-            { title: 'Toleh ke Kanan',           sub: 'Lalu hadapkan wajah kembali' },
-            { title: 'Hadapkan Wajah Kembali',   sub: 'Tahan posisi untuk pengambilan foto' },
-        ],
-        livenessCountdown: 10,
-        countdownTimer:    null,
-        livenessStream:    null,
-        capturedPhoto:     null,
-
-        // ── Submission State ───────────────────────────────────────
-        isSubmitting:      false,
-        isRegisteringFace: false,
-
-        // ── Result Modal ───────────────────────────────────────────
-        showResult:        false,
-        resultSuccess:     false,
-        resultMessage:     '',
-        resultCheckinTime: '',
-        resultDistance:    '',
-        resultFotoUrl:     '',
-
-        // ── Current Active Schedule ────────────────────────────────
-        @php
-            $currSchedule = collect($activeSchedules)->first(function($s) {
-                return ($s['is_active'] ?? false) && !($s['sudah_absen'] ?? false);
-            });
-        @endphp
-        activeJenis: '{{ $currSchedule['jenis'] ?? '' }}',
-        activeHpId:  '{{ $currSchedule['important_day_id'] ?? '' }}',
-        canAbsen:    {{ $canAbsenNow ? 'true' : 'false' }},
-
-        // ── Init ───────────────────────────────────────────────────
-        init() {
-            this.startClock();
-            this.initGeoMap();
-            this.refreshLocation();
-        },
-
-        // ── Init Leaflet Mini Map ──────────────────────────────────
-        initGeoMap() {
-            const mapEl = document.getElementById('userGeoMap');
-            if (!mapEl || this.geoMap) return;
-
-            this.geoMap = L.map('userGeoMap', {
-                center: [this.offLat, this.offLng],
-                zoom: 16,
-                zoomControl: false,
-                dragging: true,
-                scrollWheelZoom: false,
-                doubleClickZoom: false,
-                attributionControl: false
-            });
-
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: ''
-            }).addTo(this.geoMap);
-
-            // Office / Kantor marker (pin bangunan kantor - tidak bisa digeser)
-            const officeIcon = L.divIcon({
-                html: `<div style="
-                    width:32px;height:32px;border-radius:50%;
-                    background:linear-gradient(135deg,#0ea5e9,#06b6d4);
-                    border:2px solid #22d3ee;
-                    display:flex;align-items:center;justify-content:center;
-                    box-shadow:0 0 12px rgba(6,182,212,.7);
-                ">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                    </svg>
-                </div>`,
-                className: 'office-geo-pin',
-                iconSize: [32, 32],
-                iconAnchor: [16, 16]
-            });
-
-            this.geoOfficeMarker = L.marker([this.offLat, this.offLng], {
-                icon: officeIcon,
-                draggable: false,
-                interactive: false
-            }).addTo(this.geoMap);
-
-            // Geofence circle akurat (radius dari database)
-            this.geoOfficeCircle = L.circle([this.offLat, this.offLng], {
-                radius: this.maxR,
-                color: '#22d3ee',
-                fillColor: '#06b6d4',
-                fillOpacity: 0.15,
-                weight: 2,
-                dashArray: '5, 5',
-                interactive: false
-            }).addTo(this.geoMap);
-
-            // Auto-fit zoom agar seluruh lingkaran terlihat
-            this.geoMap.fitBounds(this.geoOfficeCircle.getBounds(), { padding: [20, 20], maxZoom: 18 });
-
-            setTimeout(() => { if (this.geoMap) this.geoMap.invalidateSize(); }, 300);
-        },
-
-        // ── Update User Marker di Mini Map setelah GPS diperoleh ───
-        updateGeoMapUserPosition(lat, lng) {
-            if (!this.geoMap) return;
-
-            const userIcon = L.divIcon({
-                html: `<div style="
-                    width:28px;height:28px;border-radius:50%;
-                    background:linear-gradient(135deg,#4ade80,#22c55e);
-                    border:2px solid #fff;
-                    display:flex;align-items:center;justify-content:center;
-                    box-shadow:0 0 10px rgba(34,197,94,.8);
-                ">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                    </svg>
-                </div>`,
-                className: 'user-geo-pin',
-                iconSize: [28, 28],
-                iconAnchor: [14, 14]
-            });
-
-            if (this.geoUserMarker) {
-                this.geoUserMarker.setLatLng([lat, lng]);
-            } else {
-                this.geoUserMarker = L.marker([lat, lng], { icon: userIcon, interactive: false })
-                    .addTo(this.geoMap);
-            }
-
-            // Fit peta agar SEMUA terlihat: office + user + geofence circle
-            const group = L.featureGroup([this.geoOfficeMarker, this.geoUserMarker, this.geoOfficeCircle]);
-            this.geoMap.fitBounds(group.getBounds(), { padding: [30, 30], maxZoom: 17 });
-        },
-
-        startClock() {
-            const tick = () => {
-                const utc = Date.now() + new Date().getTimezoneOffset() * 60000;
-                const wib = new Date(utc + 7 * 3600000);
-                this.clockH = String(wib.getHours()).padStart(2, '0');
-                this.clockM = String(wib.getMinutes()).padStart(2, '0');
-                this.clockS = String(wib.getSeconds()).padStart(2, '0');
-            };
-            tick(); setInterval(tick, 1000);
-        },
-
-        // ── GPS Geolocation ────────────────────────────────────────
-        refreshLocation() {
-            if (!navigator.geolocation) {
-                this.showToast('Browser Anda tidak mendukung geolokasi GPS.', 'error');
-                return;
-            }
-            this.isLocating = true;
-            navigator.geolocation.getCurrentPosition(
-                pos => {
-                    this.latitude  = pos.coords.latitude;
-                    this.longitude = pos.coords.longitude;
-                    this.accuracy  = Math.round(pos.coords.accuracy);
-                    const d = this.haversine(this.latitude, this.longitude, this.offLat, this.offLng);
-                    this.distance  = Math.round(d);
-                    this.inRadius  = d <= this.maxR;
-                    this.isLocating = false;
-                    // Update posisi user di mini map
-                    this.updateGeoMapUserPosition(this.latitude, this.longitude);
-                    if (this.inRadius) {
-                        this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor', 'info');
-                    } else {
-                        this.showToast('Anda berada ' + Math.round(d) + 'm dari kantor · Di luar radius absensi', 'error');
-                    }
-                },
-                err => {
-                    this.isLocating = false;
-                    const msgs = {
-                        1: 'Izin lokasi GPS ditolak. Aktifkan lokasi di pengaturan browser.',
-                        2: 'Sinyal lokasi tidak tersedia.',
-                        3: 'Waktu habis saat mendeteksi koordinat GPS.',
-                    };
-                    this.showToast(msgs[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
-                },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
-        },
-
-        haversine(lat1, lon1, lat2, lon2) {
-            const R = 6371000;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        },
-
-        // ── Main Action Handler (Klik Tombol Presensi) ────────────
-        handleMainActionClick() {
-            if (this.isSubmitting) return;
-            if (this.isLocating) {
-                this.showToast('Sedang mendeteksi sinyal GPS kantor. Mohon tunggu...', 'info');
-                return;
-            }
-            if (!this.canAbsen) {
-                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
-                return;
-            }
-            if (!this.inRadius) {
-                this.showToast('Anda terdeteksi ' + this.distance + ' m dari kantor (batas radius ' + this.maxR + ' m). Silakan mendekat ke area kantor.', 'error');
-                this.refreshLocation();
-                return;
-            }
-            this.openLiveness();
-        },
-
-        // ── Liveness Flow ──────────────────────────────────────────
-        async openLiveness() {
-            if (!this.inRadius) {
-                this.showToast('Anda harus berada di dalam radius kantor untuk dapat absen.', 'error');
-                return;
-            }
-            if (!this.canAbsen) {
-                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
-                return;
-            }
-            this.showLiveness   = true;
-            this.livenessStep   = 0;
-            this.capturedPhoto  = null;
-            this.isSubmitting   = false;
-            this.isRegisteringFace = false;
-            await this.$nextTick();
-            await this.startCamera();
-            this.startLivenessTimer();
-        },
-
-        async startCamera() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
-                    audio: false,
-                });
-                this.livenessStream = stream;
-                const v = document.getElementById('liveness-video');
-                if (v) { v.srcObject = stream; await v.play(); }
-            } catch(e) {
-                this.showLiveness = false;
-                this.showToast('Kamera tidak dapat diakses. Mohon beri izin akses kamera di browser Anda.', 'error');
-            }
-        },
-
-        startLivenessTimer() {
-            clearInterval(this.countdownTimer);
-            this.livenessCountdown = 10;
-            this.countdownTimer = setInterval(() => {
-                this.livenessCountdown--;
-                if (this.livenessCountdown <= 0) {
-                    clearInterval(this.countdownTimer);
-                    this.advanceLiveness();
-                }
-            }, 1000);
-        },
-
-        advanceLiveness() {
-            this.livenessStep++;
-            if (this.livenessStep < this.livenessInstructions.length) {
-                this.startLivenessTimer();
-            } else {
-                // Selesai seluruh gerakan liveness -> Tangkap foto
-                this.capturePhotoAndProcess();
-            }
-        },
-
-        capturePhotoAndProcess() {
-            const video  = document.getElementById('liveness-video');
-            const canvas = document.getElementById('liveness-canvas');
-            if (!video || !canvas) return;
-
-            canvas.width  = video.videoWidth  || 640;
-            canvas.height = video.videoHeight || 480;
-            const ctx = canvas.getContext('2d');
-            // Cerminkan canvas agar foto selfie tidak terbalik
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-            this.capturedPhoto = canvas.toDataURL('image/webp', 0.8);
-
-            // Jalankan proses registrasi wajah jika belum terdaftar, atau langsung absen
-            if (!this.faceRegistered) {
-                this.doFaceRegistration();
-            } else {
-                this.doAbsenSubmit();
-            }
-        },
-
-        async doFaceRegistration() {
-            this.isRegisteringFace = true;
-            try {
-                const resp = await fetch('{{ route('user.face.register') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({ photo: this.capturedPhoto }),
-                });
-                const data = await resp.json();
-                this.isRegisteringFace = false;
-
-                if (data.success) {
-                    this.faceRegistered = true;
-                    // Lanjut otomatis kirim absensi dengan foto yang sama
-                    await this.doAbsenSubmit();
-                } else {
-                    this.stopCamera();
-                    this.showLiveness = false;
-                    this.resultSuccess = false;
-                    this.resultMessage = data.message || 'Gagal mendaftarkan data wajah.';
-                    this.showResult = true;
-                }
-            } catch(e) {
-                this.isRegisteringFace = false;
-                this.stopCamera();
-                this.showLiveness = false;
-                this.showToast('Gagal menghubungi server saat registrasi wajah.', 'error');
-            }
-        },
-
-        async doAbsenSubmit() {
-            this.isSubmitting = true;
-            const payload = {
-                jenis:            this.activeJenis,
-                latitude:         this.latitude,
-                longitude:        this.longitude,
-                photo:            this.capturedPhoto,
-                important_day_id: this.activeHpId || null,
-                _token:           document.querySelector('meta[name="csrf-token"]').content,
-            };
-
-            try {
-                const resp = await fetch('{{ route('user.absen') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify(payload),
-                });
-
-                const data = await resp.json();
-                this.isSubmitting = false;
-                this.stopCamera();
-                this.showLiveness = false;
-
-                if (data.success) {
-                    this.resultSuccess     = true;
-                    this.resultMessage     = data.message;
-                    this.resultCheckinTime = data.attendance?.checked_in_at || '';
-                    this.resultDistance    = data.attendance?.jarak_meter || '';
-                    this.resultFotoUrl     = this.capturedPhoto || data.foto_url || '';
-                    this.showResult = true;
-                } else {
-                    this.resultSuccess = false;
-                    this.resultMessage = data.message || 'Absensi ditolak oleh server.';
-                    this.showResult = true;
-                }
-            } catch(e) {
-                this.isSubmitting = false;
-                this.stopCamera();
-                this.showLiveness = false;
-                this.showToast('Gagal mengirim data absensi. Periksa jaringan Anda.', 'error');
-            }
-        },
-
-        closeLiveness() {
-            clearInterval(this.countdownTimer);
-            this.stopCamera();
-            this.showLiveness = false;
-            this.livenessStep = 0;
-            this.isSubmitting = false;
-            this.isRegisteringFace = false;
-        },
-
-        stopCamera() {
-            if (this.livenessStream) {
-                this.livenessStream.getTracks().forEach(t => t.stop());
-                this.livenessStream = null;
-            }
-        },
-
-        // ── Toast Helper ───────────────────────────────────────────
-        showToast(msg, type = 'info') {
-            const t   = document.getElementById('toast');
-            const m   = document.getElementById('toast-msg');
-            const ico = document.getElementById('toast-icon');
-            if (!t || !m) return;
-            t.className = 'show ' + type;
-            m.textContent = msg;
-            const icons = {
-                success: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>',
-                error:   '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>',
-                info:    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-            };
-            ico.innerHTML = icons[type] || icons.info;
-            clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => { t.className = type; }, 4500);
-        },
-    };
-}
-</script>
 </body>
 </html>

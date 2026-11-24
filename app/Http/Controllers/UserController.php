@@ -6,27 +6,31 @@ use App\Models\AppSetting;
 use App\Models\Attendance;
 use App\Models\ImportantDay;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    public function dashboard()
+    /**
+     * Helper: Mendapatkan state sesi absensi aktif & absensi hari ini
+     */
+    private function getAttendanceState($user)
     {
-        $user     = Auth::user();
-        $settings = AppSetting::asArray();
-        $now      = Carbon::now('Asia/Jakarta');
-        $todayDate  = $now->toDateString();
+        $settings    = AppSetting::asArray();
+        $now         = Carbon::now('Asia/Jakarta');
+        $todayDate   = $now->toDateString();
         $currentTime = $now->format('H:i');
         $dayOfWeek   = $now->dayOfWeek; // 0=Sun, 1=Mon ... 6=Sat
 
         $activeSchedules = [];
 
         // ── 1. Absen Apel Pagi (jenis = 'apel') ──────────────────────────────
-        $apelMulai   = $settings['apel_jam_mulai'];
-        $apelSelesai = $settings['apel_jam_selesai'];
+        $apelMulai   = $settings['apel_jam_mulai'] ?? '07:30';
+        $apelSelesai = $settings['apel_jam_selesai'] ?? '08:00';
         $isMonday    = ($dayOfWeek === 1);
         $isApelTime  = ($currentTime >= $apelMulai && $currentTime <= $apelSelesai);
         $sudahApel   = Attendance::where('user_id', $user->id)
@@ -76,8 +80,8 @@ class UserController extends Controller
 
         // ── 3. Absen Harian (jenis = 'harian') – KHUSUS Pemagang ─────────────
         if ($user->isPemagang()) {
-            $jamHarianMulai   = $settings['jam_absen_harian_mulai'];
-            $jamHarianSelesai = $settings['jam_absen_harian_selesai'];
+            $jamHarianMulai   = $settings['jam_absen_harian_mulai'] ?? '00:01';
+            $jamHarianSelesai = $settings['jam_absen_harian_selesai'] ?? '23:59';
             $isWeekday        = in_array($dayOfWeek, [1, 2, 3, 4, 5]);
 
             $isValidHarianTime = false;
@@ -117,31 +121,200 @@ class UserController extends Controller
             ->orderBy('checked_in_at', 'desc')
             ->get();
 
-        return view('user.dashboard', compact(
-            'user', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'settings'
-        ));
+        return compact('settings', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'now');
     }
 
-    public function riwayat(Request $request)
+    /**
+     * Helper: Menghitung metrik kehadiran, hari kerja efektif, hadir, alpa, dan daily log
+     */
+    private function calculateAttendanceMetrics($user, $filterYear = null, $filterMonth = null)
+    {
+        $today = Carbon::today('Asia/Jakarta');
+
+        // Periode keseluruhan
+        if ($user->isPemagang() && $user->tanggal_mulai_magang) {
+            $fullStart = Carbon::parse($user->tanggal_mulai_magang)->startOfDay();
+            $fullEnd   = $user->tanggal_selesai_magang ? Carbon::parse($user->tanggal_selesai_magang)->endOfDay() : $today->copy()->endOfDay();
+        } else {
+            $fullStart = $user->created_at ? Carbon::parse($user->created_at)->startOfDay() : $today->copy()->subMonths(1)->startOfDay();
+            $fullEnd   = $today->copy()->endOfDay();
+        }
+
+        // Available filter months from fullStart to fullEnd
+        $filterMonths = [];
+        $periodMonths = CarbonPeriod::create($fullStart->copy()->startOfMonth(), '1 month', $fullEnd->copy()->startOfMonth());
+        foreach ($periodMonths as $m) {
+            $filterMonths[] = [
+                'month' => $m->month,
+                'year'  => $m->year,
+                'value' => $m->format('Y-m'),
+                'label' => $m->locale('id')->translatedFormat('F Y'),
+            ];
+        }
+
+        // Range yang sedang dianalisis (jika difilter per bulan)
+        if ($filterYear && $filterMonth) {
+            $rangeStart = Carbon::createFromDate($filterYear, $filterMonth, 1, 'Asia/Jakarta')->startOfDay();
+            if ($rangeStart->lt($fullStart)) {
+                $rangeStart = $fullStart->copy();
+            }
+            $rangeEnd = $rangeStart->copy()->endOfMonth();
+            if ($rangeEnd->gt($fullEnd)) {
+                $rangeEnd = $fullEnd->copy();
+            }
+        } else {
+            $rangeStart = $fullStart->copy();
+            $rangeEnd   = $fullEnd->copy();
+        }
+
+        // Hari kerja efektif hanya sampai hari ini (hari masa depan belum dianggap alpa)
+        $effectiveEnd = $rangeEnd->lt($today) ? $rangeEnd : $today;
+
+        $workingDays = [];
+        if ($rangeStart->lte($effectiveEnd)) {
+            $period = CarbonPeriod::create($rangeStart, $effectiveEnd);
+            foreach ($period as $date) {
+                if ($date->isWeekday()) {
+                    $workingDays[] = $date->format('Y-m-d');
+                }
+            }
+        }
+
+        // Ambil data absensi dalam rentang
+        $attendances = Attendance::with('importantDay')
+            ->where('user_id', $user->id)
+            ->whereBetween('tanggal', [$rangeStart->format('Y-m-d'), $effectiveEnd->format('Y-m-d')])
+            ->orderBy('checked_in_at', 'desc')
+            ->get()
+            ->groupBy(function ($item) {
+                return Carbon::parse($item->tanggal)->format('Y-m-d');
+            });
+
+        $totalHariKerja   = count($workingDays);
+        $attendedDates    = $attendances->keys()->toArray();
+        $attendedWeekdays = array_intersect($workingDays, $attendedDates);
+        $totalHadir       = count($attendances);
+        $totalAlpa        = max(0, $totalHariKerja - count($attendedWeekdays));
+        $rate             = $totalHariKerja > 0 ? min(100, round((count($attendedWeekdays) / $totalHariKerja) * 100, 1)) : 100;
+        $sisaHariMagang   = $user->sisaHariMagang();
+
+        // Bangun day-by-day logs untuk timeline (tanggal terbaru di atas)
+        $allLogDates = array_unique(array_merge($workingDays, $attendedDates));
+        rsort($allLogDates);
+
+        $dailyLogs = [];
+        foreach ($allLogDates as $dStr) {
+            $d = Carbon::parse($dStr, 'Asia/Jakarta')->locale('id');
+            $hasAttendance = isset($attendances[$dStr]);
+            $dailyLogs[] = [
+                'date_str'    => $dStr,
+                'carbon'      => $d,
+                'is_today'    => $d->isToday(),
+                'is_weekday'  => $d->isWeekday(),
+                'status'      => $hasAttendance ? 'hadir' : 'tidak_hadir',
+                'attendances' => $hasAttendance ? $attendances[$dStr] : collect(),
+            ];
+        }
+
+        return [
+            'fullStart'       => $fullStart,
+            'fullEnd'         => $fullEnd,
+            'rangeStart'      => $rangeStart,
+            'rangeEnd'        => $rangeEnd,
+            'filterMonths'    => $filterMonths,
+            'totalHariKerja'  => $totalHariKerja,
+            'totalHadir'      => $totalHadir,
+            'totalAlpa'       => $totalAlpa,
+            'rate'            => $rate,
+            'sisaHariMagang'  => $sisaHariMagang,
+            'dailyLogs'       => $dailyLogs,
+        ];
+    }
+
+    /**
+     * Beranda User: Pusat Informasi, Pengumuman Kedinasan & Status Hari Ini
+     */
+    public function dashboard()
     {
         $user  = Auth::user();
-        $query = Attendance::with('importantDay')
-            ->where('user_id', $user->id)
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('checked_in_at', 'desc');
+        $state = $this->getAttendanceState($user);
+        $stats = $this->calculateAttendanceMetrics($user);
 
-        if ($request->filled('bulan')) {
-            $query->whereMonth('tanggal', $request->bulan);
-        }
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal', $request->tahun);
+        // Agenda hari penting terdekat (3 agenda mendatang)
+        $upcomingAgendas = ImportantDay::whereDate('tanggal', '>=', Carbon::today('Asia/Jakarta'))
+            ->orderBy('tanggal', 'asc')
+            ->take(3)
+            ->get();
+
+        return view('user.dashboard', array_merge($state, [
+            'user'            => $user,
+            'stats'           => $stats,
+            'upcomingAgendas' => $upcomingAgendas,
+        ]));
+    }
+
+    /**
+     * Presensi Terminal Khusus: Peta Geofence, Clock & Liveness Biometrik
+     */
+    public function presensi()
+    {
+        $user  = Auth::user();
+        $state = $this->getAttendanceState($user);
+
+        return view('user.presensi', array_merge($state, [
+            'user' => $user,
+        ]));
+    }
+
+    /**
+     * Riwayat & Rincian Presensi Standar Industri
+     */
+    public function riwayat(Request $request)
+    {
+        $user = Auth::user();
+
+        $filterMonth = null;
+        $filterYear  = null;
+
+        if ($request->filled('periode')) {
+            $parts = explode('-', $request->periode);
+            if (count($parts) === 2) {
+                $filterYear  = (int) $parts[0];
+                $filterMonth = (int) $parts[1];
+            }
         } else {
-            $query->whereYear('tanggal', Carbon::now('Asia/Jakarta')->year);
+            if ($request->filled('bulan')) {
+                $filterMonth = (int) $request->bulan;
+            }
+            if ($request->filled('tahun')) {
+                $filterYear = (int) $request->tahun;
+            }
         }
 
-        $attendances = $query->paginate(20)->withQueryString();
+        $analytics = $this->calculateAttendanceMetrics($user, $filterYear, $filterMonth);
 
-        return view('user.riwayat', compact('user', 'attendances'));
+        // Paginate daily logs (15 hari per page untuk performa optimal di mobile)
+        $perPage     = 15;
+        $currentPage = (int) $request->get('page', 1);
+        $totalLogs   = count($analytics['dailyLogs']);
+        $offset      = ($currentPage - 1) * $perPage;
+        $pagedLogs   = array_slice($analytics['dailyLogs'], $offset, $perPage);
+        $paginator   = new LengthAwarePaginator(
+            $pagedLogs,
+            $totalLogs,
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        return view('user.riwayat', [
+            'user'            => $user,
+            'analytics'       => $analytics,
+            'dailyLogs'       => $paginator,
+            'filterMonth'     => $filterMonth,
+            'filterYear'      => $filterYear,
+            'selectedPeriode' => ($filterYear && $filterMonth) ? sprintf('%04d-%02d', $filterYear, $filterMonth) : '',
+        ]);
     }
 
     public function profil()

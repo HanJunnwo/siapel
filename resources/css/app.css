@@ -796,6 +796,128 @@ html.light .attendance-status-badge {
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.auth-input-group input:not([type="date"]):not([type="time"]),
+.auth-input-group select,
+.auth-input-group textarea {
+    background: transparent !important;
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+}
+
+.auth-input-group input[type="date"],
+.auth-input-group input[type="time"] {
+    background: transparent !important;
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Date & Time Picker Wrapper & Inputs */
+.auth-date-wrapper {
+    position: relative;
+    cursor: pointer;
+}
+.auth-date-input {
+    min-width: 0;
+    cursor: pointer;
+}
+.auth-date-input::-webkit-calendar-picker-indicator {
+    position: absolute !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: 38px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    color: transparent !important;
+    cursor: pointer !important;
+    z-index: 2 !important;
+}
+.auth-date-icon {
+    pointer-events: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+.auth-date-wrapper:hover .auth-date-icon,
+.auth-date-wrapper:focus-within .auth-date-icon {
+    transform: scale(1.1);
+}
+
+/* Global Date & Time Inputs Dual-Mode Support */
+html.light input[type="date"],
+html.light input[type="time"] {
+    color-scheme: light !important;
+    color: #0f172a !important;
+}
+html.light input[type="date"]::-webkit-datetime-edit,
+html.light input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+html.light input[type="date"]::-webkit-datetime-edit-text,
+html.light input[type="date"]::-webkit-datetime-edit-month-field,
+html.light input[type="date"]::-webkit-datetime-edit-day-field,
+html.light input[type="date"]::-webkit-datetime-edit-year-field {
+    color: #0f172a !important;
+}
+html.light .auth-date-icon {
+    color: #0284c7 !important;
+}
+
+html.dark input[type="date"],
+html.dark input[type="time"],
+html:not(.light) input[type="date"],
+html:not(.light) input[type="time"] {
+    color-scheme: dark !important;
+    color: #f8fafc !important;
+}
+html.dark input[type="date"]::-webkit-datetime-edit,
+html.dark input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+html.dark input[type="date"]::-webkit-datetime-edit-text,
+html.dark input[type="date"]::-webkit-datetime-edit-month-field,
+html.dark input[type="date"]::-webkit-datetime-edit-day-field,
+html.dark input[type="date"]::-webkit-datetime-edit-year-field,
+html:not(.light) input[type="date"]::-webkit-datetime-edit,
+html:not(.light) input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+html:not(.light) input[type="date"]::-webkit-datetime-edit-text,
+html:not(.light) input[type="date"]::-webkit-datetime-edit-month-field,
+html:not(.light) input[type="date"]::-webkit-datetime-edit-day-field,
+html:not(.light) input[type="date"]::-webkit-datetime-edit-year-field {
+    color: #f8fafc !important;
+}
+html.dark .auth-date-icon,
+html:not(.light) .auth-date-icon {
+    color: #22d3ee !important;
+}
+
+/* Fallback: standard input[type="date"] without custom wrapper */
+input[type="date"]:not(.auth-date-input)::-webkit-calendar-picker-indicator {
+    cursor: pointer !important;
+    opacity: 0.8 !important;
+    padding: 2px !important;
+    display: block !important;
+}
+html.light input[type="date"]:not(.auth-date-input)::-webkit-calendar-picker-indicator {
+    filter: invert(0.25) sepia(0.5) saturate(3) hue-rotate(170deg) brightness(0.7) !important;
+}
+html.dark input[type="date"]:not(.auth-date-input)::-webkit-calendar-picker-indicator,
+html:not(.light) input[type="date"]:not(.auth-date-input)::-webkit-calendar-picker-indicator {
+    filter: invert(0.9) brightness(1.2) !important;
+}
+
+.auth-input-group input:focus,
+.auth-input-group select:focus,
+.auth-input-group textarea:focus {
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 .auth-input-group:focus-within {
     background: rgba(15, 23, 42, 0.9);
     border-color: #38bdf8;
@@ -877,10 +999,23 @@ html.light .auth-input-group:focus-within {
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
 }
 
-html.light .auth-input-group input {
+html.light .auth-input-group input,
+html.light .auth-input-group select,
+html.light .auth-input-group textarea {
     background: transparent !important;
     color: #0f172a !important;
     border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+html.light .auth-input-group input:focus,
+html.light .auth-input-group select:focus,
+html.light .auth-input-group textarea:focus {
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
     box-shadow: none !important;
 }
 

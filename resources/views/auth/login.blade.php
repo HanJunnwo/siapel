@@ -44,26 +44,12 @@
 
     <div class="w-full relative z-10 auth-card-animate" style="max-width: 420px;">
 
-        <!-- Official GovTech Brand Header (Innovative, Authentic Government Identity) -->
-        <div class="text-center mb-6 sm:mb-7">
-            <!-- Official Institution Pill Badge -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase border auth-gov-badge mb-3 shadow-xs">
-                <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span>Pemerintah Provinsi Sumatera Utara</span>
-            </div>
-
-            <!-- Monogram & Brand Typography -->
-            <div class="flex items-center justify-center gap-2.5 my-1">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-teal-400 flex items-center justify-center shadow-md shadow-cyan-500/20 text-white font-extrabold text-base tracking-wider">
-                    S
-                </div>
-                <h1 class="auth-gradient-text text-3xl sm:text-4xl font-extrabold tracking-tight">SIAPEL</h1>
-            </div>
-
-            <p class="text-xs sm:text-sm font-semibold text-cyan-600 dark:text-cyan-400 tracking-wide mt-1">
+        <!-- Brand Header (Clean, Premium & Modern Typography) -->
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="auth-gradient-text text-4xl sm:text-5xl font-black tracking-widest uppercase">
+                SIAPEL
+            </h1>
+            <p class="text-xs sm:text-sm font-semibold text-cyan-600 dark:text-cyan-400 tracking-wide mt-1.5">
                 Sistem Informasi Presensi & Apel Elektronik
             </p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -108,7 +94,7 @@
                             placeholder="Masukkan NIP / NIM / Email"
                             autocomplete="username"
                             required
-                            class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+                            class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0"
                         >
                     </div>
                 </div>
@@ -123,12 +109,12 @@
                         <input
                             :type="show ? 'text' : 'password'"
                             name="password"
-                            placeholder="••••••••"
+                            placeholder="Masukkan password"
                             autocomplete="current-password"
                             required
-                            class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none pr-8"
+                            class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 pr-2"
                         >
-                        <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors flex-shrink-0" title="Tampilkan / Sembunyikan Password">
+                        <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors flex-shrink-0 ml-2" title="Tampilkan / Sembunyikan Password">
                             <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                         </button>

@@ -87,6 +87,11 @@
         html.light .text-gray-400 { color: #475569 !important; }
         html.light .text-gray-500 { color: #475569 !important; }
         html.light .border-gray-800 { border-color: #cbd5e1 !important; }
+        html.light select[name="periode"] {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
 
         /* Metric numbers vibrant in Light Mode */
         html.light .kpi-val-cyan { color: #0284c7 !important; }
@@ -398,8 +403,7 @@
         <!-- Month Filter Dropdown -->
         <form method="GET" action="{{ route('user.riwayat') }}" class="flex items-center gap-2">
             <select name="periode" onchange="this.form.submit()"
-                    class="rounded-xl px-3.5 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                    style="background:#0f172a;border:1px solid #1e293b;">
+                    class="rounded-xl px-3.5 py-2 text-xs font-bold text-white bg-slate-900 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Seluruh Periode Magang</option>
                 @foreach($analytics['filterMonths'] as $fm)
                     <option value="{{ $fm['value'] }}" {{ $selectedPeriode === $fm['value'] ? 'selected' : '' }}>

@@ -119,8 +119,6 @@
                         </div>
                         @endforeach
                     </div>
-                        @endforeach
-                    </div>
 
                     <!-- ── DESKTOP TABLE VIEW ── -->
                     <div class="hidden md:block w-full">

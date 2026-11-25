@@ -337,23 +337,37 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
                         <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Tanggal Mulai Magang</label>
-                        <input
-                            type="date"
-                            name="tanggal_mulai_magang"
-                            value="{{ old('tanggal_mulai_magang', optional(auth()->user()->tanggal_mulai_magang)->format('Y-m-d')) }}"
-                            required
-                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
-                        >
+                        <div class="auth-date-wrapper relative flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                            <input
+                                type="date"
+                                name="tanggal_mulai_magang"
+                                value="{{ old('tanggal_mulai_magang', optional(auth()->user()->tanggal_mulai_magang)->format('Y-m-d')) }}"
+                                required
+                                class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer"
+                            >
+                            <div class="auth-date-icon pointer-events-none ml-1.5 flex-shrink-0 text-cyan-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Tanggal Selesai Magang</label>
-                        <input
-                            type="date"
-                            name="tanggal_selesai_magang"
-                            value="{{ old('tanggal_selesai_magang', optional(auth()->user()->tanggal_selesai_magang)->format('Y-m-d')) }}"
-                            required
-                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
-                        >
+                        <div class="auth-date-wrapper relative flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                            <input
+                                type="date"
+                                name="tanggal_selesai_magang"
+                                value="{{ old('tanggal_selesai_magang', optional(auth()->user()->tanggal_selesai_magang)->format('Y-m-d')) }}"
+                                required
+                                class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer"
+                            >
+                            <div class="auth-date-icon pointer-events-none ml-1.5 flex-shrink-0 text-cyan-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        </div>
                     </div>
                 </div>
             @endif

@@ -49,11 +49,32 @@
             border-color: #e2e8f0 !important;
             box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
         }
-        html.light input, html.light select, html.light textarea {
+        html.light input:not(.auth-input-group input),
+        html.light select:not(.auth-input-group select),
+        html.light textarea:not(.auth-input-group textarea) {
             background-color: #ffffff !important;
             border-color: #cbd5e1 !important;
             color: #0f172a !important;
             color-scheme: light !important;
+        }
+        html.light input[type="date"],
+        html.light input[type="time"] {
+            color-scheme: light !important;
+            color: #0f172a !important;
+        }
+        html.dark input[type="date"],
+        html.dark input[type="time"] {
+            color-scheme: dark !important;
+            color: #f8fafc !important;
+        }
+        .auth-input-group input,
+        .auth-input-group select,
+        .auth-input-group textarea {
+            border: none !important;
+            border-width: 0 !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
         }
     </style>
 </head>

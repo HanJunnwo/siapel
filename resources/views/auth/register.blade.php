@@ -25,7 +25,7 @@
     <div class="auth-ambient-orb-2"></div>
 
     <!-- Floating Theme Switcher Button -->
-    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
+    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
         <button
             type="button"
             @click="toggleTheme()"
@@ -163,9 +163,9 @@
 
                         <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Masukkan password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 pr-2">
-                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 flex-shrink-0">
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
+                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Masukkan password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
                                     <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>
@@ -247,9 +247,9 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
-                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                                    <input type="date" name="tanggal_mulai_magang" value="{{ old('tanggal_mulai_magang') }}" required class="auth-date-input w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
-                                    <div class="auth-date-icon pointer-events-none ml-1.5 flex-shrink-0">
+                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                                    <input type="date" name="tanggal_mulai_magang" value="{{ old('tanggal_mulai_magang') }}" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                         </svg>
@@ -258,9 +258,9 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
-                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                                    <input type="date" name="tanggal_selesai_magang" value="{{ old('tanggal_selesai_magang') }}" required class="auth-date-input w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
-                                    <div class="auth-date-icon pointer-events-none ml-1.5 flex-shrink-0">
+                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                                    <input type="date" name="tanggal_selesai_magang" value="{{ old('tanggal_selesai_magang') }}" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                         </svg>
@@ -271,9 +271,9 @@
 
                         <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Masukkan password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 pr-2">
-                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 flex-shrink-0">
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
+                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Masukkan password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
                                     <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>

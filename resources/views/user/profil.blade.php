@@ -514,7 +514,7 @@
     </div>
 
     <!-- Section 4: Logout Action -->
-    <form method="POST" action="{{ route('logout') }}">
+    <form method="POST" action="{{ route('logout') }}" data-turbo="false">
         @csrf
         <button
             type="submit"

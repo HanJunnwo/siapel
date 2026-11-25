@@ -239,12 +239,15 @@ class AdminController extends Controller
             Storage::disk('public')->delete($user->face_photo_path);
         }
 
+        // Pastikan seluruh direktori faces milik user dihapus bersih
+        Storage::disk('public')->deleteDirectory('faces/' . $user->id);
+
         $user->update([
             'face_photo_path'    => null,
             'face_registered_at' => null,
         ]);
 
-        return back()->with('success', "Data biometrik wajah {$user->name} berhasil di-reset. Pengguna dapat mendaftarkan wajah baru saat presensi berikutnya.");
+        return back()->with('success', "Data biometrik wajah {$user->name} berhasil di-reset. Pengguna sekarang dapat mendaftarkan wajah baru.");
     }
 
     /**

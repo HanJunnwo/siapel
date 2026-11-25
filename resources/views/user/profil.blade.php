@@ -485,14 +485,29 @@
 
             <div class="pt-2.5 border-t border-gray-800/80 text-xs text-gray-400 leading-relaxed">
                 @if(auth()->user()->hasFaceRegistered())
-                    <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        <span>Terdaftar pada {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Terdaftar pada {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                        </div>
+                        <a href="{{ route('user.presensi', ['register_face' => 1]) }}"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-cyan-300 border border-cyan-400/30 bg-cyan-500/10 hover:bg-cyan-500/20 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Perbarui Wajah</span>
+                        </a>
                     </div>
                 @else
-                    <p class="text-[11px] sm:text-xs">
-                        Wajah belum direkam. Ambil foto wajah di halaman Beranda saat melakukan absensi pertama kali.
-                    </p>
+                    <div class="space-y-2.5">
+                        <p class="text-[11px] sm:text-xs text-amber-300/90">
+                            Wajah Anda belum direkam atau baru saja di-reset oleh Admin. Silakan daftarkan foto wajah biometrik sekarang.
+                        </p>
+                        <a href="{{ route('user.presensi', ['register_face' => 1]) }}"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-lg shadow-cyan-500/25 transition active:scale-95"
+                           style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Daftarkan Wajah Biometrik Sekarang</span>
+                        </a>
+                    </div>
                 @endif
             </div>
         </div>

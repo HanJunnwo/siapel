@@ -378,7 +378,7 @@
 
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
-                    <a href="{{ route('user.presensi') }}"
+                    <a href="{{ route('user.presensi', $user->hasFaceRegistered() ? [] : ['register_face' => 1]) }}"
                        class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -459,7 +459,7 @@
 
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
-                    <a href="{{ route('user.presensi') }}"
+                    <a href="{{ route('user.presensi', $user->hasFaceRegistered() ? [] : ['register_face' => 1]) }}"
                        class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

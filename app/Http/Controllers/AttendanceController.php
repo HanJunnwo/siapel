@@ -159,7 +159,7 @@ class AttendanceController extends Controller
         }
 
         // ── 6. Verifikasi Kemiripan Wajah (Face Biometric Check) ───────────
-        $minThreshold = (float) AppSetting::get('face_min_similarity', 70.0);
+        $minThreshold = (float) AppSetting::get('face_min_similarity', 60.0);
         $verification = FaceVerificationService::verify($user, $decoded, $minThreshold);
         if (!$verification['verified']) {
             return response()->json([

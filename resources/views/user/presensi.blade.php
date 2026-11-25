@@ -533,14 +533,14 @@
     </div>
 
     <!-- Camera Feed Viewfinder -->
-    <div class="flex-1 relative overflow-hidden bg-black">
+    <div class="flex-1 relative overflow-hidden bg-black cursor-pointer" @click="capturePhotoAndProcess()" title="Ketuk layar kamera untuk langsung ambil foto">
         <video id="liveness-video" autoplay playsinline muted></video>
         <canvas id="liveness-canvas"></canvas>
         <!-- Corner brackets -->
         <div class="camera-corners absolute inset-0 pointer-events-none"><span></span></div>
-        <!-- Center face oval guide -->
+        <!-- Center face oval guide with glowing pulse border -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div style="width:210px;height:280px;border-radius:50%;border:2px dashed rgba(6,182,212,.45);box-shadow:0 0 20px rgba(6,182,212,.15) inset;"></div>
+            <div style="width:220px;height:290px;border-radius:50%;border:2.5px solid rgba(6,182,212,.75);box-shadow:0 0 25px rgba(6,182,212,.3) inset, 0 0 20px rgba(6,182,212,.35);"></div>
         </div>
         <!-- Processing Spinner Overlay -->
         <div x-show="isSubmitting || isRegisteringFace" class="absolute inset-0 flex items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);">
@@ -552,15 +552,23 @@
         </div>
     </div>
 
-    <!-- Bottom Caption Bar -->
-    <div class="flex-shrink-0 px-4 py-3 flex items-center gap-3" style="background:rgba(0,0,0,.85);border-top:1px solid rgba(255,255,255,.08);">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,255,255,.08);">
-            <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    <!-- Bottom Action Bar (Shutter / Ambil Langsung Cepat) -->
+    <div class="flex-shrink-0 px-4 py-3 flex items-center justify-between gap-3" style="background:rgba(0,0,0,.85);border-top:1px solid rgba(255,255,255,.08);">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <p class="text-xs sm:text-sm text-gray-300 truncate"
+               x-text="livenessStep < livenessInstructions.length
+                   ? (livenessStep === 1 ? 'Kedipkan mata Anda sekarang...' : 'Posisikan wajah di dalam lingkaran...')
+                   : 'Foto diambil, memverifikasi...'"></p>
         </div>
-        <p class="text-xs md:text-sm text-gray-300 leading-relaxed"
-           x-text="livenessStep < livenessInstructions.length
-               ? 'Toleh sesuai instruksi di atas atau klik tombol panah kanan untuk langsung lanjut.'
-               : 'Pengambilan foto selesai, memverifikasi...'"></p>
+        <!-- Quick Capture / Instant Shutter button -->
+        <button @click.stop="capturePhotoAndProcess()"
+                :disabled="isSubmitting || isRegisteringFace"
+                class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center gap-2 shadow-lg transition hover:opacity-95 active:scale-95 flex-shrink-0"
+                style="background:linear-gradient(135deg, #0ea5e9, #06b6d4);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Ambil Foto Langsung</span>
+        </button>
     </div>
 </div>
 
@@ -1096,12 +1104,10 @@ function absenPage() {
         livenessStep:         0,
         livenessTitle:        'Absen Masuk',
         livenessInstructions: [
-            { title: 'Hadapkan Wajah ke Depan',   sub: 'Posisikan wajah di dalam bingkai' },
-            { title: 'Toleh ke Kiri',            sub: 'Lalu hadapkan wajah kembali' },
-            { title: 'Toleh ke Kanan',           sub: 'Lalu hadapkan wajah kembali' },
-            { title: 'Hadapkan Wajah Kembali',   sub: 'Tahan posisi untuk pengambilan foto' },
+            { title: 'Posisikan Wajah di Bingkai', sub: 'Posisikan wajah Anda tepat di dalam lingkaran' },
+            { title: 'Kedipkan Mata Anda 😉',     sub: 'Kedipkan mata Anda sekarang untuk verifikasi' },
         ],
-        livenessCountdown: 10,
+        livenessCountdown: 2,
         countdownTimer:    null,
         livenessStream:    null,
         capturedPhoto:     null,
@@ -1354,7 +1360,7 @@ function absenPage() {
 
         startLivenessTimer() {
             clearInterval(this.countdownTimer);
-            this.livenessCountdown = 10;
+            this.livenessCountdown = 2; // Cepat 2 detik per tahap (total hanya 3-4 detik!)
             this.countdownTimer = setInterval(() => {
                 this.livenessCountdown--;
                 if (this.livenessCountdown <= 0) {

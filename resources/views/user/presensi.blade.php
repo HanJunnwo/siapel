@@ -271,12 +271,12 @@
         }
 
         /* ── CLOCK ──────────────────────────────────────────────────── */
-        .clock-h { font-size: clamp(3.2rem, 12vw, 4.8rem); font-weight: 800; letter-spacing: -3px; line-height: 1; }
-        .clock-s { font-size: clamp(1.4rem, 5vw, 2.2rem); font-weight: 600; color: #6b7280; vertical-align: super; margin-left: 2px; }
+        .clock-h { font-size: clamp(2.4rem, 10vw, 4.2rem); font-weight: 800; letter-spacing: -2px; line-height: 1; }
+        .clock-s { font-size: clamp(1.2rem, 4.5vw, 2rem); font-weight: 600; color: #6b7280; vertical-align: super; margin-left: 2px; }
 
         /* ── STEP CHIPS ─────────────────────────────────────────────── */
-        .chip { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1.5px solid; flex: 1; min-width: 0; transition: all .2s; }
-        .chip-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; }
+        .chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; border: 1.5px solid; flex: 1; min-width: 0; transition: all .2s; }
+        .chip-num { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .68rem; font-weight: 700; flex-shrink: 0; }
 
         /* ── BOTTOM NAV ─────────────────────────────────────────────── */
         .bottom-nav {
@@ -286,23 +286,25 @@
             border-top: 1px solid var(--border);
         }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 3px;
-            padding: 6px 10px; cursor: pointer; text-decoration: none; transition: color .15s;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 4px 6px; cursor: pointer; text-decoration: none; transition: color .15s;
         }
-        .nav-item span { font-size: .68rem; font-weight: 600; }
+        .nav-item span { font-size: .62rem; font-weight: 600; }
+        .nav-item svg { width: 1.25rem; height: 1.25rem; }
         .nav-center-btn {
-            width: 58px; height: 58px; border-radius: 50%;
+            width: 48px; height: 48px; border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
-            margin-top: -24px;
+            box-shadow: 0 0 16px rgba(6, 182, 212, .45), 0 3px 12px rgba(0, 0, 0, .35);
+            margin-top: -18px;
             position: relative;
             transition: transform .15s, box-shadow .15s;
         }
+        .nav-center-btn svg { width: 1.35rem; height: 1.35rem; }
         .nav-center-btn:active { transform: scale(.93); }
         .nav-center-btn.is-out-radius {
             background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
-            box-shadow: 0 0 24px rgba(225, 29, 72, .6), 0 4px 16px rgba(0, 0, 0, .4) !important;
+            box-shadow: 0 0 16px rgba(225, 29, 72, .5), 0 3px 12px rgba(0, 0, 0, .35) !important;
         }
 
         /* ── MAIN ACTION CTA BUTTON ─────────────────────────────────── */
@@ -576,30 +578,30 @@
      RESPONSIVE MAIN CONTAINER (Mobile full-width, Desktop 2-column)
 ══════════════════════════════════════════════════════════ --}}
 <div class="min-h-screen flex flex-col justify-between pb-24 md:pb-8">
-    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-6">
+    <div class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 pb-4 sm:pb-6">
 
         <!-- Top Bar Desktop/Tablet Header -->
-        <header class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
-            <div class="flex items-center gap-3">
+        <header class="flex items-center justify-between mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-gray-800">
+            <div class="flex items-center gap-2.5 sm:gap-3">
                 <a href="{{ route('user.dashboard') }}"
-                   class="w-10 h-10 rounded-2xl flex items-center justify-center transition hover:bg-white/10"
+                   class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition hover:bg-white/10"
                    style="background:#111827;border:1px solid #1f2937;"
                    title="Kembali ke Beranda">
-                    <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </a>
-                <div class="header-user-avatar w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-lg"
+                <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-lg"
                      style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-base md:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
-                        <span class="header-role-badge text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
+                        <span class="header-role-badge text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
                               style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
                             {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
                         </span>
                     </div>
-                    <p class="text-xs text-gray-400 mt-0.5">
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
                         {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }} · Terminal Presensi
                     </p>
                 </div>
@@ -623,19 +625,19 @@
         </header>
 
         <!-- Responsive Grid Layout: Left Column = Main Terminal, Right Column = Widgets -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
 
             <!-- ── LEFT COLUMN: Absensi Terminal ──────────────────── -->
             <div class="lg:col-span-7 flex flex-col">
-                <div class="rounded-3xl p-5 md:p-6" style="background:#0f172a;border:1px solid #1e293b;box-shadow:0 20px 40px rgba(0,0,0,.5);">
+                <div class="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6" style="background:#0f172a;border:1px solid #1e293b;box-shadow:0 20px 40px rgba(0,0,0,.5);">
 
                     <!-- Clock Section -->
-                    <div class="mb-4">
+                    <div class="mb-3.5 sm:mb-4">
                         <div class="flex items-baseline gap-0">
                             <span class="clock-h text-white font-mono" x-text="clockH + '.' + clockM"></span>
                             <span class="clock-s font-mono" x-text="'.' + clockS"></span>
                         </div>
-                        <p class="text-sm font-medium mt-1 text-gray-400">
+                        <p class="text-xs sm:text-sm font-medium mt-1 text-gray-400">
                             @if($todayAttendances->count())
                                 <span class="text-emerald-500 font-bold">Sudah absen masuk hari ini</span> · WIB
                             @else
@@ -646,7 +648,7 @@
 
                     <!-- Step Chips -->
                     @if($isMagangBelumMulai)
-                    <div class="flex gap-2.5 sm:gap-3 mb-4">
+                    <div class="flex gap-2 sm:gap-3 mb-3.5 sm:mb-4">
                         <div class="chip step-face-active border-cyan-500/40 text-cyan-400"
                              style="background:rgba(6,182,212,.08)">
                             <div class="chip-num" style="background:rgba(6,182,212,.2);color:#22d3ee">1</div>
@@ -659,7 +661,7 @@
                         </div>
                     </div>
                     @else
-                    <div class="flex gap-2.5 sm:gap-3 mb-4">
+                    <div class="flex gap-2 sm:gap-3 mb-3.5 sm:mb-4">
                         <div class="chip"
                              :class="inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400'"
                              :style="inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)'">
@@ -679,37 +681,37 @@
 
                     <!-- Warning Box jika di luar radius -->
                     <div x-show="!inRadius && distance !== '--'" x-cloak
-                         class="mb-4 rounded-2xl p-4 flex items-start gap-3"
+                         class="mb-3.5 sm:mb-4 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-start gap-2.5 sm:gap-3"
                          style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);">
-                        <svg class="w-5 h-5 mt-0.5 flex-shrink-0" style="color:#f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 flex-shrink-0" style="color:#f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                         </svg>
-                        <p class="text-sm leading-relaxed" style="color:#fcd34d;">
+                        <p class="text-xs sm:text-sm leading-relaxed" style="color:#fcd34d;">
                             Anda terdeteksi <strong x-text="distance + ' m'"></strong> dari titik kantor. Batas radius absen <strong>{{ $settings['radius_maksimal'] ?? 50 }} m</strong>. Absensi akan ditolak di luar radius ini.
                         </p>
                     </div>
 
                     <!-- Location Card + Live Geofence Mini Map -->
-                    <div class="mb-5 rounded-2xl overflow-hidden" style="background:#111827;border:1px solid #1f2937;">
+                    <div class="mb-4 sm:mb-5 rounded-xl sm:rounded-2xl overflow-hidden" style="background:#111827;border:1px solid #1f2937;">
                         <!-- Info Row -->
-                        <div class="p-4">
-                            <div class="flex items-start gap-3">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                        <div class="p-3 sm:p-4">
+                            <div class="flex items-start gap-2.5 sm:gap-3">
+                                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
                                      :style="inRadius ? 'background:rgba(20,184,166,.15)' : 'background:rgba(239,68,68,.12)'">
-                                    <svg class="w-5 h-5" :class="inRadius ? 'text-teal-400' : 'text-red-400'"
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" :class="inRadius ? 'text-teal-400' : 'text-red-400'"
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="font-bold text-sm text-white">Dinas Kominfo Provinsi Sumatera Utara</p>
-                                    <p class="text-xs text-gray-400 mt-0.5">
+                                    <p class="font-bold text-xs sm:text-sm text-white">Dinas Kominfo Provinsi Sumatera Utara</p>
+                                    <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
                                         <span x-text="distance === '--' ? 'Mengambil koordinat GPS...' : distance + ' m dari titik kantor'"></span>
                                         <span x-show="accuracy !== '--'" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
                                     </p>
-                                    <div class="mt-2.5">
-                                        <span class="location-status-badge text-xs px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1.5"
+                                    <div class="mt-2">
+                                        <span class="location-status-badge text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-semibold inline-flex items-center gap-1 sm:gap-1.5"
                                               :class="inRadius ? 'in-radius' : 'out-radius'"
                                               :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
                                                                     (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
@@ -767,46 +769,46 @@
                     <div>
                         @if($isMagangBelumMulai && !$canAbsenNow)
                             @if(!auth()->user()->hasFaceRegistered())
-                                <div class="space-y-3">
+                                <div class="space-y-2.5 sm:space-y-3">
                                     <button @click="openFaceRegistrationEarly()"
                                             :disabled="isSubmitting || isRegisteringFace"
-                                            class="btn-main-action is-in-radius w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base shadow-lg transition-all">
-                                        <svg class="w-6 h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            class="btn-main-action is-in-radius w-full rounded-xl sm:rounded-2xl py-3 sm:py-4 flex items-center justify-center gap-2.5 sm:gap-3 font-bold text-white text-xs sm:text-base shadow-lg transition-all">
+                                        <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                                             <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                                         </svg>
-                                        <span>Daftarkan Wajah Biometrik Sekarang</span>
+                                        <span>Daftarkan Wajah Biometrik</span>
                                     </button>
-                                    <p class="text-xs text-center text-amber-400 font-medium leading-relaxed">
-                                        Periode magang Anda dijadwalkan pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong>. Anda belum dapat absen harian, tetapi data biometrik wajah dapat didaftarkan sekarang agar siap digunakan.
+                                    <p class="text-[11px] sm:text-xs text-center text-amber-400 font-medium leading-relaxed">
+                                        Periode magang dijadwalkan <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong>. Daftarkan biometrik sekarang agar siap digunakan.
                                     </p>
                                 </div>
                             @else
-                                <div class="rounded-2xl p-4 text-center border"
+                                <div class="rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border"
                                      style="background:rgba(6,182,212,.06);border-color:rgba(6,182,212,.3);">
-                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-2"
+                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold mb-1.5"
                                          style="background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3);">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                        <span>Wajah Biometrik Siap Digunakan</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span>Wajah Biometrik Siap</span>
                                     </div>
-                                    <h4 class="text-sm font-bold text-white">Masa Magang Belum Dimulai</h4>
-                                    <p class="text-xs text-gray-400 mt-1 max-w-sm mx-auto leading-relaxed">
-                                        Masa magang Anda baru akan dimulai pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ auth()->user()->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays(auth()->user()->tanggal_mulai_magang) : 0 }} hari lagi). Tombol presensi harian akan otomatis aktif saat masa magang dimulai.
+                                    <h4 class="text-xs sm:text-sm font-bold text-white">Masa Magang Belum Dimulai</h4>
+                                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                                        Dimulai pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ auth()->user()->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays(auth()->user()->tanggal_mulai_magang) : 0 }} hari lagi).
                                     </p>
                                 </div>
                             @endif
                         @elseif($isMagangSelesai)
-                            <div class="rounded-2xl p-4 text-center border border-red-500/30"
+                            <div class="rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-red-500/30"
                                  style="background:rgba(239,68,68,.06);">
-                                <h4 class="text-sm font-bold text-red-400">Masa Magang Telah Berakhir</h4>
-                                <p class="text-xs text-gray-400 mt-1">
-                                    Periode magang Anda telah selesai pada {{ auth()->user()->tanggal_selesai_magang ? auth()->user()->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}. Terima kasih atas partisipasi dan kontribusi Anda.
+                                <h4 class="text-xs sm:text-sm font-bold text-red-400">Masa Magang Telah Berakhir</h4>
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-1">
+                                    Selesai pada {{ auth()->user()->tanggal_selesai_magang ? auth()->user()->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}. Terima kasih atas dedikasi Anda.
                                 </p>
                             </div>
                         @elseif($canAbsenNow)
                         <button @click="handleMainActionClick()"
                                 :disabled="isSubmitting"
-                                class="btn-main-action w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-white text-base transition-all"
+                                class="btn-main-action w-full rounded-xl sm:rounded-2xl py-3 sm:py-4 flex items-center justify-center gap-2.5 sm:gap-3 font-bold text-white text-xs sm:text-base transition-all"
                                 :class="{
                                     'is-submitting': isSubmitting,
                                     'is-locating': !isSubmitting && isLocating,
@@ -816,8 +818,8 @@
                             
                             <!-- State 1: Submitting Spinner -->
                             <template x-if="isSubmitting">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="flex items-center gap-2 sm:gap-3">
+                                    <svg class="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                     </svg>
                                     <span>Memproses Absensi...</span>
@@ -826,8 +828,8 @@
 
                             <!-- State 2: Locating GPS -->
                             <template x-if="!isSubmitting && isLocating">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="flex items-center gap-2 sm:gap-3">
+                                    <svg class="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                     </svg>
                                     <span>Mendeteksi Lokasi GPS...</span>
@@ -836,21 +838,21 @@
 
                             <!-- State 3: Out of Radius (Vibrant Rose-Crimson Warning Action) -->
                             <template x-if="!isSubmitting && !isLocating && !inRadius">
-                                <div class="flex items-center justify-center gap-2.5">
-                                    <svg class="w-6 h-6 flex-shrink-0 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
                                     </svg>
                                     <span class="tracking-wide">Di Luar Radius Kantor</span>
-                                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/25 text-white font-mono font-bold border border-white/20" x-text="distance + ' m'"></span>
+                                    <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-white/25 text-white font-mono font-bold border border-white/20" x-text="distance + ' m'"></span>
                                 </div>
                             </template>
 
                             <!-- State 4: In Radius (Cyan-Teal Success Action) -->
                             <template x-if="!isSubmitting && !isLocating && inRadius">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <div class="flex items-center gap-2.5 sm:gap-3">
+                                    <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
                                         <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
                                         <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
@@ -865,12 +867,12 @@
 
                         </button>
                         @else
-                        <div class="no-session-banner w-full rounded-2xl py-4 flex items-center justify-center gap-3 font-bold text-gray-500 text-base"
+                        <div class="no-session-banner w-full rounded-xl sm:rounded-2xl py-3.5 sm:py-4 flex items-center justify-center gap-2.5 font-bold text-gray-500 text-xs sm:text-base"
                              style="background:#111827;border:1px dashed #374151;">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                             </svg>
-                            <span>Tidak Ada Sesi Absensi yang Aktif</span>
+                            <span>Tidak Ada Sesi Absensi Aktif</span>
                         </div>
                         @endif
                     </div>
@@ -879,87 +881,87 @@
             </div>
 
             <!-- ── RIGHT COLUMN: Schedule & History Widgets ──────── -->
-            <div class="lg:col-span-5 flex flex-col gap-5">
+            <div class="lg:col-span-5 flex flex-col gap-3.5 sm:gap-5">
 
                 <!-- Biometric & Profile Status Card -->
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Status Biometrik Wajah</h2>
-                    <div class="flex items-center gap-4">
+                <div class="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <h2 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 sm:mb-3">Status Biometrik Wajah</h2>
+                    <div class="flex items-center gap-3 sm:gap-4">
                         @if(auth()->user()->face_photo_path)
-                            <div class="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
+                            <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
                                 <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-green-400"></span>
-                                    <p class="text-sm font-bold text-green-400">Wajah Terdaftar</p>
+                                    <p class="text-xs sm:text-sm font-bold text-green-400">Wajah Terdaftar</p>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-0.5">
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
                                     Terdaftar: {{ auth()->user()->face_registered_at?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
                                 </p>
                             </div>
                         @else
-                            <div class="biometric-empty-icon w-14 h-14 rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
-                                <svg class="w-7 h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <div class="biometric-empty-icon w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                                     <circle cx="12" cy="12" r="3"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-amber-400">Belum Terdaftar</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada absensi pertama Anda.</p>
+                                <p class="text-xs sm:text-sm font-bold text-amber-400">Belum Terdaftar</p>
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada absensi pertama.</p>
                             </div>
                         @endif
                     </div>
                 </div>
 
                 <!-- Active Schedule Cards -->
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h2>
-                        <a href="{{ route('user.agenda') }}" class="text-xs text-cyan-400 hover:underline">Lihat Agenda →</a>
+                <div class="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                        <h2 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h2>
+                        <a href="{{ route('user.agenda') }}" class="text-[11px] sm:text-xs text-cyan-400 hover:underline">Lihat Agenda →</a>
                     </div>
-                    <div class="space-y-2.5">
+                    <div class="space-y-2 sm:space-y-2.5">
                         @forelse($activeSchedules as $sch)
                         @php
                             $isSessionBelumMulai = ($sch['jenis'] === 'harian' && $isMagangBelumMulai);
                             $sessionIsActive = $sch['is_active'] && !$isSessionBelumMulai && !$isMagangSelesai;
                         @endphp
-                        <div class="rounded-2xl px-4 py-3 flex items-center gap-3 transition-all"
+                        <div class="rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2.5 sm:gap-3 transition-all"
                              style="background:{{ $isSessionBelumMulai ? '#111827' : ($sessionIsActive && !$sch['sudah_absen'] ? 'rgba(6,182,212,.08)' : '#111827') }};
                                     border:1px solid {{ $isSessionBelumMulai ? '#1f2937' : ($sch['sudah_absen'] ? 'rgba(34,197,94,.3)' : ($sessionIsActive ? 'rgba(6,182,212,.4)' : '#1f2937')) }};">
-                            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center flex-shrink-0"
                                  style="background:{{ $isSessionBelumMulai ? 'rgba(55,65,81,.3)' : ($sch['sudah_absen'] ? 'rgba(34,197,94,.15)' : ($sessionIsActive ? 'rgba(6,182,212,.15)' : 'rgba(55,65,81,.3)')) }};">
                                 @if($isSessionBelumMulai)
-                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 @elseif($sch['sudah_absen'])
-                                    <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 @elseif($sessionIsActive)
                                     <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 pulse-green"></div>
                                 @else
-                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 @endif
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-semibold {{ $isSessionBelumMulai ? 'text-gray-400' : ($sch['sudah_absen'] ? 'text-green-400' : ($sessionIsActive ? 'text-cyan-300' : 'text-gray-400')) }}">
+                                <p class="text-xs sm:text-sm font-semibold {{ $isSessionBelumMulai ? 'text-gray-400' : ($sch['sudah_absen'] ? 'text-green-400' : ($sessionIsActive ? 'text-cyan-300' : 'text-gray-400')) }}">
                                     {{ $sch['label'] }}
                                 </p>
-                                <p class="text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
+                                <p class="text-[10px] sm:text-xs text-gray-500 mt-0.5">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
                             </div>
                             @if($isSessionBelumMulai)
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);">Belum Mulai</span>
+                                <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);">Belum Mulai</span>
                             @elseif($isMagangSelesai)
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);">Selesai</span>
+                                <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);">Selesai</span>
                             @elseif($sch['sudah_absen'])
-                                <span class="attendance-status-badge text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">Hadir</span>
+                                <span class="attendance-status-badge text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full" style="background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);">Hadir</span>
                             @elseif($sessionIsActive)
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
+                                <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full" style="background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.35);">AKTIF</span>
                             @else
-                                <span class="text-xs text-gray-600">Terkunci</span>
+                                <span class="text-[10px] sm:text-xs text-gray-600">Terkunci</span>
                             @endif
                         </div>
                         @empty
-                        <div class="rounded-2xl p-4 text-center" style="background:#111827;border:1px solid #1f2937;">
+                        <div class="rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center" style="background:#111827;border:1px solid #1f2937;">
                             <p class="text-xs text-gray-500">Tidak ada sesi absensi untuk hari ini.</p>
                         </div>
                         @endforelse
@@ -968,33 +970,33 @@
 
                 <!-- Today's Attendance Feed Widget -->
                 @if($todayAttendances->count())
-                <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Riwayat Absensi Hari Ini</h2>
-                        <a href="{{ route('user.riwayat') }}" class="text-xs text-cyan-400 hover:underline">Semua Riwayat →</a>
+                <div class="rounded-2xl sm:rounded-3xl p-3.5 sm:p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                    <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                        <h2 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Riwayat Absensi Hari Ini</h2>
+                        <a href="{{ route('user.riwayat') }}" class="text-[11px] sm:text-xs text-cyan-400 hover:underline">Semua Riwayat →</a>
                     </div>
-                    <div class="space-y-3">
+                    <div class="space-y-2 sm:space-y-3">
                         @foreach($todayAttendances as $att)
-                        <div class="flex items-center gap-3 p-3 rounded-2xl" style="background:#111827;border:1px solid #1f2937;">
+                        <div class="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl" style="background:#111827;border:1px solid #1f2937;">
                             @if($att->foto_path)
-                            <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-green-500/30">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-green-500/30">
                                 <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie Absensi" onerror="this.style.display='none'">
                             </div>
                             @endif
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-white">
+                                <p class="text-xs sm:text-sm font-bold text-white">
                                     @switch($att->jenis)
                                         @case('apel') Apel Pagi @break
                                         @case('harian') Absen Masuk Harian @break
                                         @case('hari_penting') {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }} @break
                                     @endswitch
                                 </p>
-                                <p class="text-xs text-gray-400 mt-0.5">
-                                    {{ \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB
+                                <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">
+                                    {{ \Carbon\Carbon::parse($att->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB
                                     @if($att->jarak_meter) · {{ $att->jarak_meter }}m @endif
                                 </p>
                             </div>
-                            <span class="attendance-status-badge text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">Tercatat</span>
+                            <span class="attendance-status-badge text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full" style="background:#14532d;color:#4ade80;">Tercatat</span>
                         </div>
                         @endforeach
                     </div>

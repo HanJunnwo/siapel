@@ -5,67 +5,67 @@
 @section('page-subtitle', 'Manajemen jadwal upacara hari besar, apel khusus, dan event dinas')
 
 @section('content')
-<div class="space-y-5">
+<div class="space-y-3.5 sm:space-y-5">
 
     <!-- Header Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Daftar Agenda Hari Besar</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Atur jadwal upacara, jam buka-tutup presensi, dan target peserta</p>
+            <h2 class="text-xs sm:text-base font-bold text-white">Daftar Agenda Hari Besar</h2>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Atur jadwal upacara, jam buka-tutup presensi, dan target peserta</p>
         </div>
-        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/15 w-full sm:w-auto">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/15 w-full sm:w-auto">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Tambah Jadwal Baru
         </a>
     </div>
 
     <!-- Filter Card -->
-    <div class="rounded-3xl border border-white/10 p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-        <form method="GET" action="{{ route('admin.hari-penting.index') }}" class="flex flex-col sm:flex-row gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama acara atau keterangan..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
-            <select name="target_user" class="px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.hari-penting.index') }}" class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama acara atau keterangan..." class="flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
+            <select name="target_user" class="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
                 <option value="">Semua Target Peserta</option>
                 <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Semua (Pegawai & Pemagang)</option>
                 <option value="pegawai_saja" {{ request('target_user') === 'pegawai_saja' ? 'selected' : '' }}>Khusus Pegawai ASN</option>
             </select>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all">
+            <button type="submit" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all">
                 Filter
             </button>
             @if(request()->anyFilled(['search', 'target_user']))
-                <a href="{{ route('admin.hari-penting.index') }}" class="px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <a href="{{ route('admin.hari-penting.index') }}" class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </a>
             @endif
         </form>
     </div>
 
     <!-- Table / Card Container (Responsive Dual-view, Zero Sideways Scroll) -->
-    <div class="rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
         @if($events->isEmpty())
-            <div class="text-center py-16 text-slate-500">
-                <svg class="w-12 h-12 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p class="text-base font-semibold text-white">Belum Ada Agenda Hari Penting</p>
-                <p class="text-xs text-slate-400 mt-1">Tambahkan jadwal upacara atau peringatan hari besar baru.</p>
+            <div class="text-center py-12 sm:py-16 text-slate-500">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2.5 sm:mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-sm sm:text-base font-semibold text-white">Belum Ada Agenda Hari Penting</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Tambahkan jadwal upacara atau peringatan hari besar baru.</p>
             </div>
         @else
             <!-- ── MOBILE CARD VIEW (No sideways scroll, 100% full width) ── -->
             <div class="block lg:hidden divide-y divide-white/5">
                 @foreach($events as $event)
-                <div class="p-4 space-y-3">
+                <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <h3 class="font-bold text-white text-sm leading-tight">{{ $event->nama_acara }}</h3>
+                            <h3 class="font-bold text-white text-xs sm:text-sm leading-tight">{{ $event->nama_acara }}</h3>
                             @if($event->keterangan)
-                                <p class="text-xs text-slate-400 mt-1 line-clamp-2">{{ $event->keterangan }}</p>
+                                <p class="text-[11px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $event->keterangan }}</p>
                             @endif
                         </div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }} flex-shrink-0">
-                            {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua Peserta' }}
+                        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }} flex-shrink-0">
+                            {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua' }}
                         </span>
                     </div>
 
                     <!-- Meta Details -->
-                    <div class="rounded-2xl p-3 bg-slate-900/60 border border-white/5 space-y-1 text-xs">
+                    <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 text-[11px] sm:text-xs">
                         <div class="flex justify-between">
                             <span class="text-slate-400">Tanggal:</span>
                             <span class="text-white font-medium">{{ $event->tanggal->translatedFormat('l, d F Y') }}</span>
@@ -74,23 +74,23 @@
                             <span class="text-slate-400">Jam Presensi:</span>
                             <span class="text-cyan-400 font-mono font-semibold">{{ substr($event->jam_mulai, 0, 5) }} - {{ substr($event->jam_selesai, 0, 5) }} WIB</span>
                         </div>
-                        <div class="flex justify-between items-center pt-1">
+                        <div class="flex justify-between items-center pt-0.5 sm:pt-1">
                             <span class="text-slate-400">Kehadiran:</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
+                            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
                                 {{ $event->attendances_count }} Hadir
                             </span>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex items-center justify-end gap-2 pt-1">
-                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-cyan-300 bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 transition-all">
+                    <div class="flex items-center justify-end gap-1.5 sm:gap-2 pt-0.5 sm:pt-1">
+                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-cyan-300 bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-400/30 transition-all">
                             Edit Jadwal
                         </a>
                         <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all">
+                            <button type="submit" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all">
                                 Hapus
                             </button>
                         </form>

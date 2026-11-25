@@ -8,46 +8,46 @@
 <div class="space-y-5" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
     <!-- Header & Info Banner -->
-    <div class="p-4 rounded-3xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 flex-shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 flex-shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
             <div>
                 <p class="text-xs font-bold text-white">Data Master Pegawai ASN (PNS & PPPK)</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Pegawai memiliki kewajiban absensi Apel Pagi Gabungan (Senin) serta acara Hari Penting kedinasan.</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Pegawai memiliki kewajiban absensi Apel Pagi Gabungan (Senin) serta acara Hari Penting kedinasan.</p>
             </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            <span class="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                 Total: {{ $pegawai->total() }} Pegawai
             </span>
         </div>
     </div>
 
     <!-- Search & Filter Card -->
-    <div class="rounded-3xl border border-white/10 p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-        <form method="GET" action="{{ route('admin.pegawai') }}" class="flex flex-col sm:flex-row gap-3">
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.pegawai') }}" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
             <div class="relative flex-1">
                 <input
                     type="text"
                     name="search"
                     value="{{ request('search') }}"
                     placeholder="Cari nama pegawai, NIP, bidang, atau email..."
-                    class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                    class="w-full pl-9 sm:pl-10 pr-3.5 sm:pr-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
                 >
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shadow-lg shadow-cyan-500/20">
+                <button type="submit" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shadow-lg shadow-cyan-500/20">
                     Cari Pegawai
                 </button>
                 @if(request()->filled('search'))
-                    <a href="{{ route('admin.pegawai') }}" class="px-3 py-2.5 rounded-2xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center">
+                    <a href="{{ route('admin.pegawai') }}" class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center">
                         Reset
                     </a>
                 @endif
@@ -56,47 +56,47 @@
     </div>
 
     <!-- Container Card (Responsive Dual View) -->
-    <div class="rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
         @if($pegawai->isEmpty())
-            <div class="text-center py-16 text-slate-500">
-                <svg class="w-12 h-12 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <p class="text-base font-semibold text-white">Tidak Ada Data Pegawai</p>
-                <p class="text-xs text-slate-400 mt-1">Belum ada akun pegawai ASN yang sesuai dengan kata kunci pencarian.</p>
+            <div class="text-center py-12 sm:py-16 text-slate-500">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2.5 sm:mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <p class="text-sm sm:text-base font-semibold text-white">Tidak Ada Data Pegawai</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Belum ada akun pegawai ASN yang sesuai dengan kata kunci pencarian.</p>
             </div>
         @else
             <!-- ── MOBILE CARD VIEW ── -->
             <div class="block lg:hidden divide-y divide-white/5">
                 @foreach($pegawai as $p)
-                <div class="p-4 space-y-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
+                <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+                    <div class="flex items-start justify-between gap-2.5 sm:gap-3">
+                        <div class="flex items-center gap-2.5 sm:gap-3">
                             @if($p->face_photo_path)
                                 <button
                                     @click="modalImg = '{{ asset('storage/' . $p->face_photo_path) }}'; modalName = '{{ addslashes($p->name) }}'; modalDetails = 'NIP: {{ $p->nip ?? '-' }} • Terdaftar: {{ $p->face_registered_at ? $p->face_registered_at->format('d/m/Y H:i') : '-' }} WIB'; modalOpen = true"
-                                    class="w-12 h-12 rounded-2xl overflow-hidden border border-indigo-400/30 flex-shrink-0 relative group"
+                                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden border border-indigo-400/30 flex-shrink-0 relative group"
                                 >
                                     <img src="{{ asset('storage/' . $p->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
                                 </button>
                             @else
-                                <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 font-bold text-sm flex-shrink-0">
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 font-bold text-xs sm:text-sm flex-shrink-0">
                                     {{ strtoupper(substr($p->name, 0, 1)) }}
                                 </div>
                             @endif
-                            <div>
-                                <h3 class="font-bold text-white text-sm leading-tight">{{ $p->name }}</h3>
-                                <p class="text-xs text-cyan-400 font-mono mt-0.5">NIP: {{ $p->nip ?? '-' }}</p>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $p->name }}</h3>
+                                <p class="text-[11px] sm:text-xs text-cyan-400 font-mono mt-0.5">NIP: {{ $p->nip ?? '-' }}</p>
                             </div>
                         </div>
 
                         <!-- Status Biometrik Badge -->
                         <div>
                             @if($p->hasFaceRegistered())
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                     Wajah OK
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                                     Belum Ada Wajah
                                 </span>
                             @endif
@@ -104,14 +104,14 @@
                     </div>
 
                     <!-- Details Box -->
-                    <div class="rounded-2xl p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-xs">
+                    <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs">
                         <div class="flex justify-between">
                             <span class="text-slate-400">Bidang Penempatan:</span>
                             <span class="text-indigo-300 font-semibold text-right">{{ $p->bidang ?? '-' }}</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">Email:</span>
-                            <span class="text-slate-300 font-mono text-[11px] text-right">{{ $p->email }}</span>
+                            <span class="text-slate-300 font-mono text-[10px] sm:text-[11px] text-right truncate max-w-[180px]">{{ $p->email }}</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">Total Kehadiran:</span>
@@ -120,27 +120,29 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="grid grid-cols-2 gap-2 pt-0.5 sm:pt-1">
                         @if($p->hasFaceRegistered())
                             <form method="POST" action="{{ route('admin.users.reset-face', $p->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah pegawai {{ $p->name }}? Pegawai akan diminta merekam wajah baru saat absensi berikutnya.')">
                                 @csrf
-                                <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
+                                <button type="submit" class="w-full py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
                                     Reset Wajah
                                 </button>
                             </form>
                         @else
-                            <div class="py-2 text-center text-[11px] text-slate-500 italic">Wajah belum ada</div>
+                            <div class="py-1.5 sm:py-2 text-center text-[10px] sm:text-[11px] text-slate-500 italic">Wajah belum ada</div>
                         @endif
 
                         <form method="POST" action="{{ route('admin.pegawai.delete', $p->id) }}" onsubmit="return confirm('Hapus permanen akun pegawai {{ $p->name }}? Seluruh riwayat presensinya akan dibersihkan.')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
+                            <button type="submit" class="w-full py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
                                 Hapus Pegawai
                             </button>
                         </form>
                     </div>
                 </div>
+                @endforeach
+            </div>
                 @endforeach
             </div>
 

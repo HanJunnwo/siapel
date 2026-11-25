@@ -323,28 +323,28 @@
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6" x-data="officeSettings()" x-init="initMap(); initThemeListener()">
+<div class="max-w-4xl mx-auto space-y-4 sm:space-y-6" x-data="officeSettings()" x-init="initMap(); initThemeListener()">
 
     @if($errors->any())
-        <div class="p-4 rounded-2xl border border-rose-400/40 bg-rose-400/10 space-y-1">
+        <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-rose-400/40 bg-rose-400/10 space-y-1">
             @foreach($errors->all() as $err)
                 <p class="text-xs text-rose-300">• {{ $err }}</p>
             @endforeach
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="space-y-6">
+    <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="space-y-4 sm:space-y-6">
         @csrf
 
         <!-- 1. Geofencing & Koordinat Kantor -->
-        <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
+        <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-6 shadow-xl space-y-3 sm:space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-white/5">
                 <div>
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                        <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Titik Lokasi Kantor & Geofence
                     </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Pusat absensi Dinas Komunikasi dan Informatika Provinsi Sumatera Utara</p>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Pusat absensi Dinas Komunikasi dan Informatika Provinsi Sumatera Utara</p>
                 </div>
 
                 <!-- Tombol Ambil Lokasi Saya Saat Ini -->
@@ -352,10 +352,10 @@
                     type="button"
                     @click="getCurrentLocation()"
                     :disabled="isLocating"
-                    class="btn-get-location inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-300 border border-cyan-400/30 bg-cyan-400/10 hover:bg-cyan-400/20 transition-all flex-shrink-0 w-full sm:w-auto"
+                    class="btn-get-location inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-cyan-300 border border-cyan-400/30 bg-cyan-400/10 hover:bg-cyan-400/20 transition-all flex-shrink-0 w-full sm:w-auto"
                 >
-                    <svg x-show="!isLocating" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <svg x-show="isLocating" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <svg x-show="!isLocating" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <svg x-show="isLocating" class="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     <span x-text="isLocating ? 'Mendeteksi GPS...' : 'Ambil Lokasi Saat Ini'"></span>
                 </button>
             </div>
@@ -363,24 +363,24 @@
             <!-- Interactive Map Picker (OpenStreetMap Zero Watermark) -->
             <div class="space-y-2">
                 <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-300 font-semibold flex items-center gap-2">
+                    <span class="text-slate-300 font-semibold flex items-center gap-1.5 sm:gap-2">
                         <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                         Peta Geofence Presensi Kantor
                     </span>
-                    <span class="text-[11px] text-cyan-400 font-mono font-bold">Jangkauan: <span x-text="radius + ' meter'"></span></span>
+                    <span class="text-[10px] sm:text-[11px] text-cyan-400 font-mono font-bold">Jangkauan: <span x-text="radius + ' meter'"></span></span>
                 </div>
 
-                <div class="relative w-full rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-inner" style="height: 420px; min-height: 420px; width: 100%;">
-                    <div id="adminMap" style="height: 420px; min-height: 420px; width: 100%;" class="z-0"></div>
+                <div class="relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-inner h-[280px] min-h-[280px] sm:h-[400px] sm:min-h-[400px]">
+                    <div id="adminMap" class="w-full h-full z-0"></div>
 
                     <!-- Tombol Cepat: Fokuskan Peta ke Seluruh Lingkaran Radius -->
                     <button
                         type="button"
                         @click="fitToCircle()"
                         title="Sesuaikan zoom peta agar seluruh lingkaran radius terlihat"
-                        class="btn-fit-circle absolute top-2 right-2 z-10 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-950 hover:border-cyan-300 flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all active:scale-95"
+                        class="btn-fit-circle absolute top-2 right-2 z-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-900/90 border border-cyan-400/40 text-[10px] sm:text-[11px] font-semibold text-cyan-300 hover:bg-cyan-950 hover:border-cyan-300 flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all active:scale-95"
                     >
-                        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <span>Fokuskan ke Lingkaran</span>
                     </button>
 
@@ -393,31 +393,31 @@
             </div>
 
             <!-- Form Koordinat & Radius (Responsive Grid) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 pt-1">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Latitude Kantor</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Latitude Kantor</label>
                     <input
                         type="text"
                         name="kantor_lat"
                         x-model="lat"
                         @input="onManualCoordChange()"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
                     >
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Longitude Kantor</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Longitude Kantor</label>
                     <input
                         type="text"
                         name="kantor_lng"
                         x-model="lng"
                         @input="onManualCoordChange()"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
                     >
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Batas Radius Presensi (Meter)</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Batas Radius Presensi (Meter)</label>
                     <div class="relative">
                         <input
                             type="number"
@@ -427,39 +427,39 @@
                             min="1"
                             max="100000"
                             required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all pr-14"
+                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all pr-14"
                         >
-                        <span class="absolute right-3.5 top-2.5 text-xs text-slate-500 font-mono">Meter</span>
+                        <span class="absolute right-3.5 top-2 text-xs text-slate-500 font-mono">Meter</span>
                     </div>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-400">Presensi di luar radius ini otomatis ditolak oleh validasi sistem backend.</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-400">Presensi di luar radius ini otomatis ditolak oleh validasi sistem backend.</p>
         </div>
 
         <!-- 2. Jam Buka-Tutup Presensi -->
-        <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="pb-3 border-b border-white/5">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-6 shadow-xl space-y-3 sm:space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="pb-2.5 sm:pb-3 border-b border-white/5">
+                <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Jadwal & Jam Presensi (WIB)
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Konfigurasi waktu buka dan tutup absensi otomatis</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Konfigurasi waktu buka dan tutup absensi otomatis</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 <!-- Apel Pagi -->
-                <div class="p-4 rounded-2xl border border-white/5 bg-white/[0.02] space-y-3">
+                <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] space-y-2.5 sm:space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-cyan-300">Apel Pagi Gabungan</span>
-                        <span class="text-[10px] text-cyan-300 font-semibold px-2 py-0.5 rounded-full bg-cyan-400/10 border border-cyan-400/25">Hari Senin</span>
+                        <span class="text-[9px] sm:text-[10px] text-cyan-300 font-semibold px-2 py-0.5 rounded-full bg-cyan-400/10 border border-cyan-400/25">Hari Senin</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
+                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
                             <div class="time-input-wrapper relative">
-                                <input type="time" name="apel_jam_mulai" value="{{ old('apel_jam_mulai', $settings['apel_jam_mulai']) }}" required class="time-input-field w-full px-3 py-2 pr-9 rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                <input type="time" name="apel_jam_mulai" value="{{ old('apel_jam_mulai', $settings['apel_jam_mulai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
                                 <div class="time-picker-icon-btn">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="9"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
                                     </svg>
@@ -467,11 +467,11 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
+                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
                             <div class="time-input-wrapper relative">
-                                <input type="time" name="apel_jam_selesai" value="{{ old('apel_jam_selesai', $settings['apel_jam_selesai']) }}" required class="time-input-field w-full px-3 py-2 pr-9 rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                <input type="time" name="apel_jam_selesai" value="{{ old('apel_jam_selesai', $settings['apel_jam_selesai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
                                 <div class="time-picker-icon-btn">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="9"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
                                     </svg>
@@ -482,18 +482,18 @@
                 </div>
 
                 <!-- Harian Pemagang -->
-                <div class="p-4 rounded-2xl border border-white/5 bg-white/[0.02] space-y-3">
+                <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] space-y-2.5 sm:space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-300">Absen Harian Pemagang</span>
-                        <span class="text-[10px] text-emerald-300 font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25">Senin - Jumat</span>
+                        <span class="text-[9px] sm:text-[10px] text-emerald-300 font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25">Senin - Jumat</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
+                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
                             <div class="time-input-wrapper relative">
-                                <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="time-input-field w-full px-3 py-2 pr-9 rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
                                 <div class="time-picker-icon-btn">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="9"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
                                     </svg>
@@ -501,11 +501,11 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
+                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
                             <div class="time-input-wrapper relative">
-                                <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="time-input-field w-full px-3 py-2 pr-9 rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
                                 <div class="time-picker-icon-btn">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="9"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
                                     </svg>
@@ -518,69 +518,69 @@
         </div>
 
         <!-- 3. Token Registrasi Pegawai ASN -->
-        <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="pb-3 border-b border-white/5">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+        <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-6 shadow-xl space-y-3 sm:space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="pb-2.5 sm:pb-3 border-b border-white/5">
+                <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                     Kode Akses Registrasi Pegawai ASN
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Token rahasia yang wajib diisi saat pendaftaran akun ASN untuk mencegah akun liar</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Token rahasia yang wajib diisi saat pendaftaran akun ASN untuk mencegah akun liar</p>
             </div>
 
             <div class="max-w-md">
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Kode Akses Token</label>
+                <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Kode Akses Token</label>
                 <div class="relative">
                     <input
                         type="text"
                         name="kode_akses_pegawai"
                         value="{{ old('kode_akses_pegawai', $settings['kode_akses_pegawai']) }}"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-purple-400/30 bg-purple-500/5 text-xs text-purple-300 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-purple-400 transition-all tracking-wider"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-purple-400/30 bg-purple-500/5 text-xs text-purple-300 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-purple-400 transition-all tracking-wider"
                     >
                 </div>
-                <p class="text-[11px] text-slate-400 mt-1">Hanya berikan token ini kepada pegawai resmi Diskominfo Sumut.</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1">Hanya berikan token ini kepada pegawai resmi Diskominfo Sumut.</p>
             </div>
         </div>
 
         <!-- 4. Preferensi Tema Tampilan Sistem (Dark Mode & Light Mode) -->
-        <div class="rounded-3xl border border-white/10 p-4 sm:p-6 shadow-xl space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <div class="pb-3 border-b border-white/5">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-6 shadow-xl space-y-3 sm:space-y-4" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <div class="pb-2.5 sm:pb-3 border-b border-white/5">
+                <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
                     </svg>
                     Tema Tampilan Sistem
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Pilih mode tampilan antarmuka (Light Mode / Dark Mode) sesuai kebutuhan operasional</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Pilih mode tampilan antarmuka (Light Mode / Dark Mode) sesuai kebutuhan operasional</p>
             </div>
 
             <!-- Hidden Input for Form Submission -->
             <input type="hidden" name="tema_sistem" :value="theme">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <!-- Option 1: Mode Terang (Light Mode) with Sun SVG Icon (No Emoji) -->
                 <button
                     type="button"
                     @click="setTheme('light')"
-                    class="theme-option-card"
+                    class="theme-option-card !p-3 sm:!p-4"
                     :class="theme === 'light' ? 'is-active' : 'is-inactive'"
                 >
                     <!-- Sun SVG Icon Container -->
-                    <div class="option-icon sun-badge w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="option-icon sun-badge w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="5" stroke-width="2"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
                         </svg>
                     </div>
 
-                    <div class="flex-1 min-w-0">
+                    <div class="flex-1 min-w-0 text-left">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="option-title text-sm font-bold">Mode Terang</span>
-                            <div class="option-radio w-4 h-4 rounded-full border flex items-center justify-center">
+                            <span class="option-title text-xs sm:text-sm font-bold">Mode Terang</span>
+                            <div class="option-radio w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center">
                                 <div x-show="theme === 'light'" class="option-radio-dot w-1.5 h-1.5 rounded-full"></div>
                             </div>
                         </div>
-                        <p class="option-desc text-xs mt-1 leading-relaxed">
+                        <p class="option-desc text-[11px] sm:text-xs mt-1 leading-relaxed">
                             Latar belakang putih bersih dengan kontras tajam dan peta berwarna alami untuk lingkungan kerja terang.
                         </p>
                     </div>
@@ -590,24 +590,24 @@
                 <button
                     type="button"
                     @click="setTheme('dark')"
-                    class="theme-option-card"
+                    class="theme-option-card !p-3 sm:!p-4"
                     :class="theme === 'dark' ? 'is-active' : 'is-inactive'"
                 >
                     <!-- Moon SVG Icon Container -->
-                    <div class="option-icon moon-badge w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="option-icon moon-badge w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                         </svg>
                     </div>
 
-                    <div class="flex-1 min-w-0">
+                    <div class="flex-1 min-w-0 text-left">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="option-title text-sm font-bold">Mode Gelap</span>
-                            <div class="option-radio w-4 h-4 rounded-full border flex items-center justify-center">
+                            <span class="option-title text-xs sm:text-sm font-bold">Mode Gelap</span>
+                            <div class="option-radio w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center">
                                 <div x-show="theme === 'dark'" class="option-radio-dot w-1.5 h-1.5 rounded-full"></div>
                             </div>
                         </div>
-                        <p class="option-desc text-xs mt-1 leading-relaxed">
+                        <p class="option-desc text-[11px] sm:text-xs mt-1 leading-relaxed">
                             Nuansa elegan futuristik gelap khas Siapel Kominfo, mengurangi kelelahan mata dan hemat daya layar.
                         </p>
                     </div>
@@ -616,8 +616,8 @@
         </div>
 
         <!-- Submit Button -->
-        <div class="flex justify-end pt-2">
-            <button type="submit" class="btn-primary-action w-full sm:w-auto px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20">
+        <div class="flex justify-end pt-1 sm:pt-2">
+            <button type="submit" class="btn-primary-action w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20">
                 Simpan Seluruh Pengaturan
             </button>
         </div>

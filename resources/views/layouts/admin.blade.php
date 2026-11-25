@@ -451,24 +451,24 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
 
         <!-- Top Header -->
-        <header class="h-16 border-b border-white/10 px-4 sm:px-6 flex items-center justify-between flex-shrink-0" style="background: rgba(9,13,22,0.85); backdrop-filter: blur(16px);">
-            <div class="flex items-center gap-3">
+        <header class="h-14 sm:h-16 border-b border-white/10 px-3.5 sm:px-6 flex items-center justify-between flex-shrink-0" style="background: rgba(9,13,22,0.85); backdrop-filter: blur(16px);">
+            <div class="flex items-center gap-2.5 sm:gap-3">
                 <button @click="sidebarOpen = true" class="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div>
-                    <h1 class="text-sm sm:text-base font-bold text-white leading-tight">@yield('page-title', 'Dashboard')</h1>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">@yield('page-subtitle', 'Siapel Diskominfo Sumut')</p>
+                    <h1 class="text-xs sm:text-base font-bold text-white leading-tight">@yield('page-title', 'Dashboard')</h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 hidden sm:block">@yield('page-subtitle', 'Siapel Diskominfo Sumut')</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-medium text-slate-300">WIB (UTC+7)</span>
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[11px] sm:text-xs font-medium text-slate-300">WIB (UTC+7)</span>
             </div>
         </header>
 
         <!-- Main Body Content -->
-        <main class="flex-1 p-3.5 sm:p-5 lg:p-6 pb-28 lg:pb-8 overflow-x-hidden">
+        <main class="flex-1 p-3 sm:p-5 lg:p-6 pb-24 sm:pb-28 lg:pb-8 overflow-x-hidden">
             @if(session('success'))
                 <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
                      class="mb-4 flex items-center gap-3 px-4 py-3 rounded-2xl border border-emerald-400/40 bg-emerald-400/10">

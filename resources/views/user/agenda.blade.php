@@ -45,53 +45,55 @@
             border: 1px solid #a7f3d0 !important;
         }
         .bottom-nav { background: rgba(13, 17, 23, .95); backdrop-filter: blur(20px); border-top: 1px solid #1f2937; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
-        .nav-item span { font-size: .68rem; font-weight: 600; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; cursor: pointer; text-decoration: none; }
+        .nav-item span { font-size: .62rem; font-weight: 600; }
+        .nav-item svg { width: 1.25rem; height: 1.25rem; }
         .nav-center-btn {
-            width: 58px; height: 58px; border-radius: 50%;
+            width: 48px; height: 48px; border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
-            margin-top: -24px;
+            box-shadow: 0 0 16px rgba(6, 182, 212, .45), 0 3px 12px rgba(0, 0, 0, .35);
+            margin-top: -18px;
         }
+        .nav-center-btn svg { width: 1.35rem; height: 1.35rem; }
     </style>
 </head>
 <body class="text-white min-h-screen pb-24 md:pb-12">
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6">
+<div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
 
     <!-- Header -->
-    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('user.dashboard') }}" class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition">
-                <svg class="w-5 h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div class="flex items-center justify-between mb-3.5 sm:mb-5 pb-3 sm:pb-4 border-b border-gray-800">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <div>
-                <h1 class="text-xl font-bold text-white">Agenda & Jadwal Presensi</h1>
-                <p class="text-xs text-gray-400">Kalender Upacara & Jam Masuk Dinas Kominfo Provsu</p>
+                <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Agenda & Jadwal Presensi</h1>
+                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Kalender Upacara & Jam Masuk Dinas Kominfo Provsu</p>
             </div>
         </div>
-        <span class="text-xs px-3 py-1.5 rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
+        <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
             WIB (UTC+7)
         </span>
     </div>
 
     <!-- Reguler Weekly Schedule Overview -->
-    <div class="mb-8">
-        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Jadwal Reguler Mingguan</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="mb-5 sm:mb-8">
+        <h2 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 sm:mb-3">Jadwal Reguler Mingguan</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
             <!-- Apel Pagi Gabungan -->
-            <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 flex items-center justify-center text-cyan-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <div class="rounded-xl sm:rounded-2xl p-3.5 sm:p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyan-500/15 flex items-center justify-center text-cyan-400 flex-shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-white">Apel Pagi Gabungan</h3>
-                        <p class="text-xs text-cyan-400 font-semibold">Setiap Hari Senin</p>
+                        <h3 class="font-bold text-xs sm:text-sm text-white">Apel Pagi Gabungan</h3>
+                        <p class="text-[11px] sm:text-xs text-cyan-400 font-semibold">Setiap Hari Senin</p>
                     </div>
                 </div>
-                <div class="space-y-1.5 text-xs text-gray-400">
+                <div class="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-gray-400">
                     <div class="flex justify-between">
                         <span>Rentang Absen:</span>
                         <strong class="text-white">{{ $settings['apel_jam_mulai'] ?? '07:30' }} – {{ $settings['apel_jam_selesai'] ?? '08:00' }} WIB</strong>
@@ -108,17 +110,17 @@
             </div>
 
             <!-- Absen Masuk Harian -->
-            <div class="rounded-3xl p-5" style="background:#0f172a;border:1px solid #1e293b;">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-2xl bg-teal-500/15 flex items-center justify-center text-teal-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="rounded-xl sm:rounded-2xl p-3.5 sm:p-5" style="background:#0f172a;border:1px solid #1e293b;">
+                <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-500/15 flex items-center justify-center text-teal-400 flex-shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-white">Absen Masuk Harian</h3>
-                        <p class="text-xs text-teal-400 font-semibold">Senin s/d Jumat (Hari Kerja)</p>
+                        <h3 class="font-bold text-xs sm:text-sm text-white">Absen Masuk Harian</h3>
+                        <p class="text-[11px] sm:text-xs text-teal-400 font-semibold">Senin s/d Jumat (Hari Kerja)</p>
                     </div>
                 </div>
-                <div class="space-y-1.5 text-xs text-gray-400">
+                <div class="space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-gray-400">
                     <div class="flex justify-between">
                         <span>Rentang Absen:</span>
                         <strong class="text-white">{{ $settings['jam_absen_harian_mulai'] ?? '08:00' }} – {{ $settings['jam_absen_harian_selesai'] ?? '09:00' }} WIB</strong>
@@ -137,43 +139,43 @@
     </div>
 
     <!-- Upcoming Hari Penting / Acara Besar -->
-    <div class="mb-8">
-        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Agenda Hari Penting & Upacara Khusus</h2>
-        <div class="space-y-3">
+    <div class="mb-6 sm:mb-8">
+        <h2 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 sm:mb-3">Agenda Hari Penting & Upacara Khusus</h2>
+        <div class="space-y-2.5 sm:space-y-3">
             @forelse($upcomingDays as $day)
-            <div class="rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            <div class="rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
                  style="background:#0f172a;border:1px solid #1e293b;">
-                <div class="flex items-start gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 flex flex-col items-center justify-center flex-shrink-0 text-amber-400 font-bold leading-tight">
-                        <span class="text-sm">{{ \Carbon\Carbon::parse($day->tanggal)->format('d') }}</span>
-                        <span class="text-[10px] uppercase font-semibold">{{ \Carbon\Carbon::parse($day->tanggal)->format('M') }}</span>
+                <div class="flex items-start gap-2.5 sm:gap-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/15 flex flex-col items-center justify-center flex-shrink-0 text-amber-400 font-bold leading-tight">
+                        <span class="text-xs sm:text-sm">{{ \Carbon\Carbon::parse($day->tanggal)->format('d') }}</span>
+                        <span class="text-[9px] sm:text-[10px] uppercase font-semibold">{{ \Carbon\Carbon::parse($day->tanggal)->format('M') }}</span>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-white">{{ $day->nama_acara }}</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">
+                        <h3 class="font-bold text-xs sm:text-sm text-white">{{ $day->nama_acara }}</h3>
+                        <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
                             Jam Sesi: {{ substr($day->jam_mulai,0,5) }} – {{ substr($day->jam_selesai,0,5) }} WIB
                         </p>
                         @if($day->keterangan)
-                            <p class="text-xs text-gray-500 mt-1">{{ $day->keterangan }}</p>
+                            <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">{{ $day->keterangan }}</p>
                         @endif
                     </div>
                 </div>
-                <div class="flex items-center gap-2 self-start sm:self-center">
-                    <span class="text-xs px-2.5 py-1 rounded-full font-semibold {{ $day->target_user === 'pegawai_saja' ? 'badge-target-pegawai' : 'badge-target-semua' }}"
+                <div class="flex items-center gap-1.5 sm:gap-2 self-start sm:self-center">
+                    <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-semibold {{ $day->target_user === 'pegawai_saja' ? 'badge-target-pegawai' : 'badge-target-semua' }}"
                           style="background:{{ $day->target_user === 'pegawai_saja' ? '#1e293b' : '#064e3b' }};
                                  color:{{ $day->target_user === 'pegawai_saja' ? '#93c5fd' : '#6ee7b7' }};">
                         {{ $day->target_user === 'pegawai_saja' ? 'Pegawai ASN Saja' : 'Semua User' }}
                     </span>
                     @if(\Carbon\Carbon::parse($day->tanggal)->isToday())
-                        <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Hari Ini</span>
+                        <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Hari Ini</span>
                     @endif
                 </div>
             </div>
             @empty
-            <div class="rounded-2xl p-8 text-center" style="background:#0f172a;border:1px solid #1e293b;">
-                <svg class="w-12 h-12 text-gray-600 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p class="text-sm font-semibold text-gray-400">Belum ada agenda hari penting mendatang</p>
-                <p class="text-xs text-gray-600 mt-0.5">Admin akan menambahkan jadwal acara upacara atau peringatan resmi di sini.</p>
+            <div class="rounded-xl sm:rounded-2xl p-6 sm:p-8 text-center" style="background:#0f172a;border:1px solid #1e293b;">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-xs sm:text-sm font-semibold text-gray-400">Belum ada agenda hari penting mendatang</p>
+                <p class="text-[11px] sm:text-xs text-gray-600 mt-0.5">Admin akan menambahkan jadwal acara upacara atau peringatan resmi di sini.</p>
             </div>
             @endforelse
         </div>

@@ -105,86 +105,94 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
-            padding: 6px 10px;
+            gap: 2px;
+            padding: 4px 6px;
             cursor: pointer;
             text-decoration: none;
         }
         .nav-item span {
-            font-size: .68rem;
+            font-size: .62rem;
             font-weight: 600;
         }
+        .nav-item svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
         .nav-center-btn {
-            width: 58px;
-            height: 58px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
-            margin-top: -24px;
+            box-shadow: 0 0 16px rgba(6, 182, 212, .45), 0 3px 12px rgba(0, 0, 0, .35);
+            margin-top: -18px;
+        }
+        .nav-center-btn svg {
+            width: 1.35rem;
+            height: 1.35rem;
         }
     </style>
 </head>
-<body class="text-white min-h-screen pb-32" x-data="userSettings()">
+<body class="text-white min-h-screen pb-24 sm:pb-32" x-data="userSettings()">
 
-<div class="max-w-2xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+<div class="max-w-2xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-6">
 
     <!-- Header Navigation -->
-    <div class="flex items-center gap-3 pb-4 border-b border-gray-800">
-        <a href="{{ route('user.dashboard') }}" class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0" title="Kembali ke Beranda">
-            <svg class="w-5 h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <div class="flex items-center gap-2.5 sm:gap-3 pb-3 sm:pb-4 border-b border-gray-800">
+        <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0" title="Kembali ke Beranda">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Pengaturan & Profil</h1>
-            <p class="text-xs text-gray-400 truncate">Kelola preferensi tema dan koreksi informasi akun</p>
+            <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Pengaturan & Profil</h1>
+            <p class="text-[11px] sm:text-xs text-gray-400 truncate">Kelola preferensi tema dan koreksi informasi akun</p>
         </div>
     </div>
 
     <!-- Feedback Alerts -->
     @if(session('success'))
-        <div class="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 shadow-lg" style="background-color: rgba(16, 185, 129, 0.1);">
-            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <div class="flex items-center gap-2.5 sm:gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl border border-emerald-400/40 bg-emerald-400/10 shadow-lg" style="background-color: rgba(16, 185, 129, 0.1);">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
             <p class="text-xs sm:text-sm font-semibold text-emerald-300">{{ session('success') }}</p>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="p-4 rounded-2xl border border-rose-400/40 bg-rose-400/10 space-y-1.5 shadow-lg" style="background-color: rgba(244, 63, 94, 0.1);">
-            <p class="text-xs font-bold text-rose-300">Mohon periksa kembali formulir:</p>
+        <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-rose-400/40 bg-rose-400/10 space-y-1 sm:space-y-1.5 shadow-lg" style="background-color: rgba(244, 63, 94, 0.1);">
+            <p class="text-[11px] sm:text-xs font-bold text-rose-300">Mohon periksa kembali formulir:</p>
             @foreach($errors->all() as $err)
-                <p class="text-xs text-rose-300">• {{ $err }}</p>
+                <p class="text-[11px] sm:text-xs text-rose-300">• {{ $err }}</p>
             @endforeach
         </div>
     @endif
 
     <!-- User Identity Overview Card -->
-    <div class="card-box rounded-3xl p-6 text-center" style="background:#0f172a;border:1px solid #1e293b;">
-        <div class="relative w-20 h-20 mx-auto mb-3">
+    <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center" style="background:#0f172a;border:1px solid #1e293b;">
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2.5 sm:mb-3">
             @if(auth()->user()->face_photo_path)
-                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-20 h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'">
+                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'">
             @else
-                <div class="user-profile-avatar w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-2xl font-bold mx-auto shadow-lg text-white">
+                <div class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                 </div>
             @endif
-            <div class="absolute bottom-0 right-0 w-5 h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
+            <div class="absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
         </div>
 
-        <h2 class="text-lg font-bold text-white">{{ auth()->user()->name }}</h2>
-        <p class="text-xs text-gray-400 mt-0.5">
+        <h2 class="text-base sm:text-lg font-bold text-white">{{ auth()->user()->name }}</h2>
+        <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
             {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }}
         </p>
-        <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
-            <span class="user-role-badge text-xs px-3 py-1 rounded-full font-semibold border"
+        <div class="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+            <span class="user-role-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border"
                   style="background:#0c1f33;color:#38bdf8;border-color:#0ea5e940;">
                 {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
             </span>
             @if(auth()->user()->hasFaceRegistered())
-                <span class="user-face-badge text-xs px-3 py-1 rounded-full font-semibold border inline-flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <span>Biometrik Wajah Aktif</span>
+                <span class="user-face-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border inline-flex items-center gap-1 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span>Biometrik Aktif</span>
                 </span>
             @endif
         </div>
@@ -257,30 +265,30 @@
     </div>
 
     <!-- Section 2: Form Edit Profil & Koreksi Data Registrasi -->
-    <div class="card-box rounded-3xl p-5 sm:p-6 space-y-5" style="background:#0f172a;border:1px solid #1e293b;">
-        <div class="pb-3 border-b border-gray-800">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+    <div class="card-box rounded-xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3.5 sm:space-y-5" style="background:#0f172a;border:1px solid #1e293b;">
+        <div class="pb-2.5 sm:pb-3 border-b border-gray-800">
+            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
                 <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
                 Koreksi & Edit Data Profil
             </h3>
-            <p class="text-xs text-gray-400 mt-0.5">Perbarui informasi jika terdapat kesalahan penginputan saat pendaftaran awal</p>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Perbarui informasi jika terdapat kesalahan penginputan saat pendaftaran awal</p>
         </div>
 
-        <form method="POST" action="{{ route('user.profil.update') }}" class="space-y-4">
+        <form method="POST" action="{{ route('user.profil.update') }}" class="space-y-3 sm:space-y-4">
             @csrf
             @method('PUT')
 
             <!-- Nama Lengkap -->
             <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1">Nama Lengkap</label>
+                <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Nama Lengkap</label>
                 <input
                     type="text"
                     name="name"
                     value="{{ old('name', auth()->user()->name) }}"
                     required
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                    class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                     placeholder="Nama lengkap sesuai identitas"
                 >
             </div>
@@ -288,63 +296,63 @@
             @if(auth()->user()->isPegawai())
                 <!-- NIP Pegawai -->
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Nomor Induk Pegawai (NIP)</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Nomor Induk Pegawai (NIP)</label>
                     <input
                         type="text"
                         name="nip"
                         value="{{ old('nip', auth()->user()->nip) }}"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                         placeholder="Contoh: 199001012020011001"
                     >
                 </div>
             @else
                 <!-- NIM / NISN Pemagang -->
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Nomor Induk Mahasiswa / Siswa (NIM / NISN)</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Nomor Induk Mahasiswa / Siswa (NIM / NISN)</label>
                     <input
                         type="text"
                         name="nim_nisn"
                         value="{{ old('nim_nisn', auth()->user()->nim_nisn) }}"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                         placeholder="Contoh: 2024001"
                     >
                 </div>
 
                 <!-- Asal Kampus / Sekolah -->
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 mb-1">Asal Kampus / Sekolah</label>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Asal Kampus / Sekolah</label>
                     <input
                         type="text"
                         name="asal_sekolah"
                         value="{{ old('asal_sekolah', auth()->user()->asal_sekolah) }}"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                        class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                         placeholder="Nama perguruan tinggi atau sekolah"
                     >
                 </div>
 
                 <!-- Periode Magang -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-300 mb-1">Tanggal Mulai Magang</label>
+                        <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Tanggal Mulai Magang</label>
                         <input
                             type="date"
                             name="tanggal_mulai_magang"
                             value="{{ old('tanggal_mulai_magang', optional(auth()->user()->tanggal_mulai_magang)->format('Y-m-d')) }}"
                             required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                         >
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-300 mb-1">Tanggal Selesai Magang</label>
+                        <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Tanggal Selesai Magang</label>
                         <input
                             type="date"
                             name="tanggal_selesai_magang"
                             value="{{ old('tanggal_selesai_magang', optional(auth()->user()->tanggal_selesai_magang)->format('Y-m-d')) }}"
                             required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                         >
                     </div>
                 </div>
@@ -352,50 +360,50 @@
 
             <!-- Bidang / Unit Kerja -->
             <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1">Bidang / Unit Penempatan</label>
+                <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Bidang / Unit Penempatan</label>
                 <input
                     type="text"
                     name="bidang"
                     value="{{ old('bidang', auth()->user()->bidang) }}"
                     required
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                    class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                     placeholder="Contoh: Bidang Aptika / Sekretariat / Bidang IKP"
                 >
             </div>
 
             <!-- Email (Opsional) -->
             <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1">Alamat Email (Opsional)</label>
+                <label class="block text-[11px] sm:text-xs font-semibold text-gray-300 mb-1">Alamat Email (Opsional)</label>
                 <input
                     type="email"
                     name="email"
                     value="{{ old('email', auth()->user()->email) }}"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                    class="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                     placeholder="alamat@email.com"
                 >
             </div>
 
             <!-- Ubah Password (Opsional) -->
-            <div class="pt-3 border-t border-gray-800/80 space-y-3">
-                <p class="text-xs font-semibold text-cyan-400">Ganti Password (Kosongkan jika tidak ingin mengubah)</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="pt-2.5 sm:pt-3 border-t border-gray-800/80 space-y-2.5 sm:space-y-3">
+                <p class="text-[11px] sm:text-xs font-semibold text-cyan-400">Ganti Password (Kosongkan jika tidak ingin mengubah)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Password Baru</label>
+                        <label class="block text-[10px] sm:text-[11px] text-gray-400 mb-1">Password Baru</label>
                         <input
                             type="password"
                             name="password"
                             autocomplete="new-password"
-                            class="w-full px-3.5 py-2 rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                             placeholder="Min. 6 karakter"
                         >
                     </div>
                     <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Ulangi Password Baru</label>
+                        <label class="block text-[10px] sm:text-[11px] text-gray-400 mb-1">Ulangi Password Baru</label>
                         <input
                             type="password"
                             name="password_confirmation"
                             autocomplete="new-password"
-                            class="w-full px-3.5 py-2 rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
+                            class="w-full px-3 py-2 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border border-gray-800 bg-gray-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition"
                             placeholder="Konfirmasi password"
                         >
                     </div>
@@ -403,10 +411,10 @@
             </div>
 
             <!-- Submit Button (High Contrast) -->
-            <div class="pt-3 flex justify-end">
+            <div class="pt-2.5 sm:pt-3 flex justify-end">
                 <button
                     type="submit"
-                    class="w-full sm:w-auto px-7 py-3 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20 active:scale-95"
+                    class="w-full sm:w-auto px-5 py-2.5 sm:px-7 sm:py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20 active:scale-95"
                 >
                     Simpan Perubahan Profil
                 </button>
@@ -415,13 +423,13 @@
     </div>
 
     <!-- Section 3: Status Biometrik Wajah -->
-    <div class="card-box rounded-3xl p-5 sm:p-6 space-y-4" style="background:#0f172a;border:1px solid #1e293b;">
-        <div class="pb-3 border-b border-gray-800">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+    <div class="card-box rounded-xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3 sm:space-y-4" style="background:#0f172a;border:1px solid #1e293b;">
+        <div class="pb-2.5 sm:pb-3 border-b border-gray-800">
+            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
                 <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                 Status Biometrik Wajah
             </h3>
-            <p class="text-xs text-gray-400 mt-0.5">Sistem verifikasi presensi berbasis pengenalan wajah</p>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Sistem verifikasi presensi berbasis pengenalan wajah</p>
         </div>
 
         <div class="p-4 sm:p-4.5 rounded-2xl card-inner border border-gray-800 space-y-3" style="background-color:rgba(15,23,42,0.4);">

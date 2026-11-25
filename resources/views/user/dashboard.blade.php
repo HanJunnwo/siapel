@@ -275,22 +275,24 @@
             box-shadow: 0 -4px 16px rgba(0,0,0,0.03) !important;
         }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 3px;
-            padding: 6px 10px; cursor: pointer; text-decoration: none; transition: color .15s;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 4px 6px; cursor: pointer; text-decoration: none; transition: color .15s;
         }
-        .nav-item span { font-size: .68rem; font-weight: 600; }
+        .nav-item span { font-size: .62rem; font-weight: 600; }
+        .nav-item svg { width: 1.25rem; height: 1.25rem; }
         html.light .nav-item { color: #64748b !important; }
         html.light .nav-item.active { color: #0284c7 !important; }
 
         .nav-center-btn {
-            width: 58px; height: 58px; border-radius: 50%;
+            width: 48px; height: 48px; border-radius: 50%;
             background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 24px rgba(6, 182, 212, .5), 0 4px 16px rgba(0, 0, 0, .4);
-            margin-top: -24px;
+            box-shadow: 0 0 16px rgba(6, 182, 212, .45), 0 3px 12px rgba(0, 0, 0, .35);
+            margin-top: -18px;
             position: relative;
             transition: transform .15s, box-shadow .15s;
         }
+        .nav-center-btn svg { width: 1.35rem; height: 1.35rem; }
         .nav-center-btn:active { transform: scale(.93); }
 
         .pulse-green {
@@ -302,20 +304,20 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-28">
+<body class="min-h-screen pb-24 sm:pb-28">
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+<div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
 
     <!-- ── 1. TOP HEADER & SALAM DINAS ──────────────────────────────────── -->
-    <header class="flex items-center justify-between pb-4 mb-5 border-b border-gray-800">
-        <div class="flex items-center gap-3">
-            <div class="header-user-avatar w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-md flex-shrink-0"
+    <header class="flex items-center justify-between pb-3 sm:pb-4 mb-3.5 sm:mb-5 border-b border-gray-800">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-md flex-shrink-0"
                  style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
                 {{ strtoupper(substr($user->name, 0, 2)) }}
             </div>
             <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <h1 class="font-bold text-base sm:text-lg text-white leading-tight">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">
                         @php
                             $jamSekarang = (int) $now->format('H');
                             $salam = 'Selamat Datang';
@@ -326,13 +328,13 @@
                         @endphp
                         {{ $salam }}, {{ explode(' ', $user->name)[0] }}
                     </h1>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                    <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
                           style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
                         {{ $user->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
                     </span>
                 </div>
-                <p class="text-xs text-gray-400 mt-0.5">
-                    {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }} · Diskominfo Prov. Sumatera Utara
+                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
+                    {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }} · Diskominfo Sumut
                 </p>
             </div>
         </div>
@@ -350,26 +352,26 @@
     </header>
 
     <!-- ── 2. QUICK PRESENSI STATUS HERO CARD (CLEAN & THEMED) ─────────── -->
-    <div class="home-hero-card rounded-2xl p-5 sm:p-6 mb-5 transition-colors">
+    <div class="home-hero-card rounded-2xl p-3.5 sm:p-5 mb-3.5 sm:mb-5 transition-colors">
         @if($isMagangBelumMulai)
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2"
+                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5"
                          style="background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                         <span>Masa Magang Belum Dimulai</span>
                     </div>
 
-                    <h2 class="text-base sm:text-lg font-bold text-white leading-snug">
+                    <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
                         Akun Aktif — Menunggu Tanggal Mulai
                     </h2>
 
-                    <p class="text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
-                        Periode magang Anda dijadwalkan pada <strong class="text-gray-200">{{ $user->tanggal_mulai_magang ? $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ $user->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays($user->tanggal_mulai_magang) : 0 }} hari lagi).
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
+                        Periode magang dijadwalkan <strong class="text-gray-200">{{ $user->tanggal_mulai_magang ? $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ $user->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays($user->tanggal_mulai_magang) : 0 }} hari).
                         @if($user->hasFaceRegistered())
-                            <span class="text-emerald-400 font-semibold block sm:inline mt-1 sm:mt-0">Data wajah biometrik Anda telah siap digunakan.</span>
+                            <span class="text-emerald-400 font-semibold block sm:inline mt-0.5 sm:mt-0">Data wajah biometrik telah siap.</span>
                         @else
-                            <span class="text-amber-400 font-semibold block sm:inline mt-1 sm:mt-0">Silakan daftarkan wajah biometrik sekarang agar siap pada hari pertama.</span>
+                            <span class="text-amber-400 font-semibold block sm:inline mt-0.5 sm:mt-0">Silakan daftarkan wajah biometrik sekarang.</span>
                         @endif
                     </p>
                 </div>
@@ -377,23 +379,23 @@
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
                     <a href="{{ route('user.presensi') }}"
-                       class="btn-cta-absen inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                       class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                             <line x1="9" y1="10" x2="9.01" y2="10" stroke-width="3"/><line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                         </svg>
-                        <span>{{ $user->hasFaceRegistered() ? 'Cek Status Biometrik' : 'Daftarkan Wajah Sekarang' }}</span>
+                        <span>{{ $user->hasFaceRegistered() ? 'Cek Biometrik' : 'Daftarkan Wajah' }}</span>
                     </a>
                 </div>
             </div>
 
             <!-- Single-line clean summary footer for Pre-intern -->
-            <div class="mt-4 pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400 flex-wrap gap-2">
+            <div class="mt-3 pt-2.5 border-t border-gray-800 flex items-center justify-between text-[11px] sm:text-xs text-gray-400 flex-wrap gap-2">
                 <div>
-                    Status Biometrik: 
+                    Biometrik: 
                     @if($user->hasFaceRegistered())
-                        <strong class="text-emerald-400 font-bold">Wajah Terdaftar (Siap Digunakan)</strong>
+                        <strong class="text-emerald-400 font-bold">Siap Digunakan</strong>
                     @else
                         <strong class="text-amber-400 font-bold">Belum Terdaftar</strong>
                     @endif
@@ -404,41 +406,41 @@
                 </a>
             </div>
         @elseif($isMagangSelesai)
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2"
+                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5"
                          style="background:rgba(239,68,68,0.12);color:#ef4444;border:1px solid rgba(239,68,68,0.25);">
                         <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
                         <span>Masa Magang Telah Berakhir</span>
                     </div>
 
-                    <h2 class="text-base sm:text-lg font-bold text-white leading-snug">
+                    <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
                         Periode Magang Telah Berakhir
                     </h2>
 
-                    <p class="text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
-                        Masa magang Anda telah selesai pada <strong class="text-gray-200">{{ $user->tanggal_selesai_magang ? $user->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong>. Terima kasih atas dedikasi dan kontribusi Anda di Diskominfo Provsu.
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
+                        Selesai pada <strong class="text-gray-200">{{ $user->tanggal_selesai_magang ? $user->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong>. Terima kasih atas dedikasi Anda.
                     </p>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400 flex-wrap gap-2">
+            <div class="mt-3 pt-2.5 border-t border-gray-800 flex items-center justify-between text-[11px] sm:text-xs text-gray-400 flex-wrap gap-2">
                 <div>
                     Total Hadir: <strong class="text-cyan-400 font-bold">{{ $stats['totalHadir'] }} Hari</strong> ({{ $stats['rate'] }}%)
                 </div>
                 <a href="{{ route('user.riwayat') }}" class="text-cyan-400 font-semibold hover:underline flex items-center gap-1">
-                    <span>Lihat Rekapitulasi</span>
+                    <span>Lihat Rekap</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
         @else
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2 {{ $todayAttendances->count() ? 'status-pill-hadir' : 'status-pill-belum' }}">
+                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5 {{ $todayAttendances->count() ? 'status-pill-hadir' : 'status-pill-belum' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $todayAttendances->count() ? 'bg-emerald-400' : 'bg-cyan-400 animate-pulse' }}"></span>
                         <span>{{ $todayAttendances->count() ? 'Presensi Hari Ini Tercatat' : 'Belum Absen Masuk' }}</span>
                     </div>
 
-                    <h2 class="text-base sm:text-lg font-bold text-white leading-snug">
+                    <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
                         @if($todayAttendances->count())
                             Presensi Anda Telah Tercatat
                         @else
@@ -446,11 +448,11 @@
                         @endif
                     </h2>
 
-                    <p class="text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
                         @if($todayAttendances->count())
-                            Tercatat pada pukul <strong class="text-gray-300">{{ \Carbon\Carbon::parse($todayAttendances->first()->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i:s') }} WIB</strong>. Tetap semangat menjalankan aktivitas dinas.
+                            Tercatat pukul <strong class="text-gray-300">{{ \Carbon\Carbon::parse($todayAttendances->first()->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB</strong>. Tetap semangat bertugas.
                         @else
-                            Tekan tombol di bawah untuk verifikasi wajah dan GPS di area kantor Diskominfo Sumut.
+                            Verifikasi wajah dan GPS di area kantor Diskominfo Sumut.
                         @endif
                     </p>
                 </div>
@@ -458,20 +460,20 @@
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
                     <a href="{{ route('user.presensi') }}"
-                       class="btn-cta-absen inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                       class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                         </svg>
-                        <span>{{ $todayAttendances->count() ? 'Buka Terminal Absen' : 'Absen Sekarang' }}</span>
+                        <span>{{ $todayAttendances->count() ? 'Buka Absensi' : 'Absen Sekarang' }}</span>
                     </a>
                 </div>
             </div>
 
             <!-- Single-line clean summary footer -->
-            <div class="mt-4 pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400 flex-wrap gap-2">
+            <div class="mt-3 pt-2.5 border-t border-gray-800 flex items-center justify-between text-[11px] sm:text-xs text-gray-400 flex-wrap gap-2">
                 <div>
-                    Tingkat Hadir: <strong class="text-cyan-400 font-bold">{{ $stats['rate'] }}%</strong> · {{ $stats['totalHadir'] }} Hadir dari {{ $stats['totalHariKerja'] }} Hari Kerja
+                    Hadir: <strong class="text-cyan-400 font-bold">{{ $stats['rate'] }}%</strong> · {{ $stats['totalHadir'] }} dari {{ $stats['totalHariKerja'] }} Hari Kerja
                 </div>
                 <a href="{{ route('user.riwayat') }}" class="text-cyan-400 font-semibold hover:underline flex items-center gap-1">
                     <span>Rincian Absen</span>
@@ -482,53 +484,53 @@
     </div>
 
     <!-- ── 3. PUSAT INFORMASI & PENGUMUMAN KEDINASAN ─────────────────────── -->
-    <div class="mb-5">
-        <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Informasi & Pengumuman Kedinasan</h2>
-            <span class="text-[11px] text-gray-500">Diskominfo Prov. Sumut</span>
+    <div class="mb-3.5 sm:mb-5">
+        <div class="flex items-center justify-between mb-2 sm:mb-3">
+            <h2 class="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Informasi & Pengumuman Dinas</h2>
+            <span class="text-[10px] sm:text-[11px] text-gray-500">Diskominfo Sumut</span>
         </div>
 
         <!-- 3 Info Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3">
 
             <!-- Card 1: Biometrik -->
-            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="home-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
                 <div>
-                    <span class="text-[10px] font-bold text-cyan-500 uppercase tracking-wider">Proteksi Sistem</span>
-                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Biometrik Wajah & Radius 40m</h3>
-                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-cyan-500 uppercase tracking-wider">Proteksi Sistem</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-0.5 sm:mt-1">Biometrik Wajah & Radius 40m</h3>
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 leading-relaxed">
                         Verifikasi gerakan wajah liveness dan geofence GPS kantor 40 meter untuk menjamin kehadiran asli.
                     </p>
                 </div>
-                <p class="text-[11px] text-cyan-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                <p class="text-[10px] sm:text-[11px] text-cyan-400 font-medium mt-2.5 pt-2 border-t border-gray-800">
                     Aktif & Terintegrasi
                 </p>
             </div>
 
             <!-- Card 2: Apel Pagi -->
-            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="home-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
                 <div>
-                    <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Jadwal Mingguan</span>
-                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Apel Pagi Gabungan</h3>
-                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-500 uppercase tracking-wider">Jadwal Mingguan</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-0.5 sm:mt-1">Apel Pagi Gabungan</h3>
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 leading-relaxed">
                         Setiap Senin pukul 07:30 – 08:00 WIB di Halaman Kantor Diskominfo Sumut. Seluruh ASN & Pemagang wajib hadir.
                     </p>
                 </div>
-                <p class="text-[11px] text-amber-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                <p class="text-[10px] sm:text-[11px] text-amber-400 font-medium mt-2.5 pt-2 border-t border-gray-800">
                     Senin · 07:30 WIB
                 </p>
             </div>
 
             <!-- Card 3: Jam Kerja -->
-            <div class="home-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="home-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
                 <div>
-                    <span class="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Ketentuan Dinas</span>
-                    <h3 class="text-xs sm:text-sm font-bold text-white mt-1">Jam Operasional Dinas</h3>
-                    <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Ketentuan Dinas</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-white mt-0.5 sm:mt-1">Jam Operasional Dinas</h3>
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-1 leading-relaxed">
                         Senin s/d Kamis pukul 07:30 – 16:00 WIB, dan Jumat pukul 07:30 – 16:30 WIB.
                     </p>
                 </div>
-                <p class="text-[11px] text-emerald-400 font-medium mt-3 pt-2.5 border-t border-gray-800">
+                <p class="text-[10px] sm:text-[11px] text-emerald-400 font-medium mt-2.5 pt-2 border-t border-gray-800">
                     Senin – Jumat
                 </p>
             </div>
@@ -539,59 +541,59 @@
 
 
     <!-- ── 5. SESI HARI INI & AGENDA TERDEKAT ────────────────────────────── -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 mb-5 sm:mb-6">
 
         <!-- Sesi Hari Ini -->
-        <div class="home-card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2.5">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h3>
-                <span class="text-xs text-cyan-400 font-mono">{{ $now->format('H:i') }} WIB</span>
+        <div class="home-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Sesi Absensi Hari Ini</h3>
+                <span class="text-[11px] sm:text-xs text-cyan-400 font-mono">{{ $now->format('H:i') }} WIB</span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5 sm:space-y-2">
                 @forelse($activeSchedules as $sch)
-                <div class="home-inner-card rounded-xl p-2.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-2 h-2 rounded-full {{ $sch['sudah_absen'] ? 'bg-emerald-400' : ($sch['is_active'] ? 'bg-cyan-400 pulse-green' : 'bg-gray-600') }}"></div>
-                        <div>
-                            <p class="text-xs font-bold text-white">{{ $sch['label'] }}</p>
-                            <p class="text-[11px] text-gray-400">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
+                <div class="home-inner-card rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full {{ $sch['sudah_absen'] ? 'bg-emerald-400' : ($sch['is_active'] ? 'bg-cyan-400 pulse-green' : 'bg-gray-600') }} flex-shrink-0"></div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">{{ $sch['label'] }}</p>
+                            <p class="text-[10px] sm:text-[11px] text-gray-400">{{ $sch['jam_mulai'] }} – {{ $sch['jam_selesai'] }} WIB</p>
                         </div>
                     </div>
                     @if($isMagangBelumMulai)
-                        <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">Belum Mulai</span>
+                        <span class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex-shrink-0">Belum Mulai</span>
                     @elseif($sch['sudah_absen'])
-                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-green-500/20 text-green-400">Hadir</span>
+                        <span class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold bg-green-500/20 text-green-400 flex-shrink-0">Hadir</span>
                     @elseif($sch['is_active'])
-                        <a href="{{ route('user.presensi') }}" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-cyan-500 text-white hover:bg-cyan-400 transition">Absen</a>
+                        <a href="{{ route('user.presensi') }}" class="text-[9px] sm:text-[10px] px-2.5 py-1 rounded-full font-bold bg-cyan-500 text-white hover:bg-cyan-400 transition flex-shrink-0">Absen</a>
                     @else
-                        <span class="text-[10px] text-gray-500">Terkunci</span>
+                        <span class="text-[9px] sm:text-[10px] text-gray-500 flex-shrink-0">Terkunci</span>
                     @endif
                 </div>
                 @empty
-                <p class="text-xs text-gray-500 py-3 text-center">Tidak ada sesi absensi aktif saat ini.</p>
+                <p class="text-[11px] text-gray-500 py-3 text-center">Tidak ada sesi absensi aktif saat ini.</p>
                 @endforelse
             </div>
         </div>
 
         <!-- Agenda Mendatang -->
-        <div class="home-card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2.5">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Agenda Kegiatan</h3>
-                <a href="{{ route('user.agenda') }}" class="text-xs text-cyan-400 hover:underline">Semua →</a>
+        <div class="home-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Agenda Kegiatan</h3>
+                <a href="{{ route('user.agenda') }}" class="text-[11px] sm:text-xs text-cyan-400 hover:underline">Semua →</a>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5 sm:space-y-2">
                 @forelse($upcomingAgendas as $agenda)
-                <div class="home-inner-card rounded-xl p-2.5 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-white">{{ $agenda->nama_acara }}</p>
-                        <p class="text-[11px] text-gray-400">{{ \Carbon\Carbon::parse($agenda->tanggal)->locale('id')->translatedFormat('d M Y') }} · {{ substr($agenda->jam_mulai,0,5) }} WIB</p>
+                <div class="home-inner-card rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">{{ $agenda->nama_acara }}</p>
+                        <p class="text-[10px] sm:text-[11px] text-gray-400">{{ \Carbon\Carbon::parse($agenda->tanggal)->locale('id')->translatedFormat('d M Y') }} · {{ substr($agenda->jam_mulai,0,5) }} WIB</p>
                     </div>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded font-semibold {{ $agenda->target_user === 'pegawai_saja' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300' }}">
+                    <span class="text-[9px] px-1.5 py-0.5 rounded font-semibold flex-shrink-0 {{ $agenda->target_user === 'pegawai_saja' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300' }}">
                         {{ $agenda->target_user === 'pegawai_saja' ? 'ASN' : 'Semua' }}
                     </span>
                 </div>
                 @empty
-                <p class="text-xs text-gray-500 py-3 text-center">Belum ada agenda mendatang.</p>
+                <p class="text-[11px] text-gray-500 py-3 text-center">Belum ada agenda mendatang.</p>
                 @endforelse
             </div>
         </div>

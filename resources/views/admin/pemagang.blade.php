@@ -8,69 +8,69 @@
 <div class="space-y-5" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
     <!-- Header & Info Banner -->
-    <div class="p-4 rounded-3xl border border-cyan-400/20 bg-cyan-400/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <div class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-cyan-400/20 bg-cyan-400/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
                 <p class="text-xs font-bold text-white">Mekanisme Auto-Delete Aktif (00:00 WIB & Fallback)</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Pemagang yang masa magangnya berakhir akan otomatis dibersihkan permanen dari sistem beserta seluruh berkas foto selfienya.</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Pemagang yang masa magangnya berakhir akan otomatis dibersihkan permanen dari sistem beserta seluruh berkas foto selfienya.</p>
             </div>
         </div>
-        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 flex-shrink-0">
+        <span class="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 flex-shrink-0">
             Total: {{ $pemagang->total() }} Peserta
         </span>
     </div>
 
     <!-- Container Card (Responsive Dual View) -->
-    <div class="rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
         @if($pemagang->isEmpty())
-            <div class="text-center py-16 text-slate-500">
-                <svg class="w-12 h-12 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                <p class="text-base font-semibold text-white">Tidak Ada Pemagang Aktif</p>
-                <p class="text-xs text-slate-400 mt-1">Belum ada peserta magang yang terdaftar di sistem.</p>
+            <div class="text-center py-12 sm:py-16 text-slate-500">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2.5 sm:mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <p class="text-sm sm:text-base font-semibold text-white">Tidak Ada Pemagang Aktif</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Belum ada peserta magang yang terdaftar di sistem.</p>
             </div>
         @else
             <!-- ── MOBILE CARD VIEW (No sideways scroll, 100% full width) ── -->
             <div class="block lg:hidden divide-y divide-white/5">
                 @foreach($pemagang as $intern)
                 @php $sisaHari = $intern->sisaHariMagang(); @endphp
-                <div class="p-4 space-y-3">
+                <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2.5 sm:gap-3">
                             @if($intern->face_photo_path)
                                 <button
                                     @click="modalImg = '{{ asset('storage/' . $intern->face_photo_path) }}'; modalName = '{{ addslashes($intern->name) }}'; modalDetails = 'NIM: {{ $intern->nim_nisn ?? '-' }} • Kampus: {{ addslashes($intern->asal_sekolah ?? '-') }}'; modalOpen = true"
-                                    class="w-11 h-11 rounded-2xl overflow-hidden border border-amber-400/30 flex-shrink-0 relative group"
+                                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/30 flex-shrink-0 relative group"
                                 >
                                     <img src="{{ asset('storage/' . $intern->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
                                 </button>
                             @else
-                                <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-sm flex-shrink-0">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs sm:text-sm flex-shrink-0">
                                     {{ strtoupper(substr($intern->name, 0, 1)) }}
                                 </div>
                             @endif
-                            <div>
-                                <h3 class="font-bold text-white text-sm leading-tight">{{ $intern->name }}</h3>
-                                <p class="text-xs text-slate-400 font-mono mt-0.5">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $intern->name }}</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-400 font-mono mt-0.5">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
                             </div>
                         </div>
 
                         <!-- Sisa Hari Badge -->
                         <div>
                             @if($sisaHari === null)
-                                <span class="text-xs text-slate-500">-</span>
+                                <span class="text-[11px] sm:text-xs text-slate-500">-</span>
                             @elseif($sisaHari === 0)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/30">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/30">
                                     Masa Habis
                                 </span>
                             @elseif($sisaHari <= 7)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                                     Sisa {{ $sisaHari }} Hari
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
                                     Sisa {{ $sisaHari }} Hari
                                 </span>
                             @endif
@@ -78,10 +78,10 @@
                     </div>
 
                     <!-- Details Box -->
-                    <div class="rounded-2xl p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-xs">
+                    <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs">
                         <div class="flex justify-between">
                             <span class="text-slate-400">Asal Instansi:</span>
-                            <span class="text-white font-medium text-right">{{ $intern->asal_sekolah ?? '-' }}</span>
+                            <span class="text-white font-medium text-right truncate max-w-[170px]">{{ $intern->asal_sekolah ?? '-' }}</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">Bidang Penempatan:</span>
@@ -89,7 +89,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-400">Periode Magang:</span>
-                            <span class="text-slate-300 font-mono text-[11px] text-right">
+                            <span class="text-slate-300 font-mono text-[10px] sm:text-[11px] text-right">
                                 {{ $intern->tanggal_mulai_magang ? $intern->tanggal_mulai_magang->format('d/m/y') : '-' }} s/d {{ $intern->tanggal_selesai_magang ? $intern->tanggal_selesai_magang->format('d/m/y') : '-' }}
                             </span>
                         </div>
@@ -110,22 +110,22 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="grid grid-cols-2 gap-2 pt-0.5 sm:pt-1">
                         @if($intern->hasFaceRegistered())
                             <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah pemagang {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat presensi berikutnya.')">
                                 @csrf
-                                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
+                                <button type="submit" class="w-full py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
                                     Reset Wajah
                                 </button>
                             </form>
                         @else
-                            <div class="py-2.5 text-center text-[11px] text-slate-500 italic">Wajah belum ada</div>
+                            <div class="py-1.5 sm:py-2.5 text-center text-[10px] sm:text-[11px] text-slate-500 italic">Wajah belum ada</div>
                         @endif
 
                         <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
+                            <button type="submit" class="w-full py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
                                 Hapus Pemagang
                             </button>
                         </form>

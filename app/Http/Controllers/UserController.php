@@ -572,6 +572,20 @@ class UserController extends Controller
             'photo' => 'required|string',
         ]);
 
+        if ($request->has('face_not_occluded') && !$request->boolean('face_not_occluded')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registrasi ditolak! Wajah tidak boleh ditutupi (lepaskan masker atau penutup wajah).',
+            ], 422);
+        }
+
+        if ($request->has('eyes_open') && !$request->boolean('eyes_open')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registrasi ditolak! Kedua mata wajib terbuka secara wajar (mata tidak boleh terpejam).',
+            ], 422);
+        }
+
         $user = Auth::user();
 
         $base64 = $request->input('photo');

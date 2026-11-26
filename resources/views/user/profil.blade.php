@@ -514,7 +514,7 @@
     </div>
 
     <!-- Section 4: Logout Action -->
-    <form method="POST" action="{{ route('logout') }}" data-turbo="false">
+    <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin logout dari akun ini? Sesi aktif akan diakhiri." data-confirm-ok="Ya, Logout">
         @csrf
         <button
             type="submit"

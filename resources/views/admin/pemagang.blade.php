@@ -112,7 +112,7 @@
                     <!-- Action Buttons -->
                     <div class="grid grid-cols-2 gap-2 pt-0.5 sm:pt-1">
                         @if($intern->hasFaceRegistered())
-                            <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah pemagang {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat presensi berikutnya.')">
+                            <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" data-siapel-confirm data-confirm-type="reset" data-confirm-title="Reset Biometrik Wajah" data-confirm-msg="Reset rekaman wajah pemagang {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat presensi berikutnya." data-confirm-ok="Ya, Reset Wajah">
                                 @csrf
                                 <button type="submit" class="w-full py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-amber-300 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 transition-all text-center">
                                     Reset Wajah
@@ -122,7 +122,7 @@
                             <div class="py-1.5 sm:py-2.5 text-center text-[10px] sm:text-[11px] text-slate-500 italic">Wajah belum ada</div>
                         @endif
 
-                        <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
+                        <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Akun Pemagang" data-confirm-msg="Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server." data-confirm-ok="Ya, Hapus Pemagang">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-full py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-rose-400 border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 transition-all text-center">
@@ -205,7 +205,7 @@
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     @if($intern->hasFaceRegistered())
-                                        <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" onsubmit="return confirm('Reset rekaman biometrik wajah {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat absensi berikutnya.')">
+                                        <form method="POST" action="{{ route('admin.users.reset-face', $intern->id) }}" data-siapel-confirm data-confirm-type="reset" data-confirm-title="Reset Biometrik Wajah" data-confirm-msg="Reset rekaman wajah {{ $intern->name }}? Peserta akan diminta merekam wajah baru saat absensi berikutnya." data-confirm-ok="Ya, Reset Wajah">
                                             @csrf
                                             <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-300 border border-amber-400/25 bg-amber-400/10 hover:bg-amber-400/20 transition-all" title="Reset Biometrik Wajah">
                                                 Reset Wajah
@@ -213,7 +213,7 @@
                                         </form>
                                     @endif
 
-                                    <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" onsubmit="return confirm('Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server.')">
+                                    <form method="POST" action="{{ route('admin.pemagang.delete', $intern->id) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Akun Pemagang" data-confirm-msg="Hapus permanen pemagang {{ $intern->name }}? Seluruh foto dan riwayat absensi akan dibersihkan dari server." data-confirm-ok="Ya, Hapus Pemagang">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Pemagang">

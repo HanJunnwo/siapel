@@ -218,7 +218,7 @@
                             <span class="text-slate-400 text-[10px] sm:text-[11px] ml-1 sm:ml-1.5 font-mono">({{ $att->tanggal->format('d/m/Y') }})</span>
                             <span class="text-slate-500 text-[10px] sm:text-[11px] ml-1 font-mono">· {{ number_format($att->jarak_meter, 0) }}m</span>
                         </div>
-                        <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran {{ $att->user->name ?? '' }}?')" class="inline">
+                        <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Data Kehadiran" data-confirm-msg="Hapus permanen data kehadiran {{ $att->user->name ?? '' }}? Tindakan ini tidak dapat dibatalkan." data-confirm-ok="Ya, Hapus" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-[11px] sm:text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-0.5 rounded-lg hover:bg-rose-500/10 transition">
@@ -315,7 +315,7 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-center no-print">
-                                <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" onsubmit="return confirm('Hapus permanen data kehadiran {{ $att->user->name ?? '' }}?')">
+                                <form method="POST" action="{{ route('admin.rekap.delete', $att->id) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Data Kehadiran" data-confirm-msg="Hapus permanen data kehadiran {{ $att->user->name ?? '' }}? Tindakan ini tidak dapat dibatalkan." data-confirm-ok="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Presensi">

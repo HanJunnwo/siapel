@@ -33,6 +33,14 @@ class AttendanceController extends Controller
             ], 422);
         }
 
+        // ── 0. Validasi Liveness Keaktifan (Anti-Spoofing Foto Scan) ──────
+        if ($request->has('liveness_verified') && !$request->boolean('liveness_verified')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Absensi ditolak! Sistem mendeteksi foto statis atau verifikasi keaktifan wajah (kedipan mata) belum terpenuhi.',
+            ], 422);
+        }
+
         $user        = auth()->user();
         $now         = Carbon::now('Asia/Jakarta');
         $todayDate   = $now->toDateString();

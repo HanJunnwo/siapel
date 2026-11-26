@@ -412,6 +412,14 @@
             box-shadow: 0 0 16px #22c55e;
             animation-duration: 0.8s;
         }
+        .biometric-oval.is-warning {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.45) inset, 0 0 25px rgba(245, 158, 11, 0.5) !important;
+        }
+        .biometric-oval.is-warning .biometric-scan-line {
+            background: linear-gradient(90deg, transparent, #fbbf24, #f59e0b, transparent) !important;
+            box-shadow: 0 0 16px #f59e0b !important;
+        }
         @keyframes bio-scan {
             0% { top: 5%; opacity: 0.4; }
             50% { opacity: 1; }
@@ -537,59 +545,117 @@
     </div>
 
     <!-- Modern Biometric Status Header -->
-    <div class="px-4 py-2.5 flex-shrink-0" style="background:rgba(0,0,0,.88);">
-        <div class="flex items-center gap-3 rounded-2xl px-4 py-3 transition-colors duration-300"
-             :style="faceDetected ? 'background:#062316;border:1px solid rgba(34,197,94,.6);box-shadow:0 0 15px rgba(34,197,94,.2);' : 'background:#1a1f29;border:1px solid rgba(6,182,212,.35);'">
-            <!-- Biometric Animated Icon Indicator -->
-            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300"
-                 :style="faceDetected ? 'background:rgba(34,197,94,.2);border:1.5px solid #22c55e;' : 'background:rgba(6,182,212,.2);border:1.5px solid rgba(6,182,212,.5);'">
-                <template x-if="faceDetected">
-                    <svg class="w-5 h-5 text-green-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                </template>
-                <template x-if="!faceDetected">
-                    <svg class="w-5 h-5 text-cyan-300 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                </template>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-white leading-tight flex items-center gap-2">
-                    <span x-text="faceDetected ? 'Wajah Terdeteksi!' : (isRegistrationOnly ? 'Perekaman Wajah Biometrik' : 'Posisikan Wajah di Bingkai')"></span>
-                    <span x-show="faceDetected" class="inline-block w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
-                </p>
-                <p class="text-xs text-gray-400 mt-0.5"
-                   x-text="faceDetected ? 'Tahan posisi sebentar, mengambil foto otomatis...' : 'Arahkan wajah tegak menghadap kamera di dalam lingkaran'"></p>
-            </div>
-            <!-- Progress Circle -->
-            <div class="flex items-center gap-2 flex-shrink-0">
-                <div class="w-9 h-9 rounded-full relative flex items-center justify-center font-bold text-xs"
-                     :class="faceDetected ? 'text-green-400' : 'text-slate-500'">
-                    <svg class="w-9 h-9 -rotate-90 absolute inset-0" viewBox="0 0 36 36">
-                        <path class="text-slate-800" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        <path :class="faceDetected ? 'text-green-400' : 'text-cyan-400'"
-                              :stroke-dasharray="faceHoldProgress + ', 100'"
-                              stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none"
-                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    </svg>
-                    <span x-show="faceDetected" x-text="faceHoldProgress + '%'" class="text-[9px] font-mono"></span>
-                    <span x-show="!faceDetected" class="text-[9px] font-mono text-cyan-400">SCAN</span>
+    <div class="px-4 py-2.5 flex-shrink-0" style="background:rgba(0,0,0,.92);">
+        <div class="rounded-2xl px-4 py-3 transition-colors duration-300"
+             :style="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone)
+                ? 'background:#062316;border:1px solid rgba(34,197,94,.6);box-shadow:0 0 15px rgba(34,197,94,.2);'
+                : ((faceDetected && (!faceNotOccluded || !eyesOpen))
+                    ? 'background:#241408;border:1px solid rgba(245,158,11,.6);box-shadow:0 0 15px rgba(245,158,11,.2);'
+                    : 'background:#1a1f29;border:1px solid rgba(6,182,212,.35);')">
+
+            <div class="flex items-center gap-3">
+                <!-- Biometric Animated Icon Indicator -->
+                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300"
+                     :style="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone)
+                        ? 'background:rgba(34,197,94,.2);border:1.5px solid #22c55e;'
+                        : ((faceDetected && (!faceNotOccluded || !eyesOpen))
+                            ? 'background:rgba(245,158,11,.2);border:1.5px solid #f59e0b;'
+                            : 'background:rgba(6,182,212,.2);border:1.5px solid rgba(6,182,212,.5);')">
+                    <template x-if="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone)">
+                        <svg class="w-5 h-5 text-green-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </template>
+                    <template x-if="!(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) && (faceDetected && (!faceNotOccluded || !eyesOpen))">
+                        <svg class="w-5 h-5 text-amber-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </template>
+                    <template x-if="!(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) && !(faceDetected && (!faceNotOccluded || !eyesOpen))">
+                        <svg class="w-5 h-5 text-cyan-300 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </template>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-white leading-tight flex items-center gap-2">
+                        <span x-text="scannerGuidance"></span>
+                    </p>
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate" x-text="scannerSubGuidance"></p>
+                </div>
+
+                <!-- Progress Circle -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <div class="w-9 h-9 rounded-full relative flex items-center justify-center font-bold text-xs"
+                         :class="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'text-green-400' : 'text-slate-500'">
+                        <svg class="w-9 h-9 -rotate-90 absolute inset-0" viewBox="0 0 36 36">
+                            <path class="text-slate-800" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path :class="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'text-green-400' : 'text-cyan-400'"
+                                  :stroke-dasharray="faceHoldProgress + ', 100'"
+                                  stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none"
+                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <span x-text="faceHoldProgress + '%'" class="text-[9px] font-mono"></span>
+                    </div>
                 </div>
             </div>
+
+            <!-- REGISTRASI WAJAH: 3 Real-time Checklist Badges -->
+            <template x-if="isRegistrationOnly || !faceRegistered">
+                <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-white/10 text-[10px] text-center font-bold">
+                    <div class="py-1 px-1.5 rounded-lg flex items-center justify-center gap-1 transition-all"
+                         :class="faceDetected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-slate-400 border border-white/10'">
+                        <span x-text="faceDetected ? '✓' : '•'"></span> Wajah Pas
+                    </div>
+                    <div class="py-1 px-1.5 rounded-lg flex items-center justify-center gap-1 transition-all"
+                         :class="faceNotOccluded ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'">
+                        <span x-text="faceNotOccluded ? '✓' : '✕'"></span> Tanpa Masker
+                    </div>
+                    <div class="py-1 px-1.5 rounded-lg flex items-center justify-center gap-1 transition-all"
+                         :class="eyesOpen ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'">
+                        <span x-text="eyesOpen ? '✓' : '✕'"></span> Mata Terbuka
+                    </div>
+                </div>
+            </template>
+
+            <!-- ABSENSI: Active Blink Anti-Spoofing Challenge Banner -->
+            <template x-if="!isRegistrationOnly && faceRegistered">
+                <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs"
+                             :class="livenessBlinkDone ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 animate-pulse'">
+                            <span x-show="!livenessBlinkDone">👁️</span>
+                            <span x-show="livenessBlinkDone">✓</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-[11px] sm:text-xs" :class="livenessBlinkDone ? 'text-emerald-400' : 'text-cyan-300'"
+                               x-text="livenessBlinkDone ? 'Kedipan Terverifikasi (Manusia Asli)' : (livenessBlinkStage === 2 ? 'Mendeteksi Kedipan... Buka Mata' : 'Uji Keaslian: Silakan Kedipkan Mata 1x')"></p>
+                        </div>
+                    </div>
+                    <div class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                         :class="livenessBlinkDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'">
+                        <span x-text="livenessBlinkDone ? 'LOLOS (ASLI)' : 'ANTI-FOTO'"></span>
+                    </div>
+                </div>
+            </template>
         </div>
     </div>
 
     <!-- Camera Feed Viewfinder -->
-    <div class="flex-1 relative overflow-hidden bg-black cursor-pointer" @click="capturePhotoAndProcess()" title="Ketuk layar kamera untuk langsung ambil foto">
+    <div class="flex-1 relative overflow-hidden bg-black cursor-pointer" @click="capturePhotoAndProcess()" title="Ketuk layar kamera untuk ambil foto">
         <video id="liveness-video" autoplay playsinline muted></video>
         <canvas id="liveness-canvas"></canvas>
         <!-- Corner brackets -->
         <div class="camera-corners absolute inset-0 pointer-events-none"><span></span></div>
         <!-- Center face oval guide with iPhone Face ID style pulse border & scan line -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div class="biometric-oval" :class="{ 'is-detected': faceDetected }">
+            <div class="biometric-oval"
+                 :class="{
+                    'is-detected': (isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone),
+                    'is-warning': (faceDetected && (!faceNotOccluded || !eyesOpen))
+                 }">
                 <!-- Moving Laser Scan Line -->
                 <div class="biometric-scan-line"></div>
                 <!-- Crosshairs overlay -->
@@ -611,17 +677,18 @@
     <!-- Bottom Action Bar -->
     <div class="flex-shrink-0 px-4 py-3 flex items-center justify-between gap-3" style="background:rgba(0,0,0,.88);border-top:1px solid rgba(255,255,255,.08);">
         <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full" :class="faceDetected ? 'bg-green-400 animate-ping' : 'bg-cyan-400 animate-pulse'"></span>
+            <span class="w-2.5 h-2.5 rounded-full"
+                  :class="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'bg-green-400 animate-ping' : ((faceDetected && (!faceNotOccluded || !eyesOpen)) ? 'bg-amber-400 animate-bounce' : 'bg-cyan-400 animate-pulse')"></span>
             <p class="text-xs sm:text-sm text-gray-300 truncate"
-               x-text="faceDetected ? 'Posisi pas! Mengambil foto...' : 'Menunggu wajah sejajar di lingkaran...'"></p>
+               x-text="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'Kriteria lolos! Mengambil foto...' : ((faceDetected && (!faceNotOccluded || !eyesOpen)) ? 'Kriteria belum lengkap' : (isRegistrationOnly ? 'Arahkan wajah ke lingkaran' : 'Menunggu kedipan mata asli...'))"></p>
         </div>
-        <!-- Manual Instant Shutter button (always available so user has 100% control!) -->
+        <!-- Manual Instant Shutter button -->
         <button @click.stop="capturePhotoAndProcess()"
                 :disabled="isSubmitting || isRegisteringFace"
                 class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center gap-2 shadow-lg transition hover:opacity-95 active:scale-95 flex-shrink-0 cursor-pointer"
-                :style="faceDetected ? 'background:linear-gradient(135deg, #10b981, #059669);' : 'background:linear-gradient(135deg, #0ea5e9, #06b6d4);'">
+                :style="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'background:linear-gradient(135deg, #10b981, #059669);' : 'background:linear-gradient(135deg, #0ea5e9, #06b6d4);'">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span x-text="faceDetected ? 'Ambil Sekarang' : 'Ambil Foto Manual'"></span>
+            <span x-text="(isRegistrationOnly ? (faceDetected && faceNotOccluded && eyesOpen) : livenessBlinkDone) ? 'Ambil Sekarang' : 'Ambil Foto'"></span>
         </button>
     </div>
 </div>
@@ -1153,17 +1220,27 @@ function absenPage() {
         isMagangSelesai:    {{ ($isMagangSelesai ?? false) ? 'true' : 'false' }},
         isRegistrationOnly: false,
 
-        // ── Smart Scanner State ────────────────────────────────────
-        showLiveness:      false,
-        livenessTitle:     'Presensi Wajah',
-        livenessStream:    null,
-        capturedPhoto:     null,
-        faceDetected:      false,
-        faceHoldProgress:  0,
-        faceDetectorObj:   null,
-        scannerLoopId:     null,
-        _sampleCanvas:     null,
-        _sampleCtx:        null,
+        // ── Smart Scanner & Liveness State ─────────────────────────
+        showLiveness:       false,
+        livenessTitle:      'Presensi Wajah',
+        livenessStream:     null,
+        capturedPhoto:      null,
+        faceDetected:       false,
+        faceNotOccluded:    true,
+        eyesOpen:           false,
+        eyesClosed:         false,
+        eyeOpennessScore:   0,
+        livenessBlinkStage: 0, // 0: Idle, 1: Prompting blink, 2: Blinking, 3: Verified
+        livenessBlinkDone:  false,
+        blinkStartTs:       0,
+        openEyeFrameCount:  0,
+        scannerGuidance:    'Arahkan wajah tegak menghadap kamera di dalam lingkaran',
+        scannerSubGuidance: '',
+        faceHoldProgress:   0,
+        faceDetectorObj:    null,
+        scannerLoopId:      null,
+        _sampleCanvas:      null,
+        _sampleCtx:         null,
 
         // ── Submission State ───────────────────────────────────────
         isSubmitting:      false,
@@ -1384,14 +1461,21 @@ function absenPage() {
         },
 
         openFaceRegistrationEarly() {
-            this.livenessTitle      = 'Registrasi Wajah Biometrik';
-            this.isRegistrationOnly = true;
-            this.showLiveness       = true;
-            this.capturedPhoto      = null;
-            this.isSubmitting       = false;
-            this.isRegisteringFace  = false;
-            this.faceDetected       = false;
-            this.faceHoldProgress   = 0;
+            this.livenessTitle        = 'Registrasi Wajah Biometrik';
+            this.isRegistrationOnly   = true;
+            this.showLiveness         = true;
+            this.capturedPhoto        = null;
+            this.isSubmitting         = false;
+            this.isRegisteringFace    = false;
+            this.faceDetected         = false;
+            this.faceNotOccluded      = true;
+            this.eyesOpen             = false;
+            this.eyesClosed           = false;
+            this.livenessBlinkStage   = 0;
+            this.livenessBlinkDone    = false;
+            this.faceHoldProgress     = 0;
+            this.scannerGuidance      = 'Posisikan wajah di dalam lingkaran oval';
+            this.scannerSubGuidance   = 'Wajib membuka kedua mata & tanpa masker / penutup wajah';
             this.$nextTick(async () => {
                 await this.startCamera();
             });
@@ -1410,14 +1494,22 @@ function absenPage() {
                 this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
                 return;
             }
-            this.livenessTitle      = 'Presensi Wajah';
-            this.isRegistrationOnly = false;
-            this.showLiveness       = true;
-            this.capturedPhoto      = null;
-            this.isSubmitting       = false;
-            this.isRegisteringFace  = false;
-            this.faceDetected       = false;
-            this.faceHoldProgress   = 0;
+            this.livenessTitle        = 'Presensi Kehadiran & Liveness';
+            this.isRegistrationOnly   = false;
+            this.showLiveness         = true;
+            this.capturedPhoto        = null;
+            this.isSubmitting         = false;
+            this.isRegisteringFace    = false;
+            this.faceDetected         = false;
+            this.faceNotOccluded      = true;
+            this.eyesOpen             = false;
+            this.eyesClosed           = false;
+            this.livenessBlinkStage   = 0;
+            this.livenessBlinkDone    = false;
+            this.openEyeFrameCount    = 0;
+            this.faceHoldProgress     = 0;
+            this.scannerGuidance      = 'Posisikan wajah di dalam lingkaran oval';
+            this.scannerSubGuidance   = 'Sistem akan meminta Anda berkedip 1x untuk verifikasi manusia asli (anti-foto)';
             await this.$nextTick();
             await this.startCamera();
         },
@@ -1443,56 +1535,153 @@ function absenPage() {
 
         startFaceScanner() {
             this.stopFaceScanner();
-            this.faceDetected = false;
-            this.faceHoldProgress = 0;
-            let stableFrames = 0;
-            const requiredFrames = 6; // Menahan posisi wajah ~600ms untuk foto jernih tanpa blur
+            this.faceDetected       = false;
+            this.faceNotOccluded    = true;
+            this.eyesOpen           = false;
+            this.eyesClosed         = false;
+            this.livenessBlinkStage = 0;
+            this.livenessBlinkDone  = false;
+            this.openEyeFrameCount  = 0;
+            this.faceHoldProgress   = 0;
+            let stableFrames        = 0;
+            const requiredFrames    = 7; // ~700ms stable hold for registration
 
             const checkFrame = async () => {
                 const video = document.getElementById('liveness-video');
                 if (!video || video.readyState < 2 || !this.showLiveness || this.isSubmitting || this.isRegisteringFace) return;
 
-                let detected = false;
-
-                // 1. Hardware FaceDetector API jika didukung browser (Android Chrome / Chromium)
+                // 1. Hardware FaceDetector detection (Chromium / Android)
+                let hardwareFace = null;
                 if (this.faceDetectorObj) {
                     try {
                         const faces = await this.faceDetectorObj.detect(video);
                         if (faces && faces.length > 0) {
-                            const f = faces[0].boundingBox;
-                            const vW = video.videoWidth || 640;
-                            const faceRatio = f.width / vW;
-                            if (faceRatio > 0.20 && faceRatio < 0.88) {
-                                detected = true;
-                            }
+                            hardwareFace = faces[0];
                         }
                     } catch(e) {}
                 }
 
-                // 2. Fallback Intelligent Biometric Analysis (Cross-browser, Zero network dependencies)
-                if (!detected) {
-                    detected = this.analyzeFrameForFace(video);
+                // 2. Comprehensive Biometric & Anti-Spoofing Analysis
+                const bio = this.analyzeFrameBiometrics(video, hardwareFace);
+
+                this.faceDetected      = bio.faceDetected;
+                this.faceNotOccluded   = bio.faceNotOccluded;
+                this.eyesOpen          = bio.eyesOpen;
+                this.eyesClosed        = bio.eyesClosed;
+                this.eyeOpennessScore  = bio.eyeOpennessScore;
+
+                // ── JALUR 1: REGISTRASI WAJAH (Ketat: Tanpa Masker & Wajib Mata Terbuka) ──
+                if (this.isRegistrationOnly || !this.faceRegistered) {
+                    const allCriteriaMet = (bio.faceDetected && bio.faceNotOccluded && bio.eyesOpen);
+
+                    if (allCriteriaMet) {
+                        stableFrames++;
+                        this.faceHoldProgress = Math.min(100, Math.round((stableFrames / requiredFrames) * 100));
+                        this.scannerGuidance = '✅ Kriteria Sempurna! Tahan posisi sejenak...';
+                        this.scannerSubGuidance = 'Merekam biometrik wajah referensi sah';
+
+                        if (stableFrames >= requiredFrames) {
+                            this.stopFaceScanner();
+                            if (navigator.vibrate) navigator.vibrate([40, 50, 40]);
+                            this.capturePhotoAndProcess();
+                            return;
+                        }
+                    } else {
+                        stableFrames = Math.max(0, stableFrames - 1);
+                        this.faceHoldProgress = Math.min(100, Math.round((stableFrames / requiredFrames) * 100));
+
+                        if (!bio.faceDetected) {
+                            this.scannerGuidance = 'Arahkan wajah pas ke dalam lingkaran oval';
+                            this.scannerSubGuidance = 'Pastikan pencahayaan cukup dan wajah tegak lurus';
+                        } else if (!bio.faceNotOccluded) {
+                            this.scannerGuidance = '⚠️ Wajah Terhalang! Buka masker atau penutup wajah';
+                            this.scannerSubGuidance = 'Wajah tidak boleh ditutup masker, kain, atau tangan';
+                        } else if (!bio.eyesOpen) {
+                            this.scannerGuidance = '⚠️ Buka Kedua Mata Anda (tidak boleh terpejam)';
+                            this.scannerSubGuidance = 'Pandang lurus ke lensa kamera';
+                        }
+                    }
                 }
-
-                if (detected) {
-                    this.faceDetected = true;
-                    stableFrames++;
-                    this.faceHoldProgress = Math.min(100, Math.round((stableFrames / requiredFrames) * 100));
-
-                    if (stableFrames >= requiredFrames) {
-                        this.stopFaceScanner();
-                        if (navigator.vibrate) navigator.vibrate([40, 50, 40]);
-                        this.capturePhotoAndProcess();
+                // ── JALUR 2: ABSENSI (ANTI-SPOOFING ACTIVE BLINK CHALLENGE) ───
+                else {
+                    if (!bio.faceDetected) {
+                        this.livenessBlinkStage = 0;
+                        this.openEyeFrameCount  = 0;
+                        this.scannerGuidance = 'Posisikan wajah Anda di dalam lingkaran oval';
+                        this.scannerSubGuidance = 'Sistem sedang mencari wajah pengguna...';
+                        this.faceHoldProgress = 0;
                         return;
                     }
-                } else {
-                    this.faceDetected = false;
-                    stableFrames = Math.max(0, stableFrames - 1);
-                    this.faceHoldProgress = Math.min(100, Math.round((stableFrames / requiredFrames) * 100));
+
+                    if (!bio.faceNotOccluded) {
+                        this.livenessBlinkStage = 0;
+                        this.openEyeFrameCount  = 0;
+                        this.scannerGuidance = '⚠️ Wajah Terhalang! Buka masker / penutup wajah';
+                        this.scannerSubGuidance = 'Wajah harus terlihat jelas untuk verifikasi kehadiran';
+                        this.faceHoldProgress = 0;
+                        return;
+                    }
+
+                    // Wajah pas dan tidak tertutup. Jalankan Active Blink State Machine!
+                    if (this.livenessBlinkStage === 0) {
+                        if (bio.eyesOpen) {
+                            this.openEyeFrameCount++;
+                            this.faceHoldProgress = 25;
+                            if (this.openEyeFrameCount >= 2) {
+                                this.livenessBlinkStage = 1; // READY_FOR_BLINK
+                                this.scannerGuidance = '👉 Silakan KEDIPKAN MATA Anda 1x';
+                                this.scannerSubGuidance = 'Kedipkan mata untuk verifikasi manusia asli (anti-foto scan)';
+                                if (navigator.vibrate) navigator.vibrate(30);
+                            }
+                        } else {
+                            this.openEyeFrameCount = 0;
+                            this.scannerGuidance = 'Arahkan pandangan lurus ke kamera...';
+                            this.scannerSubGuidance = 'Buka mata untuk memulai verifikasi keaktifan';
+                        }
+                    }
+                    else if (this.livenessBlinkStage === 1) {
+                        this.faceHoldProgress = 55;
+                        this.scannerGuidance = '👉 KEDIPKAN MATA Anda 1x Sekarang!';
+                        this.scannerSubGuidance = 'Foto di kertas atau layar HP tidak dapat berkedip';
+
+                        if (bio.eyesClosed) {
+                            this.livenessBlinkStage = 2; // EYE_CLOSED
+                            this.blinkStartTs = Date.now();
+                            this.scannerGuidance = 'Kedipan terdeteksi! Buka kembali mata Anda...';
+                            this.scannerSubGuidance = 'Membuka mata untuk menyelesaikan verifikasi';
+                            this.faceHoldProgress = 85;
+                        }
+                    }
+                    else if (this.livenessBlinkStage === 2) {
+                        const elapsed = Date.now() - (this.blinkStartTs || 0);
+
+                        if (bio.eyesOpen) {
+                            if (elapsed >= 90 && elapsed <= 1400) {
+                                this.livenessBlinkStage = 3; // VERIFIED
+                                this.livenessBlinkDone = true;
+                                this.faceHoldProgress = 100;
+                                this.scannerGuidance = '✅ Manusia Asli Terverifikasi! (Bukan Foto)';
+                                this.scannerSubGuidance = 'Kedipan alami terdeteksi. Mengambil foto absensi...';
+                                if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+                                this.stopFaceScanner();
+
+                                setTimeout(() => {
+                                    this.capturePhotoAndProcess();
+                                }, 250);
+                                return;
+                            } else {
+                                this.livenessBlinkStage = 1;
+                            }
+                        } else {
+                            if (elapsed > 2500) {
+                                this.livenessBlinkStage = 1;
+                            }
+                        }
+                    }
                 }
             };
 
-            this.scannerLoopId = setInterval(checkFrame, 100);
+            this.scannerLoopId = setInterval(checkFrame, 90);
         },
 
         stopFaceScanner() {
@@ -1502,7 +1691,7 @@ function absenPage() {
             }
         },
 
-        analyzeFrameForFace(video) {
+        analyzeFrameBiometrics(video, hardwareFace = null) {
             if (!this._sampleCanvas) {
                 this._sampleCanvas = document.createElement('canvas');
                 this._sampleCanvas.width = 120;
@@ -1511,49 +1700,187 @@ function absenPage() {
             }
             const vW = video.videoWidth || 640;
             const vH = video.videoHeight || 480;
-            const sx = vW * 0.25;
-            const sy = vH * 0.20;
-            const sw = vW * 0.50;
-            const sh = vH * 0.60;
 
-            this._sampleCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 120, 160);
+            let faceCentered = false;
+            let cropX = vW * 0.22;
+            let cropY = vH * 0.16;
+            let cropW = vW * 0.56;
+            let cropH = vH * 0.68;
+
+            if (hardwareFace && hardwareFace.boundingBox) {
+                const fb = hardwareFace.boundingBox;
+                const centerXRel = (fb.x + fb.width / 2) / vW;
+                const centerYRel = (fb.y + fb.height / 2) / vH;
+                const faceRatio = fb.width / vW;
+
+                faceCentered = (centerXRel >= 0.28 && centerXRel <= 0.72 && centerYRel >= 0.22 && centerYRel <= 0.78 && faceRatio >= 0.20 && faceRatio <= 0.88);
+
+                if (faceCentered) {
+                    const padX = fb.width * 0.15;
+                    const padY = fb.height * 0.20;
+                    cropX = Math.max(0, fb.x - padX);
+                    cropY = Math.max(0, fb.y - padY);
+                    cropW = Math.min(vW - cropX, fb.width + padX * 2);
+                    cropH = Math.min(vH - cropY, fb.height + padY * 2);
+                }
+            }
+
+            this._sampleCtx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, 120, 160);
             const imgData = this._sampleCtx.getImageData(0, 0, 120, 160);
             const data = imgData.data;
 
             let totalSkin = 0;
             let totalLuma = 0;
-            let edgeTransitions = 0;
-            let lastLuma = 0;
+            let upperSkin = 0;
+            let upperTotal = 0;
+            let lowerSkin = 0;
+            let lowerTotal = 0;
+            let maskColorPixels = 0;
+
+            let leftEyeMin = 255, leftEyeMax = 0, leftEyeSum = 0, leftEyeCount = 0;
+            let rightEyeMin = 255, rightEyeMax = 0, rightEyeSum = 0, rightEyeCount = 0;
+
             const pixelCount = data.length / 4;
 
-            for (let i = 0; i < data.length; i += 4) {
-                const r = data[i];
-                const g = data[i + 1];
-                const b = data[i + 2];
+            for (let y = 0; y < 160; y++) {
+                for (let x = 0; x < 120; x++) {
+                    const idx = (y * 120 + x) * 4;
+                    const r = data[idx];
+                    const g = data[idx + 1];
+                    const b = data[idx + 2];
 
-                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-                const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-                const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+                    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
 
-                totalLuma += luma;
+                    totalLuma += luma;
 
-                if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && luma > 35 && luma < 235) {
-                    totalSkin++;
+                    const isSkin = (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && luma > 30 && luma < 240);
+                    if (isSkin) totalSkin++;
+
+                    // Upper face (Dahi & Pipi atas): y = 20 to 65
+                    if (y >= 20 && y <= 65 && x >= 20 && x <= 100) {
+                        upperTotal++;
+                        if (isSkin) upperSkin++;
+                    }
+
+                    // Lower face (Mulut, Hidung bawah & Dagu): y = 92 to 148, x = 24 to 96
+                    if (y >= 92 && y <= 148 && x >= 24 && x <= 96) {
+                        lowerTotal++;
+                        if (isSkin) {
+                            lowerSkin++;
+                        } else {
+                            // Masker Medis Biru/Hijau, Putih KN95, atau Hitam pekat
+                            const isBlueMask = (b > r + 18 && b > g - 10);
+                            const isGreenMask = (g > r + 22 && g > b - 10);
+                            const isWhiteMask = (r > 195 && g > 195 && b > 195);
+                            const isDarkMask = (luma < 40);
+                            if (isBlueMask || isGreenMask || isWhiteMask || isDarkMask) {
+                                maskColorPixels++;
+                            }
+                        }
+                    }
+
+                    // Left Eye Box (Mata Kiri): x = 24 to 52, y = 48 to 74
+                    if (y >= 48 && y <= 74 && x >= 24 && x <= 52) {
+                        leftEyeCount++;
+                        leftEyeSum += luma;
+                        if (luma < leftEyeMin) leftEyeMin = luma;
+                        if (luma > leftEyeMax) leftEyeMax = luma;
+                    }
+
+                    // Right Eye Box (Mata Kanan): x = 68 to 96, y = 48 to 74
+                    if (y >= 48 && y <= 74 && x >= 68 && x <= 96) {
+                        rightEyeCount++;
+                        rightEyeSum += luma;
+                        if (luma < rightEyeMin) rightEyeMin = luma;
+                        if (luma > rightEyeMax) rightEyeMax = luma;
+                    }
                 }
-                if (Math.abs(luma - lastLuma) > 28) {
-                    edgeTransitions++;
-                }
-                lastLuma = luma;
             }
 
-            const skinRatio = totalSkin / pixelCount;
             const avgLuma = totalLuma / pixelCount;
-            const edgeRatio = edgeTransitions / pixelCount;
+            const totalSkinRatio = totalSkin / pixelCount;
+            const upperSkinRatio = upperTotal > 0 ? (upperSkin / upperTotal) : 0;
+            const lowerSkinRatio = lowerTotal > 0 ? (lowerSkin / lowerTotal) : 0;
+            const maskRatio = lowerTotal > 0 ? (maskColorPixels / lowerTotal) : 0;
 
-            return (skinRatio >= 0.22 && skinRatio <= 0.88 && avgLuma >= 40 && avgLuma <= 220 && edgeRatio >= 0.05);
+            // ── Analisis Kontras & Fitur Mata (Pupil vs Sklera Putih) ──
+            const leftAvg = leftEyeCount > 0 ? (leftEyeSum / leftEyeCount) : 128;
+            const rightAvg = rightEyeCount > 0 ? (rightEyeSum / rightEyeCount) : 128;
+
+            let leftDark = 0, leftBright = 0;
+            let rightDark = 0, rightBright = 0;
+
+            for (let y = 48; y <= 74; y++) {
+                for (let x = 24; x <= 52; x++) {
+                    const idx = (y * 120 + x) * 4;
+                    const luma = 0.299 * data[idx] + 0.587 * data[idx+1] + 0.114 * data[idx+2];
+                    if (luma < leftAvg * 0.74) leftDark++;
+                    if (luma > leftAvg * 1.20) leftBright++;
+                }
+                for (let x = 68; x <= 96; x++) {
+                    const idx = (y * 120 + x) * 4;
+                    const luma = 0.299 * data[idx] + 0.587 * data[idx+1] + 0.114 * data[idx+2];
+                    if (luma < rightAvg * 0.74) rightDark++;
+                    if (luma > rightAvg * 1.20) rightBright++;
+                }
+            }
+
+            const leftContrast = leftEyeMax - leftEyeMin;
+            const rightContrast = rightEyeMax - rightEyeMin;
+            const avgEyeContrast = (leftContrast + rightContrast) / 2;
+
+            const leftDarkRatio = leftDark / Math.max(1, leftEyeCount);
+            const rightDarkRatio = rightDark / Math.max(1, rightEyeCount);
+            const avgDarkRatio = (leftDarkRatio + rightDarkRatio) / 2;
+
+            // Skor Keterbukaan Mata (0.0 = Merem / Tertutup, 1.0 = Terbuka Sempurna)
+            const eyeOpennessScore = Math.max(0, Math.min(1, ((avgEyeContrast - 20) / 45) * 0.6 + ((avgDarkRatio - 0.03) / 0.14) * 0.4));
+            const eyesOpen   = (eyeOpennessScore >= 0.38 && avgEyeContrast >= 34);
+            const eyesClosed = (eyeOpennessScore < 0.24 || avgEyeContrast < 26);
+
+            // ── Analisis Penutup Wajah (Masker / Tangan / Objek) ──
+            const isMasked = (maskRatio >= 0.26) || (upperSkinRatio > 0.35 && lowerSkinRatio < 0.18) || (lowerSkinRatio < 0.10 && upperSkinRatio > 0.25);
+            const faceNotOccluded = !isMasked;
+
+            // ── Keberadaan Wajah Utuh di Frame ──
+            const faceDetected = hardwareFace ? faceCentered : (totalSkinRatio >= 0.18 && totalSkinRatio <= 0.85 && upperSkinRatio >= 0.22 && avgLuma >= 35 && avgLuma <= 235);
+
+            return {
+                faceDetected,
+                faceNotOccluded,
+                eyesOpen,
+                eyesClosed,
+                eyeOpennessScore,
+                avgLuma
+            };
         },
 
         capturePhotoAndProcess() {
+            if (this.isSubmitting || this.isRegisteringFace) return;
+
+            // Validasi Ketat Mode Registrasi Wajah:
+            if (this.isRegistrationOnly || !this.faceRegistered) {
+                if (!this.faceDetected || !this.faceNotOccluded || !this.eyesOpen) {
+                    let errMsg = 'Registrasi Wajah Ditolak!\n';
+                    if (!this.faceDetected) errMsg += '• Wajah harus berada tepat di tengah lingkaran.\n';
+                    if (!this.faceNotOccluded) errMsg += '• Wajah tidak boleh ditutup masker atau tangan.\n';
+                    if (!this.eyesOpen) errMsg += '• Kedua mata wajib terbuka (tidak boleh terpejam).\n';
+                    this.showToast(errMsg, 'error');
+                    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+                    return;
+                }
+            }
+            // Validasi Ketat Mode Absensi (Anti-Spoofing):
+            else {
+                if (!this.livenessBlinkDone) {
+                    this.showToast('Absensi Ditolak! Wajib kedipkan mata Anda 1x untuk membuktikan kehadiran secara langsung (mencegah absen dengan foto).', 'error');
+                    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+                    return;
+                }
+            }
+
             this.stopFaceScanner();
             const video  = document.getElementById('liveness-video');
             const canvas = document.getElementById('liveness-canvas');
@@ -1587,7 +1914,11 @@ function absenPage() {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'Accept': 'application/json',
                     },
-                    body: JSON.stringify({ photo: this.capturedPhoto }),
+                    body: JSON.stringify({
+                        photo: this.capturedPhoto,
+                        eyes_open: this.eyesOpen ? 1 : 0,
+                        face_not_occluded: this.faceNotOccluded ? 1 : 0
+                    }),
                 });
                 const data = await resp.json();
                 this.isRegisteringFace = false;
@@ -1627,12 +1958,14 @@ function absenPage() {
         async doAbsenSubmit() {
             this.isSubmitting = true;
             const payload = {
-                jenis:            this.activeJenis,
-                latitude:         this.latitude,
-                longitude:        this.longitude,
-                photo:            this.capturedPhoto,
-                important_day_id: this.activeHpId || null,
-                _token:           document.querySelector('meta[name="csrf-token"]').content,
+                jenis:             this.activeJenis,
+                latitude:          this.latitude,
+                longitude:         this.longitude,
+                photo:             this.capturedPhoto,
+                important_day_id:  this.activeHpId || null,
+                liveness_verified: this.livenessBlinkDone ? 1 : 0,
+                liveness_method:   'active_blink',
+                _token:            document.querySelector('meta[name="csrf-token"]').content,
             };
 
             try {

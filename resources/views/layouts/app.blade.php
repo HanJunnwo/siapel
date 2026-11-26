@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if(session('success'))<meta name="flash-success" content="{{ session('success') }}">@endif
+    @if(session('error'))<meta name="flash-error" content="{{ session('error') }}">@endif
     <title>@yield('title', 'Siapel - Absensi Kominfo Sumut')</title>
     <!-- Brand Favicons & Web App Icons -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -143,7 +145,7 @@
                 show(detail) {
                     const id = Date.now();
                     this.toasts.push({ id, message: detail.message, type: detail.type || 'info', visible: true });
-                    setTimeout(() => this.dismiss(id), detail.duration || 4000);
+                    setTimeout(() => this.dismiss(id), detail.duration || 1000);
                 },
                 dismiss(id) {
                     const toast = this.toasts.find(t => t.id === id);
@@ -153,5 +155,113 @@
             }
         }
     </script>
+
+    @stack('scripts')
+
+<!-- ═══ SIAPEL CUSTOM CONFIRM DIALOG ═══ -->
+<div id="sc-backdrop" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)window._scReject&&window._scReject()">
+    <div id="sc-box" style="max-width:360px;width:100%;transform:scale(0.92);transition:transform 0.18s cubic-bezier(.34,1.56,.64,1);background:rgba(13,18,30,0.98);border-radius:1.25rem;padding:1.5rem;box-shadow:0 25px 60px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem">
+            <div id="sc-icon" style="width:2.5rem;height:2.5rem;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem"></div>
+            <div style="flex:1;min-width:0">
+                <p id="sc-title" style="font-weight:700;font-size:0.875rem;color:#f1f5f9;line-height:1.3;margin:0"></p>
+                <p id="sc-msg" style="font-size:0.75rem;color:#94a3b8;margin-top:0.25rem;line-height:1.5;margin-bottom:0"></p>
+            </div>
+        </div>
+        <div style="display:flex;gap:0.625rem">
+            <button id="sc-cancel" onclick="window._scReject&&window._scReject()" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:1px solid rgba(255,255,255,.12);background:transparent;font-size:0.75rem;font-weight:600;color:#cbd5e1;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">Batal</button>
+            <button id="sc-ok" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:none;font-size:0.75rem;font-weight:700;color:#fff;cursor:pointer;transition:all 0.15s"></button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ SIAPEL CONFIRM + TOAST JS ═══ -->
+<script>
+(function(){
+    // ── Custom Confirm ──────────────────────────────────────────────
+    var bd=document.getElementById('sc-backdrop'),
+        box=document.getElementById('sc-box'),
+        ico=document.getElementById('sc-icon'),
+        ttl=document.getElementById('sc-title'),
+        msg=document.getElementById('sc-msg'),
+        okBtn=document.getElementById('sc-ok');
+
+    function closeConfirm(){
+        bd.style.display='none';
+        box.style.transform='scale(0.92)';
+        document.removeEventListener('keydown',_esc);
+    }
+    function _esc(e){ if(e.key==='Escape'){ window._scReject&&window._scReject(); }}
+
+    window._scReject=null;
+    window.siapelConfirm=function(opts){
+        opts=opts||{};
+        var icons={danger:'🗑️',warning:'⚠️',reset:'🔄',logout:'🚪',info:'ℹ️'};
+        var iconBg={danger:'rgba(239,68,68,.15)',warning:'rgba(245,158,11,.15)',reset:'rgba(245,158,11,.15)',logout:'rgba(239,68,68,.15)',info:'rgba(99,102,241,.15)'};
+        var okBg={danger:'#dc2626',warning:'#d97706',reset:'#d97706',logout:'#dc2626',info:'#4f46e5'};
+        var okHover={danger:'#b91c1c',warning:'#b45309',reset:'#b45309',logout:'#b91c1c',info:'#4338ca'};
+        var t=opts.type||'danger';
+        ico.textContent=icons[t]||'⚠️';
+        ico.style.background=iconBg[t]||iconBg.danger;
+        ttl.textContent=opts.title||'Konfirmasi';
+        msg.textContent=opts.message||'Yakin ingin melanjutkan?';
+        okBtn.textContent=opts.okLabel||'Ya, Lanjutkan';
+        okBtn.style.background=okBg[t]||okBg.danger;
+        okBtn.onmouseover=function(){this.style.background=okHover[t];};
+        okBtn.onmouseout=function(){this.style.background=okBg[t];};
+        bd.style.display='flex';
+        setTimeout(function(){box.style.transform='scale(1)';},10);
+        document.addEventListener('keydown',_esc);
+        window._scReject=function(){closeConfirm();opts.onCancel&&opts.onCancel();};
+        okBtn.onclick=function(){closeConfirm();opts.onConfirm&&opts.onConfirm();};
+    };
+
+    // ── Form Submit Interceptor ─────────────────────────────────────
+    document.addEventListener('submit',function(e){
+        var f=e.target;
+        if(!f.dataset.siapelConfirm) return;
+        e.preventDefault();
+        window.siapelConfirm({
+            type:f.dataset.confirmType||'danger',
+            title:f.dataset.confirmTitle||'Konfirmasi Aksi',
+            message:f.dataset.confirmMsg||'Yakin ingin melanjutkan?',
+            okLabel:f.dataset.confirmOk||'Ya, Lanjutkan',
+            onConfirm:function(){f.removeAttribute('data-siapel-confirm');f.submit();}
+        });
+    },true);
+
+    // ── Toast System ────────────────────────────────────────────────
+    var tw=document.createElement('div');
+    tw.setAttribute('style','position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:300px;width:calc(100vw - 2rem)');
+    document.body.appendChild(tw);
+    var ts={
+        success:{b:'rgba(52,211,153,.3)',bg:'rgba(16,185,129,.1)',i:'✓',c:'#34d399'},
+        error:{b:'rgba(248,113,113,.3)',bg:'rgba(239,68,68,.1)',i:'✕',c:'#f87171'},
+        warning:{b:'rgba(251,191,36,.3)',bg:'rgba(245,158,11,.1)',i:'!',c:'#fbbf24'},
+        info:{b:'rgba(129,140,248,.3)',bg:'rgba(99,102,241,.1)',i:'i',c:'#818cf8'}
+    };
+    window.siapelToast=function(message,type,duration){
+        type=type||'success';duration=duration||1000;
+        var s=ts[type]||ts.info;
+        var el=document.createElement('div');
+        el.setAttribute('style','pointer-events:auto;display:flex;align-items:center;gap:0.5rem;padding:0.625rem 0.875rem;border-radius:0.75rem;border:1px solid '+s.b+';background:'+s.bg+';backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
+        el.innerHTML='<span style="width:1.1rem;height:1.1rem;border-radius:50%;background:'+s.c+'22;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:900;color:'+s.c+';flex-shrink:0">'+s.i+'</span><span style="font-size:0.72rem;font-weight:600;color:#f1f5f9;flex:1;line-height:1.4">'+message+'</span>';
+        tw.appendChild(el);
+        requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity='1';el.style.transform='translateX(0)';});});
+        setTimeout(function(){
+            el.style.opacity='0';el.style.transform='translateX(110%)';
+            setTimeout(function(){el.parentNode&&el.parentNode.removeChild(el);},280);
+        },duration);
+    };
+
+    // Flash session toasts
+    document.addEventListener('DOMContentLoaded',function(){
+        var sf=document.querySelector('meta[name="flash-success"]');
+        var ef=document.querySelector('meta[name="flash-error"]');
+        if(sf&&sf.getAttribute('content')) setTimeout(function(){window.siapelToast(sf.getAttribute('content'),'success',1000);},200);
+        if(ef&&ef.getAttribute('content')) setTimeout(function(){window.siapelToast(ef.getAttribute('content'),'error',1000);},200);
+    });
+})();
+</script>
 </body>
 </html>

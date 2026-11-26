@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if(session('success'))<meta name="flash-success" content="{{ session('success') }}">@endif
+    @if(session('error'))<meta name="flash-error" content="{{ session('error') }}">@endif
     <title>@yield('title', 'Admin - Siapel Kominfo Sumut')</title>
     <!-- Brand Favicons & Web App Icons -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -443,7 +445,7 @@
                     <p class="text-[10px] text-slate-400">Administrator</p>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}" data-turbo="false">
+            <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin logout dari sesi admin? Sesi aktif akan diakhiri." data-confirm-ok="Ya, Logout">
                 @csrf
                 <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -475,27 +477,6 @@
 
         <!-- Main Body Content -->
         <main class="flex-1 p-3 sm:p-5 lg:p-6 pb-24 sm:pb-28 lg:pb-8 overflow-x-hidden">
-            @if(session('success'))
-                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-                     class="mb-4 flex items-center gap-3 px-4 py-3 rounded-2xl border border-emerald-400/40 bg-emerald-400/10">
-                    <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <span class="text-xs sm:text-sm text-emerald-300">{{ session('success') }}</span>
-                    <button @click="show = false" class="ml-auto text-slate-400 hover:text-white p-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-            @endif
-            @if(session('error'))
-                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-                     class="mb-4 flex items-center gap-3 px-4 py-3 rounded-2xl border border-rose-400/40 bg-rose-400/10">
-                    <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <span class="text-xs sm:text-sm text-rose-300">{{ session('error') }}</span>
-                    <button @click="show = false" class="ml-auto text-slate-400 hover:text-white p-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-            @endif
-
             @yield('content')
         </main>
     </div>
@@ -546,6 +527,107 @@
         const isLight = document.documentElement.classList.contains('light');
         window.setSiapelTheme(isLight ? 'dark' : 'light');
     };
+</script>
+
+<!-- ═══ SIAPEL CUSTOM CONFIRM DIALOG ═══ -->
+<div id="sc-backdrop" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)window._scReject&&window._scReject()">
+    <div id="sc-box" style="max-width:360px;width:100%;transform:scale(0.92);transition:transform 0.18s cubic-bezier(.34,1.56,.64,1);background:rgba(13,18,30,0.98);border-radius:1.25rem;padding:1.5rem;box-shadow:0 25px 60px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem">
+            <div id="sc-icon" style="width:2.5rem;height:2.5rem;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem"></div>
+            <div style="flex:1;min-width:0">
+                <p id="sc-title" style="font-weight:700;font-size:0.875rem;color:#f1f5f9;line-height:1.3;margin:0"></p>
+                <p id="sc-msg" style="font-size:0.75rem;color:#94a3b8;margin-top:0.25rem;line-height:1.5;margin-bottom:0"></p>
+            </div>
+        </div>
+        <div style="display:flex;gap:0.625rem">
+            <button id="sc-cancel" onclick="window._scReject&&window._scReject()" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:1px solid rgba(255,255,255,.12);background:transparent;font-size:0.75rem;font-weight:600;color:#cbd5e1;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">Batal</button>
+            <button id="sc-ok" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:none;font-size:0.75rem;font-weight:700;color:#fff;cursor:pointer;transition:all 0.15s"></button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ SIAPEL CONFIRM + TOAST JS ═══ -->
+<script>
+(function(){
+    var bd=document.getElementById('sc-backdrop'),
+        box=document.getElementById('sc-box'),
+        ico=document.getElementById('sc-icon'),
+        ttl=document.getElementById('sc-title'),
+        msg=document.getElementById('sc-msg'),
+        okBtn=document.getElementById('sc-ok');
+
+    function closeConfirm(){bd.style.display='none';box.style.transform='scale(0.92)';document.removeEventListener('keydown',_esc);}
+    function _esc(e){if(e.key==='Escape'){window._scReject&&window._scReject();}}
+
+    window._scReject=null;
+    window.siapelConfirm=function(opts){
+        opts=opts||{};
+        var icons={danger:'🗑️',warning:'⚠️',reset:'🔄',logout:'🚪',info:'ℹ️'};
+        var iconBg={danger:'rgba(239,68,68,.15)',warning:'rgba(245,158,11,.15)',reset:'rgba(245,158,11,.15)',logout:'rgba(239,68,68,.15)',info:'rgba(99,102,241,.15)'};
+        var okBg={danger:'#dc2626',warning:'#d97706',reset:'#d97706',logout:'#dc2626',info:'#4f46e5'};
+        var okHover={danger:'#b91c1c',warning:'#b45309',reset:'#b45309',logout:'#b91c1c',info:'#4338ca'};
+        var t=opts.type||'danger';
+        ico.textContent=icons[t]||'⚠️';
+        ico.style.background=iconBg[t]||iconBg.danger;
+        ttl.textContent=opts.title||'Konfirmasi';
+        msg.textContent=opts.message||'Yakin ingin melanjutkan?';
+        okBtn.textContent=opts.okLabel||'Ya, Lanjutkan';
+        okBtn.style.background=okBg[t]||okBg.danger;
+        okBtn.onmouseover=function(){this.style.background=okHover[t];};
+        okBtn.onmouseout=function(){this.style.background=okBg[t];};
+        bd.style.display='flex';
+        setTimeout(function(){box.style.transform='scale(1)';},10);
+        document.addEventListener('keydown',_esc);
+        window._scReject=function(){closeConfirm();opts.onCancel&&opts.onCancel();};
+        okBtn.onclick=function(){closeConfirm();opts.onConfirm&&opts.onConfirm();};
+    };
+
+    // ── Form Submit Interceptor ─────────────────────────────────────
+    document.addEventListener('submit',function(e){
+        var f=e.target;
+        if(!f.dataset.siapelConfirm) return;
+        e.preventDefault();
+        window.siapelConfirm({
+            type:f.dataset.confirmType||'danger',
+            title:f.dataset.confirmTitle||'Konfirmasi Aksi',
+            message:f.dataset.confirmMsg||'Yakin ingin melanjutkan?',
+            okLabel:f.dataset.confirmOk||'Ya, Lanjutkan',
+            onConfirm:function(){f.removeAttribute('data-siapel-confirm');f.submit();}
+        });
+    },true);
+
+    // ── Toast System ────────────────────────────────────────────────
+    var tw=document.createElement('div');
+    tw.setAttribute('style','position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:300px;width:calc(100vw - 2rem)');
+    document.body.appendChild(tw);
+    var ts={
+        success:{b:'rgba(52,211,153,.3)',bg:'rgba(16,185,129,.1)',i:'✓',c:'#34d399'},
+        error:{b:'rgba(248,113,113,.3)',bg:'rgba(239,68,68,.1)',i:'✕',c:'#f87171'},
+        warning:{b:'rgba(251,191,36,.3)',bg:'rgba(245,158,11,.1)',i:'!',c:'#fbbf24'},
+        info:{b:'rgba(129,140,248,.3)',bg:'rgba(99,102,241,.1)',i:'i',c:'#818cf8'}
+    };
+    window.siapelToast=function(message,type,duration){
+        type=type||'success';duration=duration||1000;
+        var s=ts[type]||ts.info;
+        var el=document.createElement('div');
+        el.setAttribute('style','pointer-events:auto;display:flex;align-items:center;gap:0.5rem;padding:0.625rem 0.875rem;border-radius:0.75rem;border:1px solid '+s.b+';background:'+s.bg+';backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
+        el.innerHTML='<span style="width:1.1rem;height:1.1rem;border-radius:50%;background:'+s.c+'22;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:900;color:'+s.c+';flex-shrink:0">'+s.i+'</span><span style="font-size:0.72rem;font-weight:600;color:#f1f5f9;flex:1;line-height:1.4">'+message+'</span>';
+        tw.appendChild(el);
+        requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity='1';el.style.transform='translateX(0)';});});
+        setTimeout(function(){
+            el.style.opacity='0';el.style.transform='translateX(110%)';
+            setTimeout(function(){el.parentNode&&el.parentNode.removeChild(el);},280);
+        },duration);
+    };
+
+    // Flash session toasts
+    document.addEventListener('DOMContentLoaded',function(){
+        var sf=document.querySelector('meta[name="flash-success"]');
+        var ef=document.querySelector('meta[name="flash-error"]');
+        if(sf&&sf.getAttribute('content')) setTimeout(function(){window.siapelToast(sf.getAttribute('content'),'success',1000);},200);
+        if(ef&&ef.getAttribute('content')) setTimeout(function(){window.siapelToast(ef.getAttribute('content'),'error',1000);},200);
+    });
+})();
 </script>
 
 @stack('scripts')

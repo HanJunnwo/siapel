@@ -35,6 +35,10 @@
     </script>
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         :root, html.dark, html:not(.light) {
             color-scheme: dark !important;
         }
@@ -156,16 +160,25 @@
         html.light .bg-white\/10:hover {
             background-color: #e2e8f0 !important;
         }
-        html.light .divide-white\/5,
-        html.light .divide-white\/10 {
+        /* Dividers in Light Mode (Ensure mobile cards & tables have crisp lines) */
+        html.light .divide-white\/5 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-white\/10 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-white\/15 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-white\/20 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-slate-700 > :not([hidden]) ~ :not([hidden]),
+        html.light [class*="divide-white"] > :not([hidden]) ~ :not([hidden]),
+        html.light [class*="divide-slate"] > :not([hidden]) ~ :not([hidden]),
+        html.light [class*="divide-gray"] > :not([hidden]) ~ :not([hidden]) {
             border-color: #e2e8f0 !important;
         }
+
         html.light select option {
             background-color: #ffffff !important;
             color: #0f172a !important;
         }
 
-        /* Typography & Borders in Light Mode */
+        /* Typography & High-Contrast Borders in Light Mode */
         html.light .text-white {
             color: #0f172a !important;
         }
@@ -187,7 +200,12 @@
         html.light .border-white\/10,
         html.light .border-white\/5,
         html.light .border-white\/15,
-        html.light .border-white\/20 {
+        html.light .border-white\/20,
+        html.light .border-gray-800,
+        html.light .border-gray-700,
+        html.light .border-slate-800,
+        html.light .border-slate-700,
+        html.light [class*="border-white\/"] {
             border-color: #e2e8f0 !important;
         }
 
@@ -338,6 +356,26 @@
     </style>
 </head>
 <body class="min-h-screen font-jakarta text-slate-100 antialiased overflow-x-hidden">
+
+    <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
+    <div id="siapel-page-loader" class="siapel-loader-overlay">
+        <div class="siapel-loader-top-bar"></div>
+        <div class="siapel-loader-content">
+            <div class="siapel-spinner-box">
+                <svg class="siapel-spinner-ring" viewBox="0 0 50 50">
+                    <circle class="siapel-spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="3.5"/>
+                    <circle class="siapel-spinner-thumb" cx="25" cy="25" r="20" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div class="siapel-spinner-logo">
+                    <img src="{{ asset('favicon.svg') }}" alt="Logo" class="w-6 h-6 object-contain">
+                </div>
+            </div>
+            <div class="siapel-loader-text">
+                <span class="siapel-loader-title">SIAPEL SUMUT</span>
+                <span class="siapel-loader-subtitle">Memuat data presensi...</span>
+            </div>
+        </div>
+    </div>
 
 <div x-data="{ sidebarOpen: false }" class="min-h-screen flex w-full overflow-x-hidden">
 
@@ -625,6 +663,27 @@
             setTimeout(function(){el.parentNode&&el.parentNode.removeChild(el);},280);
         },duration);
     };
+
+    // ── Fast Dismissal for Page Loader ──
+    function dismissSiapelLoader() {
+        var el = document.getElementById('siapel-page-loader');
+        if (!el || el.classList.contains('siapel-loader-hidden')) return;
+        el.classList.add('siapel-loader-hidden');
+        setTimeout(function() {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 320);
+    }
+    if (document.readyState === 'complete') {
+        dismissSiapelLoader();
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(dismissSiapelLoader, 100);
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(dismissSiapelLoader, 150);
+        });
+    }
+    setTimeout(dismissSiapelLoader, 450); // Safety fallback
 
     // Flash session toasts
     document.addEventListener('DOMContentLoaded',function(){

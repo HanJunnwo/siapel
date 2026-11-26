@@ -306,6 +306,26 @@
 </head>
 <body class="min-h-screen pb-24 sm:pb-28">
 
+    <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
+    <div id="siapel-page-loader" class="siapel-loader-overlay">
+        <div class="siapel-loader-top-bar"></div>
+        <div class="siapel-loader-content">
+            <div class="siapel-spinner-box">
+                <svg class="siapel-spinner-ring" viewBox="0 0 50 50">
+                    <circle class="siapel-spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="3.5"/>
+                    <circle class="siapel-spinner-thumb" cx="25" cy="25" r="20" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div class="siapel-spinner-logo">
+                    <img src="{{ asset('favicon.svg') }}" alt="Logo" class="w-6 h-6 object-contain">
+                </div>
+            </div>
+            <div class="siapel-loader-text">
+                <span class="siapel-loader-title">SIAPEL SUMUT</span>
+                <span class="siapel-loader-subtitle">Memuat beranda...</span>
+            </div>
+        </div>
+    </div>
+
 <div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
 
     <!-- ── 1. TOP HEADER & SALAM DINAS ──────────────────────────────────── -->
@@ -808,5 +828,28 @@
     </div>
 </nav>
 
+<script>
+(function() {
+    function dismissSiapelLoader() {
+        var el = document.getElementById('siapel-page-loader');
+        if (!el || el.classList.contains('siapel-loader-hidden')) return;
+        el.classList.add('siapel-loader-hidden');
+        setTimeout(function() {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 320);
+    }
+    if (document.readyState === 'complete') {
+        dismissSiapelLoader();
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(dismissSiapelLoader, 100);
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(dismissSiapelLoader, 150);
+        });
+    }
+    setTimeout(dismissSiapelLoader, 450); // Safety fallback
+})();
+</script>
 </body>
 </html>

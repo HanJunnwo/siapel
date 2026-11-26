@@ -10,6 +10,10 @@
     }
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 /* ══════════════════════════════════════════════════════════════
    HIGH-CONTRAST LIGHT MODE PALETTE (WCAG AAA)
    Ensures crystal-clear readability for buttons, badges, & text
@@ -197,10 +201,29 @@ html.light .text-slate-400,
 html.light .text-slate-500 {
     color: #475569 !important;
 }
+/* Dividers in Light Mode (Ensure mobile list items & tables have crisp lines) */
+html.light .divide-white\/5 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-white\/10 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-white\/15 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-white\/20 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-slate-700 > :not([hidden]) ~ :not([hidden]),
+html.light [class*="divide-white"] > :not([hidden]) ~ :not([hidden]),
+html.light [class*="divide-slate"] > :not([hidden]) ~ :not([hidden]),
+html.light [class*="divide-gray"] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #e2e8f0 !important;
+}
+
+/* Crisp Borders in Light Mode */
+html.light .border-white\/5,
 html.light .border-white\/10,
 html.light .border-white\/15,
 html.light .border-white\/20,
-html.light .border-gray-800 {
+html.light .border-gray-800,
+html.light .border-gray-700,
+html.light .border-slate-800,
+html.light .border-slate-700,
+html.light [class*="border-white\/"] {
     border-color: #e2e8f0 !important;
 }
 
@@ -1067,4 +1090,151 @@ html.light .auth-type-btn.is-active .type-icon-box {
     background: linear-gradient(90deg, #0284c7, #06b6d4, #22d3ee) !important;
     box-shadow: 0 0 10px rgba(6, 182, 212, 0.7) !important;
     z-index: 999999 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SIAPEL ENTERPRISE PAGE LOADER (Fast, Clean, Zero-AI)
+   ══════════════════════════════════════════════════════════════ */
+.siapel-loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #090D16;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    pointer-events: auto;
+}
+
+html.light .siapel-loader-overlay {
+    background-color: #f8fafc;
+}
+
+.siapel-loader-overlay.siapel-loader-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: scale(0.98);
+}
+
+.siapel-loader-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7 0%, #06b6d4 50%, #22d3ee 100%);
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+    animation: siapelTopBarAnim 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+html.light .siapel-loader-top-bar {
+    background: linear-gradient(90deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%);
+    box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+}
+
+@keyframes siapelTopBarAnim {
+    0% { width: 10%; }
+    40% { width: 65%; }
+    80% { width: 92%; }
+    100% { width: 100%; }
+}
+
+.siapel-loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.siapel-spinner-box {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.siapel-spinner-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: siapelSpin 0.9s linear infinite;
+}
+
+.siapel-spinner-track {
+    stroke: rgba(255, 255, 255, 0.08);
+}
+
+html.light .siapel-spinner-track {
+    stroke: rgba(0, 0, 0, 0.08);
+}
+
+.siapel-spinner-thumb {
+    stroke: #06b6d4;
+    stroke-dasharray: 80, 200;
+    stroke-dashoffset: 0;
+    animation: siapelDash 1.2s ease-in-out infinite;
+}
+
+html.light .siapel-spinner-thumb {
+    stroke: #0284c7;
+}
+
+.siapel-spinner-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+}
+
+.siapel-loader-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.siapel-loader-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #e2e8f0;
+}
+
+html.light .siapel-loader-title {
+    color: #0f172a;
+}
+
+.siapel-loader-subtitle {
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+html.light .siapel-loader-subtitle {
+    color: #64748b;
+}
+
+@keyframes siapelSpin {
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes siapelDash {
+    0% {
+        stroke-dasharray: 1, 200;
+        stroke-dashoffset: 0;
+    }
+    50% {
+        stroke-dasharray: 90, 200;
+        stroke-dashoffset: -35px;
+    }
+    100% {
+        stroke-dasharray: 90, 200;
+        stroke-dashoffset: -125px;
+    }
 }

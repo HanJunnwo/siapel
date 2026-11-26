@@ -23,6 +23,10 @@
     </script>
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         :root {
             --bg: #090d16;
             --card: #0f172a;
@@ -66,7 +70,10 @@
         html.light .text-gray-500 {
             color: #475569 !important;
         }
-        html.light .border-gray-800 {
+        html.light .border-gray-800,
+        html.light .border-gray-700,
+        html.light [style*="border:1px solid #1e293b"],
+        html.light [style*="border: 1px solid #1e293b"] {
             border-color: #e2e8f0 !important;
         }
         html.light input,
@@ -138,6 +145,26 @@
 </head>
 <body class="text-white min-h-screen pb-24 sm:pb-32" x-data="userSettings()" x-init="init()">
 
+    <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
+    <div id="siapel-page-loader" class="siapel-loader-overlay">
+        <div class="siapel-loader-top-bar"></div>
+        <div class="siapel-loader-content">
+            <div class="siapel-spinner-box">
+                <svg class="siapel-spinner-ring" viewBox="0 0 50 50">
+                    <circle class="siapel-spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="3.5"/>
+                    <circle class="siapel-spinner-thumb" cx="25" cy="25" r="20" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div class="siapel-spinner-logo">
+                    <img src="{{ asset('favicon.svg') }}" alt="Logo" class="w-6 h-6 object-contain">
+                </div>
+            </div>
+            <div class="siapel-loader-text">
+                <span class="siapel-loader-title">SIAPEL SUMUT</span>
+                <span class="siapel-loader-subtitle">Memuat profil...</span>
+            </div>
+        </div>
+    </div>
+
 <div class="max-w-2xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-6">
 
     <!-- Header Navigation -->
@@ -170,7 +197,7 @@
 
     <!-- User Identity Overview Card -->
     <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center" style="background:#0f172a;border:1px solid #1e293b;">
-        <div class="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2.5 sm:mb-3">
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2.5 sm:mb-3" id="profil-avatar-top-container">
             @if(auth()->user()->face_photo_path)
                 <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'">
             @else
@@ -450,6 +477,7 @@
         <div class="p-4 sm:p-4.5 rounded-2xl card-inner border border-gray-800 space-y-3" style="background-color:rgba(15,23,42,0.4);">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
+                    <div id="profil-biometric-avatar-box" class="shrink-0">
                     @if(auth()->user()->face_photo_path)
                         <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
                             <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
@@ -462,24 +490,32 @@
                             </svg>
                         </div>
                     @endif
+                    </div>
                     <div class="min-w-0">
                         <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">Verifikasi Wajah</h4>
-                        <p class="text-[11px] text-gray-400 font-medium mt-0.5 truncate">
+                        <p id="profil-biometric-subtext" class="text-[11px] text-gray-400 font-medium mt-0.5 truncate">
                             {{ auth()->user()->hasFaceRegistered() ? 'Biometrik Terverifikasi' : 'Sistem Pengenalan Wajah' }}
                         </p>
                     </div>
                 </div>
 
-                <!-- Status Badge (Tanpa badge Aktif sesuai permintaan) -->
+                <!-- Status Badge -->
+                <div id="profil-biometric-pill-container" class="shrink-0">
                 @if(!auth()->user()->hasFaceRegistered())
                     <span class="biometric-pill-inactive shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                         Belum Terdaftar
                     </span>
+                @else
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        Aktif
+                    </span>
                 @endif
+                </div>
             </div>
 
-            <div class="pt-2.5 border-t border-gray-800/80 text-xs text-gray-400 leading-relaxed">
+            <div id="profil-face-action-section" class="pt-2.5 border-t border-gray-800/80 text-xs text-gray-400 leading-relaxed">
                 @if(auth()->user()->hasFaceRegistered())
                     <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -487,7 +523,7 @@
                     </div>
                     <button type="button"
                             @click="openFaceRegistrationModal()"
-                            class="mt-3 w-full py-2.5 px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-300 border border-white/10 hover:border-amber-400/40 bg-slate-900/80 hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                            class="mt-3 w-full py-2.5 px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-slate-900/80 border border-amber-200 dark:border-white/10 hover:bg-amber-100 dark:hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-sm">
                         Perbarui Data Wajah
                     </button>
                 @else
@@ -533,20 +569,19 @@
          class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md"
          style="touch-action:none;">
         
-        <div class="relative w-full max-w-sm rounded-3xl p-4 sm:p-5 flex flex-col items-center border border-gray-700/80 shadow-2xl overflow-hidden"
-             style="background:#0f172a;"
+        <div class="relative w-full max-w-sm rounded-3xl p-4 sm:p-5 flex flex-col items-center border border-slate-200 dark:border-gray-700/80 shadow-2xl overflow-hidden bg-white dark:bg-slate-900"
              @click.away="!isSubmittingFace && closeFaceRegistrationModal()">
             
             <!-- Modal Header -->
-            <div class="w-full flex items-center justify-between pb-3 border-b border-gray-800">
+            <div class="w-full flex items-center justify-between pb-3 border-b border-slate-200 dark:border-gray-800">
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <h3 class="text-sm font-bold text-white tracking-wide">Perekaman Wajah Biometrik</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Perekaman Wajah Biometrik</h3>
                 </div>
                 <button type="button"
                         :disabled="isSubmittingFace"
                         @click="closeFaceRegistrationModal()"
-                        class="w-7 h-7 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white flex items-center justify-center transition">
+                        class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-500 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white border border-slate-200 dark:border-transparent flex items-center justify-center transition">
                     ✕
                 </button>
             </div>
@@ -562,8 +597,8 @@
                     </div>
 
                     <div class="text-center px-2">
-                        <h4 class="text-xs sm:text-sm font-bold text-white">Konfirmasi Foto Wajah</h4>
-                        <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Konfirmasi Foto Wajah</h4>
+                        <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 leading-relaxed">
                             Pastikan foto wajah Anda terlihat jelas, tegak, dan tidak ada benda/tangan yang menutupi.
                         </p>
                     </div>
@@ -572,7 +607,7 @@
                         <button type="button"
                                 :disabled="isSubmittingFace"
                                 @click="retakeFacePhoto()"
-                                class="w-full py-2.5 rounded-xl text-xs font-bold text-gray-300 bg-gray-800 hover:bg-gray-700 border border-gray-700 active:scale-95 transition">
+                                class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-gray-300 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-slate-300 dark:border-gray-700 active:scale-95 transition">
                             Foto Ulang
                         </button>
                         <button type="button"
@@ -620,17 +655,17 @@
                     <!-- Guidance & Progress Bar -->
                     <div class="w-full mt-3 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-gray-400 text-[11px]" x-text="faceSubGuidance"></span>
-                            <span class="font-mono text-[10px] font-bold text-cyan-400" x-text="holdProgress + '%'"></span>
+                            <span class="text-slate-500 dark:text-gray-400 text-[11px]" x-text="faceSubGuidance"></span>
+                            <span class="font-mono text-[10px] font-bold text-cyan-500 dark:text-cyan-400" x-text="holdProgress + '%'"></span>
                         </div>
-                        <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-gray-800 rounded-full overflow-hidden">
                             <div class="h-full transition-all duration-150 rounded-full"
                                  :class="faceOk ? 'bg-emerald-400' : 'bg-cyan-400'"
                                  :style="'width:' + holdProgress + '%'"></div>
                         </div>
                     </div>
 
-                    <p class="text-[10px] text-gray-400 mt-2.5 text-center">
+                    <p class="text-[10px] text-slate-500 dark:text-gray-400 mt-2.5 text-center">
                         Tanpa GPS · Pastikan wajah terlihat jelas tanpa masker, tangan, atau benda lain.
                     </p>
                 </div>
@@ -1049,15 +1084,65 @@ function userSettings() {
 
                 const data = await resp.json();
                 if (data.success) {
-                    // Update foto wajah di DOM
-                    if (data.face_url) {
-                        document.querySelectorAll('.profil-face-avatar').forEach(img => {
-                            img.src = data.face_url + '?t=' + Date.now();
-                            img.style.display = 'block';
-                        });
+                    const newFaceUrl = (data.face_url || this.previewPhoto) + (data.face_url ? ('?t=' + Date.now()) : '');
+
+                    // 1. Update Top Identity Card Avatar
+                    const topAvatarContainer = document.getElementById('profil-avatar-top-container');
+                    if (topAvatarContainer) {
+                        topAvatarContainer.innerHTML = `
+                            <img src="${newFaceUrl}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah">
+                            <div class="absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
+                        `;
                     }
-                    const statusText = document.getElementById('profil-face-status-text');
-                    if (statusText) statusText.textContent = 'Terdaftar baru saja';
+
+                    // 2. Update Section 3 Biometric Box Avatar
+                    const bioAvatarBox = document.getElementById('profil-biometric-avatar-box');
+                    if (bioAvatarBox) {
+                        bioAvatarBox.innerHTML = `
+                            <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
+                                <img src="${newFaceUrl}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah">
+                            </div>
+                        `;
+                    }
+
+                    // 3. Update Section 3 Subtext
+                    const bioSubtext = document.getElementById('profil-biometric-subtext');
+                    if (bioSubtext) {
+                        bioSubtext.textContent = 'Biometrik Terverifikasi';
+                    }
+
+                    // 4. Update Section 3 Pill Container
+                    const pillContainer = document.getElementById('profil-biometric-pill-container');
+                    if (pillContainer) {
+                        pillContainer.innerHTML = `
+                            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                Aktif
+                            </span>
+                        `;
+                    }
+
+                    // 5. Update Section 3 Action Section
+                    const actionSection = document.getElementById('profil-face-action-section');
+                    if (actionSection) {
+                        actionSection.innerHTML = `
+                            <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span id="profil-face-status-text">Terdaftar: Baru saja</span>
+                            </div>
+                            <button type="button"
+                                    @click="openFaceRegistrationModal()"
+                                    class="mt-3 w-full py-2.5 px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-slate-900/80 border border-amber-200 dark:border-white/10 hover:bg-amber-100 dark:hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                                Perbarui Data Wajah
+                            </button>
+                        `;
+                    }
+
+                    // 6. Update all .profil-face-avatar elements
+                    document.querySelectorAll('.profil-face-avatar').forEach(img => {
+                        img.src = newFaceUrl;
+                        img.style.display = 'block';
+                    });
 
                     this.closeFaceRegistrationModal();
                     if (window.siapelToast) {
@@ -1105,6 +1190,26 @@ function userSettings() {
             setTimeout(function() { el.parentNode && el.parentNode.removeChild(el); }, 280);
         }, duration);
     };
+    // ── Fast Dismissal for Page Loader ──
+    function dismissSiapelLoader() {
+        var el = document.getElementById('siapel-page-loader');
+        if (!el || el.classList.contains('siapel-loader-hidden')) return;
+        el.classList.add('siapel-loader-hidden');
+        setTimeout(function() {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 320);
+    }
+    if (document.readyState === 'complete') {
+        dismissSiapelLoader();
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(dismissSiapelLoader, 100);
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(dismissSiapelLoader, 150);
+        });
+    }
+    setTimeout(dismissSiapelLoader, 450); // Safety fallback
 })();
 </script>
 </body>

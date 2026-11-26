@@ -22,6 +22,7 @@
     </script>
 
     <style>
+        [x-cloak] { display: none !important; }
         :root {
             --bg: #090d16;
             --card: #0f172a;

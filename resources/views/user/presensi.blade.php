@@ -26,6 +26,10 @@
     </script>
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         .leaflet-container { background-color: #0b1120 !important; font-family: inherit !important; }
         .leaflet-control-attribution { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
         .leaflet-tile { filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important; }
@@ -467,6 +471,26 @@
     </style>
 </head>
 <body x-data="absenPage()" x-init="init()" class="text-white">
+
+    <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
+    <div id="siapel-page-loader" class="siapel-loader-overlay">
+        <div class="siapel-loader-top-bar"></div>
+        <div class="siapel-loader-content">
+            <div class="siapel-spinner-box">
+                <svg class="siapel-spinner-ring" viewBox="0 0 50 50">
+                    <circle class="siapel-spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="3.5"/>
+                    <circle class="siapel-spinner-thumb" cx="25" cy="25" r="20" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div class="siapel-spinner-logo">
+                    <img src="{{ asset('favicon.svg') }}" alt="Logo" class="w-6 h-6 object-contain">
+                </div>
+            </div>
+            <div class="siapel-loader-text">
+                <span class="siapel-loader-title">SIAPEL SUMUT</span>
+                <span class="siapel-loader-subtitle">Menyiapkan presensi...</span>
+            </div>
+        </div>
+    </div>
 
 {{-- ══════════════════════════════════════════════════════════
      TOAST NOTIFICATION
@@ -1025,21 +1049,21 @@
                                 </p>
                             </div>
                         @else
-                            <div class="biometric-empty-icon w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gray-800 flex items-center justify-center flex-shrink-0 border border-gray-700">
-                                <svg class="w-5 h-5 sm:w-7 sm:h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <div class="biometric-empty-icon w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0 border border-slate-200 dark:border-gray-700">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 text-slate-400 dark:text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
                                     <circle cx="12" cy="12" r="3"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xs sm:text-sm font-bold text-amber-400">Belum Terdaftar</p>
-                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada profil tanpa perlu GPS.</p>
+                                <p class="text-xs sm:text-sm font-bold text-amber-500 dark:text-amber-400">Belum Terdaftar</p>
+                                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada profil tanpa perlu GPS.</p>
                             </div>
                         @endif
                     </div>
                     @if(auth()->user()->face_photo_path)
                         <a href="{{ route('user.profil') }}?register_face=1"
-                           class="mt-3 w-full py-2.5 px-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-300 border border-white/10 hover:border-amber-400/40 bg-slate-900/80 hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 shadow-sm">
+                           class="mt-3 w-full py-2.5 px-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-slate-900/80 border border-amber-200 dark:border-white/10 hover:bg-amber-100 dark:hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 shadow-sm">
                             Perbarui Data Wajah
                         </a>
                     @else
@@ -2097,6 +2121,28 @@ function absenPage() {
                     this.stopCamera();
                     this.showLiveness = false;
 
+                    // Update avatar di DOM seketika
+                    const newFaceUrl = (data.face_url || this.capturedPhoto) + (data.face_url ? ('?t=' + Date.now()) : '');
+                    document.querySelectorAll('.profil-face-avatar').forEach(img => {
+                        img.src = newFaceUrl;
+                        img.style.display = 'block';
+                    });
+                    const bioEmpty = document.querySelector('.biometric-empty-icon');
+                    if (bioEmpty && bioEmpty.parentElement) {
+                        bioEmpty.parentElement.innerHTML = `
+                            <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
+                                <img src="${newFaceUrl}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah Terdaftar">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                                    <p class="text-xs sm:text-sm font-bold text-green-400">Wajah Terdaftar</p>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Terdaftar: Baru saja</p>
+                            </div>
+                        `;
+                    }
+
                     // Jika registrasi mandiri, masa magang belum mulai, di luar radius, atau sesi belum aktif:
                     if (this.isRegistrationOnly || this.isMagangBelumMulai || !this.canAbsen || !this.inRadius) {
                         this.resultSuccess     = true;
@@ -2210,6 +2256,29 @@ function absenPage() {
         },
     };
 }
+
+// ── Fast Dismissal for Page Loader ──
+(function() {
+    function dismissSiapelLoader() {
+        var el = document.getElementById('siapel-page-loader');
+        if (!el || el.classList.contains('siapel-loader-hidden')) return;
+        el.classList.add('siapel-loader-hidden');
+        setTimeout(function() {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 320);
+    }
+    if (document.readyState === 'complete') {
+        dismissSiapelLoader();
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(dismissSiapelLoader, 100);
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(dismissSiapelLoader, 150);
+        });
+    }
+    setTimeout(dismissSiapelLoader, 450); // Safety fallback
+})();
 </script>
 </body>
 </html>

@@ -22,6 +22,7 @@
     </script>
 
     <style>
+        [x-cloak] { display: none !important; }
         :root { --bg: #090d16; --card: #0f172a; --border: #1e293b; }
         body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
         html.light { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; }

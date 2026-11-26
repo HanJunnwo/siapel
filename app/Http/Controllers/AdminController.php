@@ -128,12 +128,24 @@ class AdminController extends Controller
     /**
      * Monitoring Pemagang Aktif.
      */
-    public function pemagang()
+    public function pemagang(Request $request)
     {
-        $pemagang = User::where('tipe_user', 'pemagang')
+        $query = User::where('tipe_user', 'pemagang')
             ->withCount('attendances')
-            ->orderBy('tanggal_selesai_magang', 'asc')
-            ->paginate(15);
+            ->orderBy('tanggal_selesai_magang', 'asc');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $pemagang = $query->paginate(15)->withQueryString();
 
         return view('admin.pemagang', compact('pemagang'));
     }

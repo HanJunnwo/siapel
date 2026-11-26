@@ -7,20 +7,52 @@
 @section('content')
 <div class="space-y-5" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
-    <!-- Header & Info Banner -->
+    <!-- Header & Info Banner (Matching Pegawai ASN Design) -->
     <div class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-cyan-400/20 bg-cyan-400/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-lg" style="backdrop-filter: blur(20px);">
         <div class="flex items-center gap-2.5 sm:gap-3">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/>
+                </svg>
             </div>
             <div>
-                <p class="text-xs font-bold text-white">Mekanisme Auto-Delete Aktif (00:00 WIB & Fallback)</p>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Pemagang yang masa magangnya berakhir akan otomatis dibersihkan permanen dari sistem beserta seluruh berkas foto selfienya.</p>
+                <p class="text-xs font-bold text-white">Data Master Pemagang & Siswa Magang</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Peserta magang memiliki kewajiban absensi harian serta acara Hari Penting kedinasan.</p>
             </div>
         </div>
-        <span class="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 flex-shrink-0">
-            Total: {{ $pemagang->total() }} Peserta
-        </span>
+        <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+                Total: {{ $pemagang->total() }} Pemagang
+            </span>
+        </div>
+    </div>
+
+    <!-- Search & Filter Card (Consistent with Pegawai View) -->
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.pemagang') }}" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <div class="relative flex-1">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari nama pemagang, NIM, asal instansi, atau bidang..."
+                    class="w-full pl-9 sm:pl-10 pr-3.5 sm:pr-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                >
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shadow-lg shadow-cyan-500/20 shrink-0">
+                    Cari Pemagang
+                </button>
+                @if(request()->filled('search'))
+                    <a href="{{ route('admin.pemagang') }}" class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
     </div>
 
     <!-- Container Card (Responsive Dual View) -->
@@ -28,8 +60,8 @@
         @if($pemagang->isEmpty())
             <div class="text-center py-12 sm:py-16 text-slate-500">
                 <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2.5 sm:mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                <p class="text-sm sm:text-base font-semibold text-white">Tidak Ada Pemagang Aktif</p>
-                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Belum ada peserta magang yang terdaftar di sistem.</p>
+                <p class="text-sm sm:text-base font-semibold text-white">Tidak Ada Data Pemagang</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Belum ada peserta magang yang sesuai dengan kata kunci pencarian.</p>
             </div>
         @else
             <!-- ── MOBILE CARD VIEW (No sideways scroll, 100% full width) ── -->

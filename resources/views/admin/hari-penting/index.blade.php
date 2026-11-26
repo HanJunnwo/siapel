@@ -15,7 +15,7 @@
         </div>
         <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/15 shrink-0 whitespace-nowrap">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>+ Tambah Jadwal</span>
+            <span>Tambah Jadwal</span>
         </a>
     </div>
 

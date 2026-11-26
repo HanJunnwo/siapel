@@ -238,8 +238,6 @@
                 </div>
                 @endforeach
             </div>
-                @endforeach
-            </div>
 
             <!-- ── DESKTOP TABLE VIEW (Full width, no horizontal scroll) ── -->
             <div class="hidden lg:block w-full">

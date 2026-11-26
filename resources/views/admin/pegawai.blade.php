@@ -143,8 +143,6 @@
                 </div>
                 @endforeach
             </div>
-                @endforeach
-            </div>
 
             <!-- ── DESKTOP TABLE VIEW ── -->
             <div class="hidden lg:block w-full">

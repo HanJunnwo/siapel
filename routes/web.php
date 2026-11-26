@@ -58,10 +58,11 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::get('/pengaturan',         [AdminController::class, 'pengaturan'])->name('pengaturan');
     Route::post('/pengaturan',        [AdminController::class, 'updatePengaturan'])->name('pengaturan.update');
 
-    // Kalender Hari Penting – CRUD
+    // Kalender Hari Penting – CRUD & Monitoring Peserta
     Route::get('/hari-penting',           [ImportantDayController::class, 'index'])->name('hari-penting.index');
     Route::get('/hari-penting/create',    [ImportantDayController::class, 'create'])->name('hari-penting.create');
     Route::post('/hari-penting',          [ImportantDayController::class, 'store'])->name('hari-penting.store');
+    Route::get('/hari-penting/{id}',      [ImportantDayController::class, 'show'])->name('hari-penting.show');
     Route::get('/hari-penting/{id}/edit', [ImportantDayController::class, 'edit'])->name('hari-penting.edit');
     Route::put('/hari-penting/{id}',      [ImportantDayController::class, 'update'])->name('hari-penting.update');
     Route::delete('/hari-penting/{id}',   [ImportantDayController::class, 'destroy'])->name('hari-penting.destroy');

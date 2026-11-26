@@ -251,15 +251,15 @@
                 @else
                     <div class="space-y-2 sm:space-y-2.5">
                         @foreach($upcomingEvents as $ev)
-                        <div class="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] flex items-center justify-between gap-2">
+                        <a href="{{ route('admin.hari-penting.show', $ev) }}" class="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/5 transition flex items-center justify-between gap-2 block group" title="Lihat detail absensi peserta">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-white truncate">{{ $ev->nama_acara }}</p>
+                                <p class="text-xs font-bold text-white group-hover:text-cyan-400 transition truncate">{{ $ev->nama_acara }}</p>
                                 <p class="text-[10px] sm:text-[11px] text-cyan-400 font-mono mt-0.5">{{ $ev->tanggal->format('d M Y') }} · {{ substr($ev->jam_mulai,0,5) }}-{{ substr($ev->jam_selesai,0,5) }}</p>
                             </div>
                             <span class="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-semibold {{ $ev->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300' : 'bg-cyan-400/20 text-cyan-300' }} flex-shrink-0">
                                 {{ $ev->target_user === 'pegawai_saja' ? 'ASN' : 'Semua' }}
                             </span>
-                        </div>
+                        </a>
                         @endforeach
                     </div>
                 @endif

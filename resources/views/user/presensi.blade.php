@@ -234,24 +234,27 @@
             color: #b45309 !important;
         }
 
-        /* Toast Notifications in Light Mode */
+        /* Toast Notifications in Light Mode - High Contrast & Thick Border */
         html.light #toast.success {
             background: #ecfdf5 !important;
-            border: 1px solid #6ee7b7 !important;
+            border: 2px solid #059669 !important;
             color: #065f46 !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+            font-weight: 700 !important;
+            box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.2) !important;
         }
         html.light #toast.error {
-            background: #fef2f2 !important;
-            border: 1px solid #fca5a5 !important;
-            color: #991b1b !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+            background: #fff1f2 !important;
+            border: 2px solid #e11d48 !important;
+            color: #9f1239 !important;
+            font-weight: 700 !important;
+            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.2) !important;
         }
         html.light #toast.info {
             background: #f0f9ff !important;
-            border: 1px solid #7dd3fc !important;
-            color: #0369a1 !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+            border: 2px solid #0284c7 !important;
+            color: #0c4a6e !important;
+            font-weight: 700 !important;
+            box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.2) !important;
         }
 
         /* Result Card in Light Mode */

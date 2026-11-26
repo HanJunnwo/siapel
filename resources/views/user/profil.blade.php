@@ -109,6 +109,27 @@
         html.light .bottom-nav .nav-item.active {
             color: #0284c7 !important;
         }
+
+        /* Custom Confirm Dialog in Light Mode */
+        html.light #sc-box {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15) !important;
+        }
+        html.light #sc-title {
+            color: #0f172a !important;
+        }
+        html.light #sc-msg {
+            color: #475569 !important;
+        }
+        html.light #sc-cancel {
+            border: 1px solid #cbd5e1 !important;
+            color: #475569 !important;
+            background: #f8fafc !important;
+        }
+        html.light #sc-cancel:hover {
+            background: #f1f5f9 !important;
+        }
         .nav-item {
             display: flex;
             flex-direction: column;
@@ -217,12 +238,14 @@
                   style="background:#0c1f33;color:#38bdf8;border-color:#0ea5e940;">
                 {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
             </span>
-            @if(auth()->user()->hasFaceRegistered())
-                <span class="user-face-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border inline-flex items-center gap-1 sm:gap-1.5">
-                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <span>Biometrik Aktif</span>
-                </span>
-            @endif
+            <span id="profil-top-face-badge-wrapper">
+                @if(auth()->user()->hasFaceRegistered())
+                    <span class="user-face-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border inline-flex items-center gap-1 sm:gap-1.5">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        <span>Biometrik Aktif</span>
+                    </span>
+                @endif
+            </span>
         </div>
     </div>
 
@@ -1084,13 +1107,14 @@ function userSettings() {
 
                 const data = await resp.json();
                 if (data.success) {
-                    const newFaceUrl = (data.face_url || this.previewPhoto) + (data.face_url ? ('?t=' + Date.now()) : '');
+                    const immediateSrc = this.previewPhoto || ((data.face_url || '') + (data.face_url ? ('?t=' + Date.now()) : ''));
+                    const fallbackSrc = data.face_url || '';
 
                     // 1. Update Top Identity Card Avatar
                     const topAvatarContainer = document.getElementById('profil-avatar-top-container');
                     if (topAvatarContainer) {
                         topAvatarContainer.innerHTML = `
-                            <img src="${newFaceUrl}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah">
+                            <img src="${immediateSrc}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}">
                             <div class="absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
                         `;
                     }
@@ -1100,18 +1124,29 @@ function userSettings() {
                     if (bioAvatarBox) {
                         bioAvatarBox.innerHTML = `
                             <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
-                                <img src="${newFaceUrl}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah">
+                                <img src="${immediateSrc}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}">
                             </div>
                         `;
                     }
 
-                    // 3. Update Section 3 Subtext
+                    // 3. Update Top Card Biometric Badge
+                    const faceBadgeWrapper = document.getElementById('profil-top-face-badge-wrapper');
+                    if (faceBadgeWrapper) {
+                        faceBadgeWrapper.innerHTML = `
+                            <span class="user-face-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border inline-flex items-center gap-1 sm:gap-1.5">
+                                <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Biometrik Aktif</span>
+                            </span>
+                        `;
+                    }
+
+                    // 4. Update Section 3 Subtext
                     const bioSubtext = document.getElementById('profil-biometric-subtext');
                     if (bioSubtext) {
                         bioSubtext.textContent = 'Biometrik Terverifikasi';
                     }
 
-                    // 4. Update Section 3 Pill Container
+                    // 5. Update Section 3 Pill Container
                     const pillContainer = document.getElementById('profil-biometric-pill-container');
                     if (pillContainer) {
                         pillContainer.innerHTML = `
@@ -1122,7 +1157,7 @@ function userSettings() {
                         `;
                     }
 
-                    // 5. Update Section 3 Action Section
+                    // 6. Update Section 3 Action Section
                     const actionSection = document.getElementById('profil-face-action-section');
                     if (actionSection) {
                         actionSection.innerHTML = `
@@ -1138,9 +1173,9 @@ function userSettings() {
                         `;
                     }
 
-                    // 6. Update all .profil-face-avatar elements
+                    // 7. Update all .profil-face-avatar elements
                     document.querySelectorAll('.profil-face-avatar').forEach(img => {
-                        img.src = newFaceUrl;
+                        img.src = immediateSrc;
                         img.style.display = 'block';
                     });
 
@@ -1166,23 +1201,100 @@ function userSettings() {
     };
 }
 
-// ── Lightweight Toast System (1 detik) ────────────────────────────────
+<!-- ═══ SIAPEL CUSTOM CONFIRM DIALOG ═══ -->
+<div id="sc-backdrop" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)window._scReject&&window._scReject()">
+    <div id="sc-box" style="max-width:360px;width:100%;transform:scale(0.92);transition:transform 0.18s cubic-bezier(.34,1.56,.64,1);background:rgba(13,18,30,0.98);border-radius:1.25rem;padding:1.5rem;box-shadow:0 25px 60px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem">
+            <div id="sc-icon" style="width:2.5rem;height:2.5rem;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem"></div>
+            <div style="flex:1;min-width:0">
+                <p id="sc-title" style="font-weight:700;font-size:0.875rem;color:#f1f5f9;line-height:1.3;margin:0"></p>
+                <p id="sc-msg" style="font-size:0.75rem;color:#94a3b8;margin-top:0.25rem;line-height:1.5;margin-bottom:0"></p>
+            </div>
+        </div>
+        <div style="display:flex;gap:0.625rem">
+            <button id="sc-cancel" onclick="window._scReject&&window._scReject()" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:1px solid rgba(255,255,255,.12);background:transparent;font-size:0.75rem;font-weight:600;color:#cbd5e1;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">Batal</button>
+            <button id="sc-ok" style="flex:1;padding:0.625rem 1rem;border-radius:0.75rem;border:none;font-size:0.75rem;font-weight:700;color:#fff;cursor:pointer;transition:all 0.15s"></button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ SIAPEL CONFIRM + HIGH-CONTRAST TOAST JS ═══ -->
+<script>
 (function() {
-    var tw = document.createElement('div');
-    tw.setAttribute('style', 'position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:300px;width:calc(100vw - 2rem)');
-    document.body.appendChild(tw);
-    var ts = {
-        success: { b: 'rgba(52,211,153,.3)', bg: 'rgba(16,185,129,.1)', i: '✓', c: '#34d399' },
-        error:   { b: 'rgba(248,113,113,.3)', bg: 'rgba(239,68,68,.1)', i: '✕', c: '#f87171' },
-        warning: { b: 'rgba(251,191,36,.3)', bg: 'rgba(245,158,11,.1)', i: '!', c: '#fbbf24' },
-        info:    { b: 'rgba(129,140,248,.3)', bg: 'rgba(99,102,241,.1)', i: 'i', c: '#818cf8' }
+    var bd=document.getElementById('sc-backdrop'),
+        box=document.getElementById('sc-box'),
+        ico=document.getElementById('sc-icon'),
+        ttl=document.getElementById('sc-title'),
+        msg=document.getElementById('sc-msg'),
+        okBtn=document.getElementById('sc-ok');
+
+    function closeConfirm(){bd.style.display='none';box.style.transform='scale(0.92)';document.removeEventListener('keydown',_esc);}
+    function _esc(e){if(e.key==='Escape'){window._scReject&&window._scReject();}}
+
+    window._scReject=null;
+    window.siapelConfirm=function(opts){
+        opts=opts||{};
+        var icons={danger:'🗑️',warning:'⚠️',reset:'🔄',logout:'🚪',info:'ℹ️'};
+        var iconBg={danger:'rgba(239,68,68,.15)',warning:'rgba(245,158,11,.15)',reset:'rgba(245,158,11,.15)',logout:'rgba(239,68,68,.15)',info:'rgba(99,102,241,.15)'};
+        var okBg={danger:'#dc2626',warning:'#d97706',reset:'#d97706',logout:'#dc2626',info:'#4f46e5'};
+        var okHover={danger:'#b91c1c',warning:'#b45309',reset:'#b45309',logout:'#b91c1c',info:'#4338ca'};
+        var t=opts.type||'danger';
+        ico.textContent=icons[t]||'⚠️';
+        ico.style.background=iconBg[t]||iconBg.danger;
+        ttl.textContent=opts.title||'Konfirmasi';
+        msg.textContent=opts.message||'Yakin ingin melanjutkan?';
+        okBtn.textContent=opts.okLabel||'Ya, Lanjutkan';
+        okBtn.style.background=okBg[t]||okBg.danger;
+        okBtn.onmouseover=function(){this.style.background=okHover[t];};
+        okBtn.onmouseout=function(){this.style.background=okBg[t];};
+        bd.style.display='flex';
+        setTimeout(function(){box.style.transform='scale(1)';},10);
+        document.addEventListener('keydown',_esc);
+        window._scReject=function(){closeConfirm();opts.onCancel&&opts.onCancel();};
+        okBtn.onclick=function(){closeConfirm();opts.onConfirm&&opts.onConfirm();};
     };
+
+    // ── Form Submit Interceptor ─────────────────────────────────────
+    document.addEventListener('submit',function(e){
+        var f=e.target;
+        if(!f.dataset.siapelConfirm) return;
+        e.preventDefault();
+        window.siapelConfirm({
+            type:f.dataset.confirmType||'danger',
+            title:f.dataset.confirmTitle||'Konfirmasi Aksi',
+            message:f.dataset.confirmMsg||'Yakin ingin melanjutkan?',
+            okLabel:f.dataset.confirmOk||'Ya, Lanjutkan',
+            onConfirm:function(){f.removeAttribute('data-siapel-confirm');f.submit();}
+        });
+    },true);
+
+    // ── High-Contrast Dynamic Toast System ──────────────────────────
+    var tw = document.createElement('div');
+    tw.setAttribute('style', 'position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:320px;width:calc(100vw - 2rem)');
+    document.body.appendChild(tw);
+
     window.siapelToast = function(message, type, duration) {
         type = type || 'success'; duration = duration || 1000;
-        var s = ts[type] || ts.info;
+        var isLight = document.documentElement.classList.contains('light');
+        var s = {
+            success: isLight 
+                ? { b: '#059669', bg: '#ecfdf5', i: '✓', c: '#065f46', icBg: '#d1fae5', shadow: '0 8px 24px rgba(5,150,105,.2)' }
+                : { b: 'rgba(52,211,153,.4)', bg: 'rgba(6,78,59,.92)', i: '✓', c: '#34d399', icBg: 'rgba(52,211,153,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            error: isLight
+                ? { b: '#e11d48', bg: '#fff1f2', i: '✕', c: '#9f1239', icBg: '#ffe4e6', shadow: '0 8px 24px rgba(225,29,72,.2)' }
+                : { b: 'rgba(248,113,113,.4)', bg: 'rgba(136,19,55,.92)', i: '✕', c: '#f87171', icBg: 'rgba(248,113,113,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            warning: isLight
+                ? { b: '#d97706', bg: '#fffbeb', i: '!', c: '#78350f', icBg: '#fef3c7', shadow: '0 8px 24px rgba(217,119,6,.2)' }
+                : { b: 'rgba(251,191,36,.4)', bg: 'rgba(120,53,15,.92)', i: '!', c: '#fbbf24', icBg: 'rgba(251,191,36,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            info: isLight
+                ? { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' }
+                : { b: 'rgba(56,189,248,.4)', bg: 'rgba(12,74,110,.92)', i: 'ℹ', c: '#38bdf8', icBg: 'rgba(56,189,248,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' }
+        }[type] || { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' };
+
         var el = document.createElement('div');
-        el.setAttribute('style', 'pointer-events:auto;display:flex;align-items:center;gap:0.5rem;padding:0.625rem 0.875rem;border-radius:0.75rem;border:1px solid ' + s.b + ';background:' + s.bg + ';backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
-        el.innerHTML = '<span style="width:1.1rem;height:1.1rem;border-radius:50%;background:' + s.c + '22;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:900;color:' + s.c + ';flex-shrink:0">' + s.i + '</span><span style="font-size:0.72rem;font-weight:600;color:#f1f5f9;flex:1;line-height:1.4">' + message + '</span>';
+        el.setAttribute('style', 'pointer-events:auto;display:flex;align-items:center;gap:0.625rem;padding:0.75rem 1rem;border-radius:0.875rem;border:1.5px solid ' + s.b + ';background:' + s.bg + ';backdrop-filter:blur(16px);box-shadow:' + s.shadow + ';opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
+        var txtColor = isLight ? s.c : '#f8fafc';
+        el.innerHTML = '<span style="width:1.35rem;height:1.35rem;border-radius:50%;background:' + s.icBg + ';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:900;color:' + s.c + ';flex-shrink:0">' + s.i + '</span><span style="font-size:0.75rem;font-weight:700;color:' + txtColor + ';flex:1;line-height:1.4">' + message + '</span>';
         tw.appendChild(el);
         requestAnimationFrame(function() { requestAnimationFrame(function() { el.style.opacity = '1'; el.style.transform = 'translateX(0)'; }); });
         setTimeout(function() {

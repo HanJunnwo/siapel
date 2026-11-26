@@ -616,12 +616,15 @@ class UserController extends Controller
             ? 'Wajah berhasil didaftarkan! Data biometrik Anda telah siap. Presensi akan dapat digunakan saat masa magang dimulai pada tanggal ' . $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') . '.'
             : 'Wajah berhasil didaftarkan sebagai data biometrik Anda.';
 
+        // Gunakan relative path /storage/... agar aman dari host/protocol mismatch (Cloudflare Tunnel / LAN / IP)
+        $relativeUrl = '/storage/' . $dir . '/' . $filename;
+
         return response()->json([
             'success'           => true,
             'message'           => $message,
             'is_magang_belum'   => $isBelumMulai,
             'tanggal_mulai_str' => $user->tanggal_mulai_magang?->locale('id')->translatedFormat('d F Y'),
-            'face_url'          => Storage::url($dir . '/' . $filename),
+            'face_url'          => $relativeUrl,
         ]);
     }
 }

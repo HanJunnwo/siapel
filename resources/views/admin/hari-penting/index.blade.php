@@ -95,7 +95,7 @@
                         <a href="{{ route('admin.hari-penting.edit', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
                             Edit
                         </a>
-                        <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')" class="w-full">
+                        <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Jadwal Hari Penting" data-confirm-msg="Anda yakin ingin menghapus jadwal kegiatan '{{ $event->nama_acara }}'? Seluruh catatan presensi terkait juga akan dibersihkan." data-confirm-ok="Ya, Hapus Jadwal" class="w-full">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
@@ -155,7 +155,7 @@
                                     <a href="{{ route('admin.hari-penting.edit', $event) }}" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors" title="Edit Jadwal">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </a>
-                                    <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')">
+                                    <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Jadwal Hari Penting" data-confirm-msg="Anda yakin ingin menghapus jadwal kegiatan '{{ $event->nama_acara }}'? Seluruh catatan presensi terkait juga akan dibersihkan." data-confirm-ok="Ya, Hapus Jadwal">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors" title="Hapus Jadwal">

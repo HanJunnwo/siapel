@@ -16,6 +16,13 @@
     .leaflet-tile {
         filter: brightness(0.6) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.2) !important;
     }
+    /* Light Mode Tile Filter & Container */
+    html.light .leaflet-tile {
+        filter: none !important;
+    }
+    html.light .leaflet-container {
+        background-color: #f8fafc !important;
+    }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
         background: rgba(15, 23, 42, 0.95) !important;
         backdrop-filter: blur(16px);
@@ -617,11 +624,35 @@
 
         <!-- Submit Button -->
         <div class="flex justify-end pt-1 sm:pt-2">
-            <button type="submit" class="btn-primary-action w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20">
+            <button type="submit" class="btn-primary-action w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer">
                 Simpan Seluruh Pengaturan
             </button>
         </div>
     </form>
+
+    <!-- Sesi Akun Administrator & Logout -->
+    <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-white/10" style="background: rgba(13, 18, 30, 0.7);">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-xs sm:text-sm font-bold text-white">Sesi Akun Administrator</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Akhiri sesi manajemen administrator SIAPEL pada perangkat ini dengan aman</p>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin keluar dari sesi admin? Sesi aktif Anda akan ditutup." data-confirm-ok="Ya, Keluar" class="w-full sm:w-auto">
+                @csrf
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Keluar dari Admin (Logout)
+                </button>
+            </form>
+        </div>
+    </div>
 
 </div>
 @endsection
@@ -652,9 +683,16 @@ function officeSettings() {
         },
 
         initMap() {
-            this.$nextTick(() => {
+            const tryInit = (attempt = 0) => {
                 const mapEl = document.getElementById('adminMap');
                 if (!mapEl || this.map) return;
+
+                if (typeof L === 'undefined') {
+                    if (attempt < 40) {
+                        setTimeout(() => tryInit(attempt + 1), 60);
+                    }
+                    return;
+                }
 
                 const centerLat = parseFloat(this.lat) || 3.5952;
                 const centerLng = parseFloat(this.lng) || 98.6722;
@@ -782,15 +820,26 @@ function officeSettings() {
                     this.updateRadiusVisuals();
                 });
 
-                // Auto-fit zoom to display the entire circle boundary if radius is reasonable
-                setTimeout(() => {
+                // Auto-fit zoom and stagger invalidateSize to ensure 100% instant rendering on first load
+                const refreshMap = () => {
                     if (this.map) {
                         this.map.invalidateSize();
-                        if (this.radius <= 3000) {
-                            this.fitToCircle();
-                        }
                     }
-                }, 350);
+                };
+                setTimeout(refreshMap, 80);
+                setTimeout(refreshMap, 250);
+                setTimeout(refreshMap, 500);
+                setTimeout(() => {
+                    refreshMap();
+                    if (this.radius <= 3000) {
+                        this.fitToCircle();
+                    }
+                }, 850);
+                window.addEventListener('resize', refreshMap);
+            };
+
+            this.$nextTick(() => {
+                tryInit();
             });
         },
 

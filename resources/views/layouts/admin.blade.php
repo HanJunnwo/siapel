@@ -16,6 +16,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS & JS globally pre-loaded for reliable geofencing maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 
@@ -353,6 +356,27 @@
         html.light nav.fixed.bottom-0 a:hover {
             color: #0284c7 !important;
         }
+
+        /* Custom Confirm Dialog in Light Mode */
+        html.light #sc-box {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15) !important;
+        }
+        html.light #sc-title {
+            color: #0f172a !important;
+        }
+        html.light #sc-msg {
+            color: #475569 !important;
+        }
+        html.light #sc-cancel {
+            border: 1px solid #cbd5e1 !important;
+            color: #475569 !important;
+            background: #f8fafc !important;
+        }
+        html.light #sc-cancel:hover {
+            background: #f1f5f9 !important;
+        }
     </style>
 </head>
 <body class="min-h-screen font-jakarta text-slate-100 antialiased overflow-x-hidden">
@@ -393,10 +417,9 @@
         class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
     ></div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Desktop Mode - Always Visible on Left) -->
     <aside
-        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-        class="fixed top-0 left-0 h-full w-64 z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:flex-shrink-0 flex flex-col justify-between"
+        class="hidden lg:flex lg:static lg:flex-shrink-0 h-full w-64 flex-col justify-between"
         style="background: rgba(9,13,22,0.98); border-right: 1px solid rgba(255,255,255,0.08);"
     >
         <div>
@@ -505,7 +528,7 @@
         <!-- Top Header -->
         <header class="h-14 sm:h-16 border-b border-white/10 px-3.5 sm:px-6 flex items-center justify-between flex-shrink-0" style="background: rgba(9,13,22,0.85); backdrop-filter: blur(16px);">
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <button @click="sidebarOpen = true" class="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg">
+                <button class="hidden lg:hidden text-slate-400 p-1" aria-hidden="true">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div>
@@ -640,22 +663,32 @@
         });
     },true);
 
-    // ── Toast System ────────────────────────────────────────────────
+    // ── High-Contrast Dynamic Toast System (Light & Dark Mode) ────
     var tw=document.createElement('div');
-    tw.setAttribute('style','position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:300px;width:calc(100vw - 2rem)');
+    tw.setAttribute('style','position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:320px;width:calc(100vw - 2rem)');
     document.body.appendChild(tw);
-    var ts={
-        success:{b:'rgba(52,211,153,.3)',bg:'rgba(16,185,129,.1)',i:'✓',c:'#34d399'},
-        error:{b:'rgba(248,113,113,.3)',bg:'rgba(239,68,68,.1)',i:'✕',c:'#f87171'},
-        warning:{b:'rgba(251,191,36,.3)',bg:'rgba(245,158,11,.1)',i:'!',c:'#fbbf24'},
-        info:{b:'rgba(129,140,248,.3)',bg:'rgba(99,102,241,.1)',i:'i',c:'#818cf8'}
-    };
     window.siapelToast=function(message,type,duration){
         type=type||'success';duration=duration||1000;
-        var s=ts[type]||ts.info;
+        var isLight=document.documentElement.classList.contains('light');
+        var s={
+            success: isLight 
+                ? { b: '#059669', bg: '#ecfdf5', i: '✓', c: '#065f46', icBg: '#d1fae5', shadow: '0 8px 24px rgba(5,150,105,.2)' }
+                : { b: 'rgba(52,211,153,.4)', bg: 'rgba(6,78,59,.92)', i: '✓', c: '#34d399', icBg: 'rgba(52,211,153,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            error: isLight
+                ? { b: '#e11d48', bg: '#fff1f2', i: '✕', c: '#9f1239', icBg: '#ffe4e6', shadow: '0 8px 24px rgba(225,29,72,.2)' }
+                : { b: 'rgba(248,113,113,.4)', bg: 'rgba(136,19,55,.92)', i: '✕', c: '#f87171', icBg: 'rgba(248,113,113,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            warning: isLight
+                ? { b: '#d97706', bg: '#fffbeb', i: '!', c: '#78350f', icBg: '#fef3c7', shadow: '0 8px 24px rgba(217,119,6,.2)' }
+                : { b: 'rgba(251,191,36,.4)', bg: 'rgba(120,53,15,.92)', i: '!', c: '#fbbf24', icBg: 'rgba(251,191,36,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+            info: isLight
+                ? { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' }
+                : { b: 'rgba(56,189,248,.4)', bg: 'rgba(12,74,110,.92)', i: 'ℹ', c: '#38bdf8', icBg: 'rgba(56,189,248,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' }
+        }[type] || { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' };
+
         var el=document.createElement('div');
-        el.setAttribute('style','pointer-events:auto;display:flex;align-items:center;gap:0.5rem;padding:0.625rem 0.875rem;border-radius:0.75rem;border:1px solid '+s.b+';background:'+s.bg+';backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
-        el.innerHTML='<span style="width:1.1rem;height:1.1rem;border-radius:50%;background:'+s.c+'22;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:900;color:'+s.c+';flex-shrink:0">'+s.i+'</span><span style="font-size:0.72rem;font-weight:600;color:#f1f5f9;flex:1;line-height:1.4">'+message+'</span>';
+        el.setAttribute('style','pointer-events:auto;display:flex;align-items:center;gap:0.625rem;padding:0.75rem 1rem;border-radius:0.875rem;border:1.5px solid '+s.b+';background:'+s.bg+';backdrop-filter:blur(16px);box-shadow:'+s.shadow+';opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');
+        var txtColor = isLight ? s.c : '#f8fafc';
+        el.innerHTML='<span style="width:1.35rem;height:1.35rem;border-radius:50%;background:'+s.icBg+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:900;color:'+s.c+';flex-shrink:0">'+s.i+'</span><span style="font-size:0.75rem;font-weight:700;color:'+txtColor+';flex:1;line-height:1.4">'+message+'</span>';
         tw.appendChild(el);
         requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity='1';el.style.transform='translateX(0)';});});
         setTimeout(function(){

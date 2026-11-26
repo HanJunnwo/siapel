@@ -122,16 +122,21 @@ class AttendanceController extends Controller
         }
 
         // ── 3. Anti-Duplikasi ──────────────────────────────────────────────
-        $dup = Attendance::where('user_id', $user->id)
-            ->where('jenis', $request->jenis)
-            ->whereDate('tanggal', $todayDate);
         if ($request->jenis === 'hari_penting') {
-            $dup->where('important_day_id', $request->important_day_id);
+            $dup = Attendance::where('user_id', $user->id)
+                ->where('jenis', 'hari_penting')
+                ->where('important_day_id', $request->important_day_id)
+                ->whereDate('tanggal', $todayDate);
+        } else {
+            $dup = Attendance::where('user_id', $user->id)
+                ->where('jenis', $request->jenis)
+                ->whereDate('tanggal', $todayDate);
         }
+
         if ($dup->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda sudah tercatat hadir untuk jadwal ini hari ini.',
+                'message' => 'Anda sudah tercatat hadir untuk jadwal absensi ini hari ini.',
             ], 422);
         }
 
@@ -200,22 +205,32 @@ class AttendanceController extends Controller
         }
 
         // ── 8. Simpan Record ke Database ───────────────────────────────────
-        $att = Attendance::create([
-            'user_id'          => $user->id,
-            'jenis'            => $request->jenis,
-            'tanggal'          => $todayDate,
-            'checked_in_at'    => $now,
-            'foto_path'        => $filename,
-            'latitude'         => $request->latitude,
-            'longitude'        => $request->longitude,
-            'jarak_meter'      => round($jarak, 2),
-            'important_day_id' => $request->important_day_id,
-        ]);
+        try {
+            $att = Attendance::create([
+                'user_id'          => $user->id,
+                'jenis'            => $request->jenis,
+                'tanggal'          => $todayDate,
+                'checked_in_at'    => $now,
+                'foto_path'        => $filename,
+                'latitude'         => $request->latitude,
+                'longitude'        => $request->longitude,
+                'jarak_meter'      => round($jarak, 2),
+                'important_day_id' => $request->important_day_id,
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (isset($e->errorInfo[1]) && $e->errorInfo[1] == 1062) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda sudah tercatat hadir untuk jadwal absensi ini hari ini.',
+                ], 422);
+            }
+            throw $e;
+        }
 
         $jenisLabel = match($request->jenis) {
             'apel'        => 'Apel Pagi',
             'harian'      => 'Absen Masuk Harian',
-            'hari_penting'=> 'Hari Penting',
+            'hari_penting'=> isset($hp) && $hp->nama_acara ? $hp->nama_acara : 'Hari Penting',
             default       => ucfirst($request->jenis),
         };
 

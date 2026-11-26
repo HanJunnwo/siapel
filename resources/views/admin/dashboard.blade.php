@@ -79,13 +79,21 @@
                     <div class="block md:hidden divide-y divide-white/5">
                         @foreach($recentAttendances as $att)
                         <div class="py-2.5 sm:py-3.5 flex items-center gap-2.5 sm:gap-3">
-                            <!-- Selfie Thumbnail -->
+                            <!-- Selfie Thumbnail / Face Photo -->
                             @if($att->foto_path)
                                 <button
                                     @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalTime = '{{ $att->checked_in_at->format('H:i:s') }} WIB'; modalDist = '{{ number_format($att->jarak_meter, 0) }}m'; modalOpen = true"
                                     class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 flex-shrink-0 relative group"
                                 >
                                     <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie" onerror="this.style.display='none'">
+                                </button>
+                            @elseif($att->user?->face_photo_path)
+                                <button
+                                    @click="modalImg = '{{ asset('storage/' . $att->user->face_photo_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }} (Foto Terdaftar)'; modalTime = '{{ $att->checked_in_at->format('H:i:s') }} WIB'; modalDist = '{{ number_format($att->jarak_meter, 0) }}m'; modalOpen = true"
+                                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden border border-cyan-400/30 flex-shrink-0 relative group"
+                                    title="Foto wajah terdaftar"
+                                >
+                                    <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" alt="Wajah" onerror="this.style.display='none'">
                                 </button>
                             @else
                                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400 flex-shrink-0">
@@ -137,9 +145,15 @@
                                 <tr class="hover:bg-white/[0.02] transition-colors">
                                     <td class="py-3 px-3">
                                         <div class="flex items-center gap-2.5">
-                                            <div class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400 flex-shrink-0">
-                                                {{ strtoupper(substr($att->user->name ?? 'U', 0, 1)) }}
-                                            </div>
+                                            @if($att->user?->face_photo_path)
+                                                <div class="w-8 h-8 rounded-lg overflow-hidden border border-cyan-400/30 flex-shrink-0">
+                                                    <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" alt="Avatar" onerror="this.style.display='none'">
+                                                </div>
+                                            @else
+                                                <div class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center font-bold text-xs text-cyan-400 flex-shrink-0">
+                                                    {{ strtoupper(substr($att->user->name ?? 'U', 0, 1)) }}
+                                                </div>
+                                            @endif
                                             <div>
                                                 <p class="font-bold text-white text-xs">{{ $att->user->name ?? '-' }}</p>
                                                 <div class="flex items-center gap-1.5 mt-0.5">
@@ -177,8 +191,17 @@
                                             <button
                                                 @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalTime = '{{ $att->checked_in_at->format('H:i:s') }} WIB'; modalDist = '{{ number_format($att->jarak_meter, 1) }}m'; modalOpen = true"
                                                 class="w-7 h-7 rounded-lg overflow-hidden border border-white/20 hover:border-cyan-400 transition-all inline-block align-middle"
+                                                title="Klik untuk memperbesar foto absensi"
                                             >
                                                 <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                                            </button>
+                                        @elseif($att->user?->face_photo_path)
+                                            <button
+                                                @click="modalImg = '{{ asset('storage/' . $att->user->face_photo_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }} (Foto Terdaftar)'; modalTime = '{{ $att->checked_in_at->format('H:i:s') }} WIB'; modalDist = '{{ number_format($att->jarak_meter, 1) }}m'; modalOpen = true"
+                                                class="w-7 h-7 rounded-lg overflow-hidden border border-cyan-400/30 hover:border-cyan-400 transition-all inline-block align-middle"
+                                                title="Foto wajah biometrik terdaftar"
+                                            >
+                                                <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                                             </button>
                                         @else
                                             <span class="text-slate-600 text-xs">-</span>

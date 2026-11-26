@@ -311,10 +311,16 @@
     <!-- ── 1. TOP HEADER & SALAM DINAS ──────────────────────────────────── -->
     <header class="flex items-center justify-between pb-3 sm:pb-4 mb-3.5 sm:mb-5 border-b border-gray-800">
         <div class="flex items-center gap-2.5 sm:gap-3">
-            <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-md flex-shrink-0"
-                 style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
-                {{ strtoupper(substr($user->name, 0, 2)) }}
-            </div>
+            @if($user->face_photo_path)
+                <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-md flex-shrink-0">
+                    <img src="{{ asset('storage/' . $user->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
+                </div>
+            @else
+                <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-md flex-shrink-0"
+                     style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
+                    {{ strtoupper(substr($user->name, 0, 2)) }}
+                </div>
+            @endif
             <div>
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">
@@ -378,7 +384,7 @@
 
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
-                    <a href="{{ route('user.presensi', $user->hasFaceRegistered() ? [] : ['register_face' => 1]) }}"
+                    <a href="{{ $user->hasFaceRegistered() ? route('user.profil') : route('user.profil', ['register_face' => 1]) }}"
                        class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -459,7 +465,7 @@
 
                 <!-- Direct CTA Button -->
                 <div class="flex-shrink-0">
-                    <a href="{{ route('user.presensi', $user->hasFaceRegistered() ? [] : ['register_face' => 1]) }}"
+                    <a href="{{ $user->hasFaceRegistered() ? route('user.presensi') : route('user.profil', ['register_face' => 1]) }}"
                        class="btn-cta-absen inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-95"
                        style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

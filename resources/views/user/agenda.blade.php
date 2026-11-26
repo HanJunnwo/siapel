@@ -68,6 +68,11 @@
             <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
+            @if(auth()->user()->face_photo_path)
+                <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-md flex-shrink-0">
+                    <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
+                </div>
+            @endif
             <div>
                 <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Agenda & Jadwal Presensi</h1>
                 <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Kalender Upacara & Jam Masuk Dinas Kominfo Provsu</p>

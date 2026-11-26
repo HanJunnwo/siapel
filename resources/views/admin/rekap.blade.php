@@ -158,13 +158,22 @@
                 @foreach($attendances as $att)
                 <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
                     <div class="flex items-start gap-2.5 sm:gap-3">
-                        <!-- Selfie Thumbnail -->
+                        <!-- Selfie / Face Thumbnail -->
                         @if($att->foto_path)
                             <button
                                 @click="modalImg = '{{ asset('storage/' . $att->foto_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }}'; modalDetails = '{{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • {{ $att->tanggal->format('d/m/Y') }} {{ $att->checked_in_at->format('H:i:s') }} WIB (Radius: {{ number_format($att->jarak_meter, 1) }}m)'; modalOpen = true"
                                 class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden border {{ $att->user?->isPegawai() ? 'border-indigo-400/40' : 'border-emerald-400/40' }} flex-shrink-0 relative group"
+                                title="Foto absensi"
                             >
                                 <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" alt="Selfie" onerror="this.style.display='none'">
+                            </button>
+                        @elseif($att->user?->face_photo_path)
+                            <button
+                                @click="modalImg = '{{ asset('storage/' . $att->user->face_photo_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }} (Foto Terdaftar)'; modalDetails = '{{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • Terdaftar: {{ $att->user->face_registered_at ? $att->user->face_registered_at->format('d/m/Y H:i') : '-' }} WIB'; modalOpen = true"
+                                class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden border border-cyan-400/40 flex-shrink-0 relative group"
+                                title="Foto wajah biometrik terdaftar"
+                            >
+                                <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
                             </button>
                         @else
                             <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs flex-shrink-0">
@@ -258,6 +267,14 @@
                                     >
                                         <img src="{{ asset('storage/' . $att->foto_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                                     </button>
+                                @elseif($att->user?->face_photo_path)
+                                    <button
+                                        @click="modalImg = '{{ asset('storage/' . $att->user->face_photo_path) }}'; modalName = '{{ addslashes($att->user->name ?? '-') }} (Foto Terdaftar)'; modalDetails = '{{ $att->user?->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • Terdaftar: {{ $att->user->face_registered_at ? $att->user->face_registered_at->format('d/m/Y H:i') : '-' }} WIB'; modalOpen = true"
+                                        class="w-10 h-10 rounded-xl overflow-hidden border border-cyan-400/40 hover:scale-105 transition-all block relative group"
+                                        title="Klik untuk melihat foto wajah terdaftar"
+                                    >
+                                        <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                                    </button>
                                 @else
                                     <div class="w-10 h-10 rounded-xl {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($att->user->name ?? 'U', 0, 1)) }}
@@ -265,10 +282,19 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4">
-                                <p class="font-bold text-white text-xs">{{ $att->user->name ?? '-' }}</p>
-                                <p class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
-                                    {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
-                                </p>
+                                <div class="flex items-center gap-2.5">
+                                    @if($att->user?->face_photo_path)
+                                        <div class="w-7 h-7 rounded-lg overflow-hidden border border-cyan-400/30 flex-shrink-0">
+                                            <img src="{{ asset('storage/' . $att->user->face_photo_path) }}" class="w-full h-full object-cover" alt="Avatar" onerror="this.style.display='none'">
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <p class="font-bold text-white text-xs leading-tight">{{ $att->user->name ?? '-' }}</p>
+                                        <p class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
+                                            {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                        </p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="py-3 px-4">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">

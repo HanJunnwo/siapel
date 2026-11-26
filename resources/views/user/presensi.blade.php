@@ -708,10 +708,16 @@
                    title="Kembali ke Beranda">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </a>
-                <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-lg"
-                     style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                </div>
+                @if(auth()->user()->face_photo_path)
+                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-lg flex-shrink-0">
+                        <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
+                    </div>
+                @else
+                    <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-lg flex-shrink-0"
+                         style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                    </div>
+                @endif
                 <div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
@@ -1007,7 +1013,7 @@
                     <div class="flex items-center gap-3 sm:gap-4">
                         @if(auth()->user()->face_photo_path)
                             <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl overflow-hidden flex-shrink-0 ring-2 ring-teal-500/40">
-                                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
+                                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah Terdaftar" onerror="this.style.display='none'">
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-1.5">
@@ -1027,10 +1033,22 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs sm:text-sm font-bold text-amber-400">Belum Terdaftar</p>
-                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada absensi pertama.</p>
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Wajah otomatis didaftarkan pada profil tanpa perlu GPS.</p>
                             </div>
                         @endif
                     </div>
+                    @if(auth()->user()->face_photo_path)
+                        <a href="{{ route('user.profil') }}?register_face=1"
+                           class="mt-3 w-full py-2.5 px-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-300 border border-white/10 hover:border-amber-400/40 bg-slate-900/80 hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 shadow-sm">
+                            Perbarui Data Wajah
+                        </a>
+                    @else
+                        <a href="{{ route('user.profil') }}?register_face=1"
+                           class="mt-3 w-full py-2.5 px-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold text-white shadow-md active:scale-95 transition-all text-center flex items-center justify-center gap-1.5"
+                           style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);">
+                            Daftarkan Wajah Biometrik
+                        </a>
+                    @endif
                 </div>
 
                 <!-- Active Schedule Cards -->
@@ -1202,9 +1220,10 @@ function absenPage() {
         distance:   '--',
         accuracy:   '--',
         inRadius:   false,
-        isLocating: false,
+        isLocating: true,
         latitude:   null,
         longitude:  null,
+        watchGeoId: null,
         offLat: {{ $settings['kantor_lat'] ?? 3.5952 }},
         offLng: {{ $settings['kantor_lng'] ?? 98.6722 }},
         maxR:   {{ $settings['radius_maksimal'] ?? 50 }},
@@ -1283,7 +1302,36 @@ function absenPage() {
         async init() {
             this.startClock();
             this.initGeoMap();
-            this.refreshLocation();
+
+            // 1. Fast Prefill dari Cache Session (instan <10ms jika user baru buka halaman dalam 3 menit)
+            try {
+                const cachedLat = sessionStorage.getItem('siapel_last_lat');
+                const cachedLng = sessionStorage.getItem('siapel_last_lng');
+                const cachedTime = sessionStorage.getItem('siapel_last_time');
+                if (cachedLat && cachedLng && cachedTime && (Date.now() - parseInt(cachedTime, 10) < 180000)) {
+                    this.latitude  = parseFloat(cachedLat);
+                    this.longitude = parseFloat(cachedLng);
+                    this.accuracy  = parseInt(sessionStorage.getItem('siapel_last_acc') || '15', 10);
+                    const d = this.haversine(this.latitude, this.longitude, this.offLat, this.offLng);
+                    this.distance  = Math.round(d);
+                    this.inRadius  = d <= this.maxR;
+                    this.isLocating = false;
+                    setTimeout(() => {
+                        this.updateGeoMapUserPosition(this.latitude, this.longitude);
+                    }, 150);
+                }
+            } catch(e) {}
+
+            // 2. Kunci GPS super cepat & auto-track posisi real-time tanpa refresh
+            this.startFastGpsLock();
+
+            // Clear watch saat tinggalkan halaman
+            window.addEventListener('beforeunload', () => {
+                if (this.watchGeoId !== null && navigator.geolocation) {
+                    navigator.geolocation.clearWatch(this.watchGeoId);
+                }
+            });
+
             await this.initFaceDetector();
 
             // Auto buka kamera registrasi jika ada parameter ?register_face=1 atau akun belum punya data wajah
@@ -1400,41 +1448,75 @@ function absenPage() {
             tick(); setInterval(tick, 1000);
         },
 
-        // ── GPS Geolocation ────────────────────────────────────────
-        refreshLocation() {
+        // ── Fast GPS Geolocation & Auto Watch ──────────────────────
+        startFastGpsLock() {
             if (!navigator.geolocation) {
+                this.isLocating = false;
                 this.showToast('Browser Anda tidak mendukung geolokasi GPS.', 'error');
                 return;
             }
-            this.isLocating = true;
+
+            // Quick Fix 1: Low-latency assisted network fix (100-400ms)
             navigator.geolocation.getCurrentPosition(
                 pos => {
-                    this.latitude  = pos.coords.latitude;
-                    this.longitude = pos.coords.longitude;
-                    this.accuracy  = Math.round(pos.coords.accuracy);
-                    const d = this.haversine(this.latitude, this.longitude, this.offLat, this.offLng);
-                    this.distance  = Math.round(d);
-                    this.inRadius  = d <= this.maxR;
-                    this.isLocating = false;
-                    // Update posisi user di mini map
-                    this.updateGeoMapUserPosition(this.latitude, this.longitude);
-                    if (this.inRadius) {
-                        this.showToast('Lokasi GPS akurat · Anda berada di dalam radius kantor', 'info');
-                    } else {
-                        this.showToast('Anda berada ' + Math.round(d) + 'm dari kantor · Di luar radius absensi', 'error');
-                    }
+                    this.applyGpsPosition(pos, false);
+                },
+                err => {
+                    // Fail silently, watchPosition below handles acquisition
+                },
+                { enableHighAccuracy: false, timeout: 3500, maximumAge: 60000 }
+            );
+
+            // Active Track 2: Continuous real-time GPS tracking (tanpa perlu refresh halaman)
+            if (this.watchGeoId !== null) {
+                navigator.geolocation.clearWatch(this.watchGeoId);
+                this.watchGeoId = null;
+            }
+
+            this.watchGeoId = navigator.geolocation.watchPosition(
+                pos => {
+                    this.applyGpsPosition(pos, true);
                 },
                 err => {
                     this.isLocating = false;
-                    const msgs = {
-                        1: 'Izin lokasi GPS ditolak. Aktifkan lokasi di pengaturan browser.',
-                        2: 'Sinyal lokasi tidak tersedia.',
-                        3: 'Waktu habis saat mendeteksi koordinat GPS.',
-                    };
-                    this.showToast(msgs[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
+                    if (!this.latitude) {
+                        const msgs = {
+                            1: 'Izin lokasi GPS ditolak. Silakan aktifkan izin lokasi di browser Anda.',
+                            2: 'Sinyal lokasi GPS sedang tidak stabil. Mencoba kembali...',
+                            3: 'Waktu deteksi GPS habis. Silakan tekan tombol Perbarui Lokasi GPS.',
+                        };
+                        this.showToast(msgs[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
+                    }
                 },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 2000 }
             );
+        },
+
+        applyGpsPosition(pos, isHighAccuracy) {
+            this.latitude  = pos.coords.latitude;
+            this.longitude = pos.coords.longitude;
+            this.accuracy  = Math.round(pos.coords.accuracy);
+            const d = this.haversine(this.latitude, this.longitude, this.offLat, this.offLng);
+            this.distance  = Math.round(d);
+            this.inRadius  = d <= this.maxR;
+            this.isLocating = false;
+
+            // Simpan posisi terakhir ke sessionStorage agar navigasi berikutnya langsung instan
+            try {
+                sessionStorage.setItem('siapel_last_lat', String(this.latitude));
+                sessionStorage.setItem('siapel_last_lng', String(this.longitude));
+                sessionStorage.setItem('siapel_last_acc', String(this.accuracy));
+                sessionStorage.setItem('siapel_last_time', String(Date.now()));
+            } catch(e) {}
+
+            // Update pin posisi user pada mini map
+            this.updateGeoMapUserPosition(this.latitude, this.longitude);
+        },
+
+        refreshLocation() {
+            this.isLocating = true;
+            this.startFastGpsLock();
+            this.showToast('Memperbarui koordinat GPS secara otomatis...', 'info');
         },
 
         haversine(lat1, lon1, lat2, lon2) {

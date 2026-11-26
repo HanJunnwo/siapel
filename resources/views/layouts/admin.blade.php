@@ -437,9 +437,15 @@
         <!-- Footer User & Logout -->
         <div class="p-4 border-t border-white/10">
             <div class="flex items-center gap-3 px-3 py-2 mb-2">
-                <div class="w-8 h-8 rounded-full bg-cyan-500/20 text-cyan-400 font-bold text-xs flex items-center justify-center border border-cyan-400/30">
-                    A
-                </div>
+                @if(auth()->user()->face_photo_path)
+                    <div class="w-8 h-8 rounded-full overflow-hidden ring-1 ring-cyan-400/40 flex-shrink-0">
+                        <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="w-full h-full object-cover" alt="Avatar">
+                    </div>
+                @else
+                    <div class="w-8 h-8 rounded-full bg-cyan-500/20 text-cyan-400 font-bold text-xs flex items-center justify-center border border-cyan-400/30 flex-shrink-0">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+                @endif
                 <div class="flex-1 min-w-0">
                     <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
                     <p class="text-[10px] text-slate-400">Administrator</p>

@@ -255,6 +255,11 @@
                title="Kembali ke Beranda">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
+            @if($user->face_photo_path)
+                <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-md flex-shrink-0">
+                    <img src="{{ asset('storage/' . $user->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
+                </div>
+            @endif
             <div>
                 <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Rincian Presensi</h1>
                 <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
@@ -480,16 +485,21 @@
 
             <!-- Right: Thumbnail & Status Badge -->
             <div class="flex items-center gap-2 sm:gap-3 self-end sm:self-center">
-                @if($isHadir && $firstAtt->foto_path)
-                    <button type="button"
-                            @click="previewPhoto = '{{ asset('storage/' . $firstAtt->foto_path) }}'; previewTitle = '{{ $dateCarbon->translatedFormat('l, d F Y') }} · {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB'"
-                            class="relative group w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-cyan-500/40 hover:scale-105 transition shadow-sm"
-                            title="Klik untuk melihat foto selfie">
-                        <img src="{{ asset('storage/' . $firstAtt->foto_path) }}" class="w-full h-full object-cover" alt="Foto Selfie Presensi" onerror="this.style.display='none'">
-                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-                        </div>
-                    </button>
+                @if($isHadir)
+                    @php
+                        $itemPhoto = $firstAtt->foto_path ? asset('storage/' . $firstAtt->foto_path) : (auth()->user()->face_photo_path ? asset('storage/' . auth()->user()->face_photo_path) : null);
+                    @endphp
+                    @if($itemPhoto)
+                        <button type="button"
+                                @click="previewPhoto = '{{ $itemPhoto }}'; previewTitle = '{{ $dateCarbon->translatedFormat('l, d F Y') }} · {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB'"
+                                class="relative group w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-cyan-500/40 hover:scale-105 transition shadow-sm"
+                                title="Klik untuk melihat foto presensi">
+                            <img src="{{ $itemPhoto }}" class="w-full h-full object-cover" alt="Foto Presensi" onerror="this.style.display='none'">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                            </div>
+                        </button>
+                    @endif
                 @endif
 
                 @if($isHadir)

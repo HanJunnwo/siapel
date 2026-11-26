@@ -136,7 +136,7 @@
         }
     </style>
 </head>
-<body class="text-white min-h-screen pb-24 sm:pb-32" x-data="userSettings()">
+<body class="text-white min-h-screen pb-24 sm:pb-32" x-data="userSettings()" x-init="init()">
 
 <div class="max-w-2xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-6">
 
@@ -487,8 +487,7 @@
                     </div>
                     <button type="button"
                             @click="openFaceRegistrationModal()"
-                            class="mt-3 w-full py-2.5 px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-300 border border-amber-400/25 hover:bg-amber-400/15 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                            style="background:rgba(245,158,11,0.07)">
+                            class="mt-3 w-full py-2.5 px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-amber-300 border border-white/10 hover:border-amber-400/40 bg-slate-900/80 hover:bg-amber-400/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-sm">
                         Perbarui Data Wajah
                     </button>
                 @else
@@ -703,6 +702,15 @@ function userSettings() {
         faceSubGuidance: 'Buka kedua mata dan jangan tutupi wajah',
         _sampleCanvas: null,
         _sampleCtx: null,
+
+        init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('register_face') === '1' || window.location.hash === '#biometrik-modal') {
+                setTimeout(() => {
+                    this.openFaceRegistrationModal();
+                }, 400);
+            }
+        },
 
         setTheme(mode) {
             this.theme = mode;

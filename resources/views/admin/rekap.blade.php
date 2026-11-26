@@ -29,114 +29,114 @@
 @section('content')
 <div class="space-y-3.5 sm:space-y-5" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
-    <!-- Action & Filter Bar (Fully Responsive) -->
-    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 space-y-3 sm:space-y-4 no-print shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <div>
-                <h2 class="text-xs sm:text-base font-bold text-white">Filter & Pencarian Laporan</h2>
-                <p class="text-[11px] sm:text-xs text-slate-400">Pilih rentang tanggal, jenis kegiatan, atau cari identitas</p>
+    <!-- Action & Filter Bar (Fully Responsive & Compact Mobile Grid) -->
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-5 space-y-2.5 sm:space-y-4 no-print shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <h2 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Filter & Rekap Presensi</h2>
+                <p class="text-[10px] sm:text-xs text-slate-400 truncate">Pilih rentang tanggal, peran & kata kunci</p>
             </div>
             <!-- Export & Print Buttons -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <a href="{{ route('admin.rekap.export', request()->query()) }}" data-turbo="false" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 transition-all shadow-lg shadow-emerald-500/10">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    Export CSV / Excel
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="{{ route('admin.rekap.export', request()->query()) }}" data-turbo="false" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 transition-all shadow-md shadow-emerald-500/10 shrink-0 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="hidden sm:inline">Export Excel</span>
+                    <span class="sm:hidden">Export</span>
                 </a>
-                <button onclick="window.print()" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-slate-200 border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Cetak
+                <button onclick="window.print()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-semibold text-slate-200 border border-white/15 bg-white/5 hover:bg-white/10 transition-all shrink-0 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Cetak</span>
                 </button>
             </div>
         </div>
 
-        <!-- Quick Role Switcher Tabs (Memudahkan Membedakan ASN & Pemagang) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 pt-2 border-t border-white/5 flex-wrap">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1 sm:gap-1.5">
-                <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                Peran:
-            </span>
+        <!-- Quick Role Switcher Tabs (Symmetrical 3-Column Equal Grid) -->
+        <div class="pt-2 border-t border-white/5">
             @php
                 $currentQuery = request()->except(['page', 'tipe_user']);
             @endphp
-            <!-- Semua Peserta Tab -->
-            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => ''])) }}"
-               class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 {{ !request('tipe_user') ? 'bg-cyan-400 text-slate-900 shadow-lg shadow-cyan-400/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10' }}">
-                <span>Semua Peserta</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] {{ !request('tipe_user') ? 'bg-slate-900/20 text-slate-900 font-black' : 'bg-white/10 text-slate-300' }}">{{ $counts['total'] }}</span>
-            </a>
+            <div class="grid grid-cols-3 gap-1.5 w-full">
+                <!-- Semua Peserta Tab -->
+                <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => ''])) }}"
+                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ !request('tipe_user') ? 'bg-cyan-400 text-slate-900 shadow-md shadow-cyan-400/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10' }}">
+                    <span>Semua</span>
+                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ !request('tipe_user') ? 'bg-slate-900/20 text-slate-900' : 'bg-white/10 text-slate-300' }}">{{ $counts['total'] }}</span>
+                </a>
 
-            <!-- Pegawai ASN Tab -->
-            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pegawai'])) }}"
-               class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 {{ request('tipe_user') === 'pegawai' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 ring-2 ring-indigo-400/50' : 'bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20' }}">
-                <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                <span>Pegawai ASN</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] {{ request('tipe_user') === 'pegawai' ? 'bg-white/20 text-white font-black' : 'bg-indigo-500/20 text-indigo-300' }}">{{ $counts['pegawai'] }}</span>
-            </a>
+                <!-- Pegawai ASN Tab -->
+                <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pegawai'])) }}"
+                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'pegawai' ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25 ring-1 ring-indigo-400/50' : 'bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20' }}">
+                    <span>ASN</span>
+                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'pegawai' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300' }}">{{ $counts['pegawai'] }}</span>
+                </a>
 
-            <!-- Pemagang Tab -->
-            <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pemagang'])) }}"
-               class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 {{ request('tipe_user') === 'pemagang' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25 ring-2 ring-emerald-400/50' : 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/20' }}">
-                <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
-                <span>Pemagang</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] {{ request('tipe_user') === 'pemagang' ? 'bg-white/20 text-white font-black' : 'bg-emerald-500/20 text-emerald-300' }}">{{ $counts['pemagang'] }}</span>
-            </a>
+                <!-- Pemagang Tab -->
+                <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pemagang'])) }}"
+                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'pemagang' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 ring-1 ring-emerald-400/50' : 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/20' }}">
+                    <span>Magang</span>
+                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'pemagang' ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-300' }}">{{ $counts['pemagang'] }}</span>
+                </a>
+            </div>
         </div>
 
-        <!-- Filter Form Grid (Wraps seamlessly on mobile) -->
-        <form method="GET" action="{{ route('admin.rekap') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3 pt-2 border-t border-white/5">
-            <div>
-                <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-1">Dari Tanggal</label>
-                <div class="auth-date-wrapper relative flex items-center justify-between px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                    <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}" class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
-                    <div class="auth-date-icon pointer-events-none ml-1 flex-shrink-0 text-cyan-400">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
+        <!-- Filter Form Grid (Compact Symmetrical Mobile Grid) -->
+        <form method="GET" action="{{ route('admin.rekap') }}" class="space-y-2 pt-2 border-t border-white/5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <!-- Dari Tanggal -->
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Dari Tanggal</label>
+                    <div class="auth-date-wrapper relative flex items-center justify-between px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                        <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}" class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                        <div class="auth-date-icon pointer-events-none ml-1 shrink-0 text-cyan-400">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
                     </div>
+                </div>
+
+                <!-- Sampai Tanggal -->
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Sampai Tanggal</label>
+                    <div class="auth-date-wrapper relative flex items-center justify-between px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                        <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}" class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                        <div class="auth-date-icon pointer-events-none ml-1 shrink-0 text-cyan-400">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jenis Absen -->
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Jenis Absen</label>
+                    <select name="jenis" class="w-full px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                        <option value="">Semua Jenis</option>
+                        <option value="apel" {{ request('jenis') === 'apel' ? 'selected' : '' }}>Apel Senin</option>
+                        <option value="hari_penting" {{ request('jenis') === 'hari_penting' ? 'selected' : '' }}>Hari Penting</option>
+                        <option value="harian" {{ request('jenis') === 'harian' ? 'selected' : '' }}>Absen Harian</option>
+                    </select>
+                </div>
+
+                <!-- Tipe Peserta -->
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Tipe Peserta</label>
+                    <select name="tipe_user" class="w-full px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                        <option value="">Semua Peserta</option>
+                        <option value="pegawai" {{ request('tipe_user') === 'pegawai' ? 'selected' : '' }}>Pegawai ASN</option>
+                        <option value="pemagang" {{ request('tipe_user') === 'pemagang' ? 'selected' : '' }}>Pemagang</option>
+                    </select>
                 </div>
             </div>
 
+            <!-- Cari Input + Submit Button -->
             <div>
-                <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-1">Sampai Tanggal</label>
-                <div class="auth-date-wrapper relative flex items-center justify-between px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 cursor-pointer" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                    <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}" class="auth-date-input w-full bg-transparent text-xs text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
-                    <div class="auth-date-icon pointer-events-none ml-1 flex-shrink-0 text-cyan-400">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-1">Jenis Absen</label>
-                <select name="jenis" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
-                    <option value="">Semua Jenis</option>
-                    <option value="apel" {{ request('jenis') === 'apel' ? 'selected' : '' }}>Apel Senin</option>
-                    <option value="hari_penting" {{ request('jenis') === 'hari_penting' ? 'selected' : '' }}>Hari Penting</option>
-                    <option value="harian" {{ request('jenis') === 'harian' ? 'selected' : '' }}>Absen Harian</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-1">Tipe Peserta</label>
-                <select name="tipe_user" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
-                    <option value="">Semua Peserta</option>
-                    <option value="pegawai" {{ request('tipe_user') === 'pegawai' ? 'selected' : '' }}>Pegawai ASN</option>
-                    <option value="pemagang" {{ request('tipe_user') === 'pemagang' ? 'selected' : '' }}>Pemagang</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-1">Cari Nama / NIP / NIM</label>
-                <div class="flex gap-1.5 sm:gap-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Kata kunci..." class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
-                    <button type="submit" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all flex-shrink-0">
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Cari Nama / NIP / NIM</label>
+                <div class="flex gap-1.5">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Ketik kata kunci..." class="w-full px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg sm:rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shrink-0">
                         Cari
                     </button>
                     @if(request()->anyFilled(['tanggal_dari', 'tanggal_sampai', 'jenis', 'tipe_user', 'search']))
-                        <a href="{{ route('admin.rekap') }}" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-white/15 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <a href="{{ route('admin.rekap') }}" class="px-2.5 py-1.5 rounded-lg sm:rounded-xl border border-white/15 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0" title="Reset Filter">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </a>
                     @endif
                 </div>
@@ -182,34 +182,32 @@
                         @endif
 
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-                                <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $att->user->name ?? '-' }}</h3>
+                            <div class="flex items-center justify-between gap-1.5">
+                                <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate flex-1 min-w-0">{{ $att->user->name ?? '-' }}</h3>
                                 <!-- Badge Jenis Kegiatan -->
                                 @switch($att->jenis)
                                     @case('apel')
-                                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 flex-shrink-0">Apel</span>
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 shrink-0 whitespace-nowrap">Apel</span>
                                         @break
                                     @case('hari_penting')
-                                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 flex-shrink-0">Hari Penting</span>
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0 whitespace-nowrap">Hari Penting</span>
                                         @break
                                     @case('harian')
-                                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-blue-400/20 text-blue-300 border border-blue-400/30 flex-shrink-0">Harian</span>
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-400/20 text-blue-300 border border-blue-400/30 shrink-0 whitespace-nowrap">Harian</span>
                                         @break
                                 @endswitch
                             </div>
 
-                            <!-- Pembeda Peran Tegas: ASN vs Pemagang -->
-                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                            <!-- Pembeda Peran Tegas: ASN vs Pemagang (Strict single line, never wraps) -->
+                            <div class="flex items-center gap-1.5 mt-1 shrink-0 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
                                     @if($att->user?->isPegawai())
-                                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                        Pegawai ASN
+                                        ASN
                                     @else
-                                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
-                                        Pemagang
+                                        Magang
                                     @endif
                                 </span>
-                                <span class="text-[11px] sm:text-xs font-mono font-bold {{ $att->user?->isPegawai() ? 'text-cyan-300' : 'text-slate-300' }}">
+                                <span class="text-[10px] font-mono font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'text-cyan-300' : 'text-slate-300' }}">
                                     {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
                                 </span>
                             </div>

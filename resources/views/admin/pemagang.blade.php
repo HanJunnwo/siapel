@@ -37,40 +37,40 @@
                 @foreach($pemagang as $intern)
                 @php $sisaHari = $intern->sisaHariMagang(); @endphp
                 <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             @if($intern->face_photo_path)
                                 <button
                                     @click="modalImg = '{{ asset('storage/' . $intern->face_photo_path) }}'; modalName = '{{ addslashes($intern->name) }}'; modalDetails = 'NIM: {{ $intern->nim_nisn ?? '-' }} • Kampus: {{ addslashes($intern->asal_sekolah ?? '-') }}'; modalOpen = true"
-                                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/30 flex-shrink-0 relative group"
+                                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/30 shrink-0 relative group"
                                 >
                                     <img src="{{ asset('storage/' . $intern->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
                                 </button>
                             @else
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs sm:text-sm flex-shrink-0">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs sm:text-sm shrink-0">
                                     {{ strtoupper(substr($intern->name, 0, 1)) }}
                                 </div>
                             @endif
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $intern->name }}</h3>
-                                <p class="text-[11px] sm:text-xs text-slate-400 font-mono mt-0.5">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
+                                <p class="text-[10px] sm:text-xs text-slate-400 font-mono mt-0.5 truncate">NIM: {{ $intern->nim_nisn ?? '-' }}</p>
                             </div>
                         </div>
 
                         <!-- Sisa Hari Badge -->
-                        <div>
+                        <div class="shrink-0 pl-1">
                             @if($sisaHari === null)
-                                <span class="text-[11px] sm:text-xs text-slate-500">-</span>
+                                <span class="text-[10px] sm:text-xs text-slate-500 shrink-0 whitespace-nowrap">-</span>
                             @elseif($sisaHari === 0)
-                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/30">
+                                <span class="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/30 shrink-0 whitespace-nowrap">
                                     Masa Habis
                                 </span>
                             @elseif($sisaHari <= 7)
-                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                <span class="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0 whitespace-nowrap">
                                     Sisa {{ $sisaHari }} Hari
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                <span class="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shrink-0 whitespace-nowrap">
                                     Sisa {{ $sisaHari }} Hari
                                 </span>
                             @endif

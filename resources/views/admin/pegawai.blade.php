@@ -68,36 +68,36 @@
             <div class="block lg:hidden divide-y divide-white/5">
                 @foreach($pegawai as $p)
                 <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
-                    <div class="flex items-start justify-between gap-2.5 sm:gap-3">
-                        <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             @if($p->face_photo_path)
                                 <button
                                     @click="modalImg = '{{ asset('storage/' . $p->face_photo_path) }}'; modalName = '{{ addslashes($p->name) }}'; modalDetails = 'NIP: {{ $p->nip ?? '-' }} • Terdaftar: {{ $p->face_registered_at ? $p->face_registered_at->format('d/m/Y H:i') : '-' }} WIB'; modalOpen = true"
-                                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden border border-indigo-400/30 flex-shrink-0 relative group"
+                                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden border border-indigo-400/30 shrink-0 relative group"
                                 >
                                     <img src="{{ asset('storage/' . $p->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
                                 </button>
                             @else
-                                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 font-bold text-xs sm:text-sm flex-shrink-0">
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 font-bold text-xs sm:text-sm shrink-0">
                                     {{ strtoupper(substr($p->name, 0, 1)) }}
                                 </div>
                             @endif
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $p->name }}</h3>
-                                <p class="text-[11px] sm:text-xs text-cyan-400 font-mono mt-0.5">NIP: {{ $p->nip ?? '-' }}</p>
+                                <p class="text-[10px] sm:text-xs text-cyan-400 font-mono mt-0.5 truncate">NIP: {{ $p->nip ?? '-' }}</p>
                             </div>
                         </div>
 
                         <!-- Status Biometrik Badge -->
-                        <div>
+                        <div class="shrink-0 pl-1">
                             @if($p->hasFaceRegistered())
-                                <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shrink-0 whitespace-nowrap">
                                     <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    Wajah OK
+                                    <span>Wajah OK</span>
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                                    Belum Ada Wajah
+                                <span class="inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0 whitespace-nowrap">
+                                    <span>Belum Wajah</span>
                                 </span>
                             @endif
                         </div>

@@ -7,35 +7,37 @@
 @section('content')
 <div class="space-y-3.5 sm:space-y-5">
 
-    <!-- Header Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div>
-            <h2 class="text-xs sm:text-base font-bold text-white">Daftar Agenda Hari Besar</h2>
-            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Atur jadwal upacara, jam buka-tutup presensi, dan target peserta</p>
+    <!-- Header Actions (Compact & Inline on Mobile) -->
+    <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <h2 class="text-xs sm:text-base font-bold text-white truncate">Daftar Agenda Hari Besar</h2>
+            <p class="text-[10px] sm:text-xs text-slate-400 truncate">Atur upacara & jam buka-tutup presensi</p>
         </div>
-        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/15 w-full sm:w-auto">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Tambah Jadwal Baru
+        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/15 shrink-0 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>+ Tambah Jadwal</span>
         </a>
     </div>
 
-    <!-- Filter Card -->
-    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-4 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-        <form method="GET" action="{{ route('admin.hari-penting.index') }}" class="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama acara atau keterangan..." class="flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
-            <select name="target_user" class="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
-                <option value="">Semua Target Peserta</option>
-                <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Semua (Pegawai & Pemagang)</option>
-                <option value="pegawai_saja" {{ request('target_user') === 'pegawai_saja' ? 'selected' : '' }}>Khusus Pegawai ASN</option>
-            </select>
-            <button type="submit" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all">
-                Filter
-            </button>
-            @if(request()->anyFilled(['search', 'target_user']))
-                <a href="{{ route('admin.hari-penting.index') }}" class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center" title="Reset Filter">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </a>
-            @endif
+    <!-- Filter Card (Compact & Symmetrical) -->
+    <div class="rounded-xl sm:rounded-2xl border border-white/10 p-2.5 sm:p-3.5 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.hari-penting.index') }}" class="space-y-2 sm:space-y-0 sm:flex sm:gap-2">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama acara..." class="w-full sm:flex-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all">
+            <div class="flex gap-1.5 sm:shrink-0">
+                <select name="target_user" class="flex-1 sm:w-48 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                    <option value="">Semua Target</option>
+                    <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Semua (ASN & Magang)</option>
+                    <option value="pegawai_saja" {{ request('target_user') === 'pegawai_saja' ? 'selected' : '' }}>Khusus ASN</option>
+                </select>
+                <button type="submit" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all shrink-0">
+                    Filter
+                </button>
+                @if(request()->anyFilled(['search', 'target_user']))
+                    <a href="{{ route('admin.hari-penting.index') }}" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0" title="Reset Filter">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -84,19 +86,19 @@
                         </div>
                     </div>
 
-                    <!-- Actions -->
-                    <div class="flex items-center justify-end gap-1.5 sm:gap-2 pt-0.5 sm:pt-1">
-                        <a href="{{ route('admin.hari-penting.show', $event) }}" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center gap-1 shadow-sm shadow-cyan-500/20">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            <span>Lihat Presensi</span>
+                    <!-- Actions (Equal 3-column Symmetrical Grid) -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                        <a href="{{ route('admin.hari-penting.show', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center justify-center gap-1 shadow-sm shadow-cyan-500/20 shrink-0 whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <span>Presensi</span>
                         </a>
-                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
                             Edit
                         </a>
-                        <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')">
+                        <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" onsubmit="return confirm('Hapus jadwal hari penting ini?')" class="w-full">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all">
+                            <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
                                 Hapus
                             </button>
                         </form>

@@ -34,7 +34,7 @@
 
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tanggal Acara</label>
-                <input type="date" name="tanggal" value="{{ old('tanggal', $hariPenting->tanggal->format('Y-m-d')) }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                <input type="date" name="tanggal" value="{{ old('tanggal', $hariPenting->tanggal->format('Y-m-d')) }}" min="{{ now('Asia/Jakarta')->toDateString() }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all [color-scheme:dark]">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -13,6 +13,9 @@ class ImportantDayController extends Controller
      */
     public function index(Request $request)
     {
+        // ── Auto-delete seluruh hari penting yang sudah lewat dari hari ini / sudah berakhir ──
+        ImportantDay::purgePastEvents();
+
         $query = ImportantDay::withCount('attendances')->orderBy('tanggal', 'desc');
 
         if ($request->filled('search')) {
@@ -45,16 +48,25 @@ class ImportantDayController extends Controller
      */
     public function store(Request $request)
     {
+        $now = now('Asia/Jakarta');
+        $todayDate = $now->toDateString();
+        $currentTime = $now->format('H:i');
+
         $request->validate([
             'nama_acara'   => 'required|string|max:255',
-            'tanggal'      => 'required|date',
+            'tanggal'      => 'required|date|after_or_equal:' . $todayDate,
             'jam_mulai'    => 'required|date_format:H:i',
             'jam_selesai'  => 'required|date_format:H:i|after:jam_mulai',
             'target_user'  => 'required|in:semua,pegawai_saja',
             'keterangan'   => 'nullable|string',
         ], [
-            'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.',
+            'tanggal.after_or_equal' => 'Tanggal acara tidak boleh berupa tanggal yang sudah lewat dari hari ini.',
+            'jam_selesai.after'      => 'Jam selesai harus lebih besar dari jam mulai.',
         ]);
+
+        if ($request->tanggal === $todayDate && $request->jam_selesai <= $currentTime) {
+            return back()->withErrors(['jam_selesai' => "Untuk jadwal hari ini, jam selesai presensi harus lebih besar dari waktu saat ini ({$currentTime} WIB)."])->withInput();
+        }
 
         ImportantDay::create($request->all());
 
@@ -66,6 +78,8 @@ class ImportantDayController extends Controller
      */
     public function show(Request $request, $id)
     {
+        ImportantDay::purgePastEvents();
+
         $hariPenting = ImportantDay::findOrFail($id);
 
         // Subquery closure presensi spesifik acara hari penting ini
@@ -150,16 +164,25 @@ class ImportantDayController extends Controller
     {
         $hariPenting = ImportantDay::findOrFail($id);
 
+        $now = now('Asia/Jakarta');
+        $todayDate = $now->toDateString();
+        $currentTime = $now->format('H:i');
+
         $request->validate([
             'nama_acara'   => 'required|string|max:255',
-            'tanggal'      => 'required|date',
+            'tanggal'      => 'required|date|after_or_equal:' . $todayDate,
             'jam_mulai'    => 'required|date_format:H:i',
             'jam_selesai'  => 'required|date_format:H:i|after:jam_mulai',
             'target_user'  => 'required|in:semua,pegawai_saja',
             'keterangan'   => 'nullable|string',
         ], [
-            'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.',
+            'tanggal.after_or_equal' => 'Tanggal acara tidak boleh berupa tanggal yang sudah lewat dari hari ini.',
+            'jam_selesai.after'      => 'Jam selesai presensi harus lebih besar dari jam mulai.',
         ]);
+
+        if ($request->tanggal === $todayDate && $request->jam_selesai <= $currentTime) {
+            return back()->withErrors(['jam_selesai' => "Untuk jadwal hari ini, jam selesai presensi harus lebih besar dari waktu saat ini ({$currentTime} WIB)."])->withInput();
+        }
 
         $hariPenting->update($request->all());
 

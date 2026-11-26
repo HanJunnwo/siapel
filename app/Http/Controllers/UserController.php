@@ -261,6 +261,9 @@ class UserController extends Controller
         $state = $this->getAttendanceState($user);
         $stats = $this->calculateAttendanceMetrics($user);
 
+        // Auto-delete hari penting yang sudah lewat dari hari ini / sudah berakhir
+        ImportantDay::purgePastEvents();
+
         $today = Carbon::today('Asia/Jakarta');
         $now = Carbon::now('Asia/Jakarta');
         $todayDate = $now->toDateString();
@@ -549,6 +552,8 @@ class UserController extends Controller
 
     public function agenda()
     {
+        ImportantDay::purgePastEvents();
+
         $user         = Auth::user();
         $today        = Carbon::today('Asia/Jakarta');
         $upcomingDays = ImportantDay::whereDate('tanggal', '>=', $today)

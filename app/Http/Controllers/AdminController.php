@@ -18,6 +18,9 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
+        // ── Auto-delete hari penting yang sudah lewat dari hari ini / sudah berakhir ──
+        ImportantDay::purgePastEvents();
+
         $today = Carbon::today('Asia/Jakarta')->toDateString();
 
         $stats = [

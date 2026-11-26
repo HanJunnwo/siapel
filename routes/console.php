@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Auto-delete pemagang yang telah selesai masa magang setiap hari tengah malam WIB
 Schedule::command('interns:cleanup')->dailyAt('00:00')->timezone('Asia/Jakarta');
+
+// Auto-delete hari penting yang sudah lewat dari hari ini / sudah berakhir jamnya
+Schedule::command('events:cleanup')->everyMinute()->timezone('Asia/Jakarta');

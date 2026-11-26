@@ -185,6 +185,23 @@
             </div>
         </div>
     </div>
+    <script>
+        (function() {
+            var loader = document.getElementById('siapel-page-loader');
+            function closeLdr() {
+                if (!loader || loader.classList.contains('siapel-loader-hidden')) return;
+                loader.classList.add('siapel-loader-hidden');
+                setTimeout(function() { if (loader && loader.parentNode) loader.parentNode.removeChild(loader); }, 320);
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(closeLdr, 50);
+            } else {
+                window.addEventListener('load', closeLdr);
+                document.addEventListener('DOMContentLoaded', closeLdr);
+            }
+            setTimeout(closeLdr, 450);
+        })();
+    </script>
 
 <div class="max-w-2xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-6">
 
@@ -1200,6 +1217,7 @@ function userSettings() {
         }
     };
 }
+</script>
 
 <!-- ═══ SIAPEL CUSTOM CONFIRM DIALOG ═══ -->
 <div id="sc-backdrop" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)window._scReject&&window._scReject()">

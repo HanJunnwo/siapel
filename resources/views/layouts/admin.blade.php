@@ -377,6 +377,29 @@
         html.light #sc-cancel:hover {
             background: #f1f5f9 !important;
         }
+
+        /* ── Admin Logout Button (Unified High-Contrast in 2 Modes) ── */
+        .admin-logout-btn {
+            background-color: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            color: #fb7185;
+            transition: all 0.2s ease;
+        }
+        .admin-logout-btn:hover {
+            background-color: rgba(244, 63, 94, 0.2);
+            color: #fda4af;
+        }
+        html.light .admin-logout-btn {
+            background-color: #fff1f2 !important;
+            border: 1px solid #fecdd3 !important;
+            color: #e11d48 !important;
+            box-shadow: 0 1px 3px rgba(225, 29, 72, 0.08) !important;
+        }
+        html.light .admin-logout-btn:hover {
+            background-color: #ffe4e6 !important;
+            border-color: #fda4af !important;
+            color: #be123c !important;
+        }
     </style>
 </head>
 <body class="min-h-screen font-jakarta text-slate-100 antialiased overflow-x-hidden">
@@ -514,9 +537,9 @@
             </div>
             <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin logout dari sesi admin? Sesi aktif akan diakhiri." data-confirm-ok="Ya, Logout">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all">
+                <button type="submit" class="admin-logout-btn w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Keluar (Logout)
+                    <span>Keluar (Logout)</span>
                 </button>
             </form>
         </div>

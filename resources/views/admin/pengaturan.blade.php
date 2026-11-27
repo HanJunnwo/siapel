@@ -631,28 +631,18 @@
         </div>
     </form>
 
-    <!-- Sesi Akun Administrator & Logout -->
-    <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-white/10" style="background: rgba(13, 18, 30, 0.7);">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-xs sm:text-sm font-bold text-white">Sesi Akun Administrator</h3>
-                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Akhiri sesi manajemen administrator SIAPEL pada perangkat ini dengan aman</p>
-                </div>
-            </div>
-            <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin keluar dari sesi admin? Sesi aktif Anda akan ditutup." data-confirm-ok="Ya, Keluar" class="w-full sm:w-auto">
-                @csrf
-                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Keluar dari Admin (Logout)
-                </button>
-            </form>
-        </div>
+    <!-- Tombol Logout Khusus Mobile (Disembunyikan pada Mode Desktop / lg:hidden) -->
+    <div class="lg:hidden pt-1">
+        <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-siapel-confirm data-confirm-type="logout" data-confirm-title="Keluar dari SIAPEL" data-confirm-msg="Anda yakin ingin keluar dari sesi admin? Sesi aktif Anda akan ditutup." data-confirm-ok="Ya, Keluar">
+            @csrf
+            <button
+                type="submit"
+                class="admin-logout-btn w-full py-3.5 rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-sm"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Keluar dari Akun (Logout)</span>
+            </button>
+        </form>
     </div>
 
 </div>

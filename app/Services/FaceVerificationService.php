@@ -9,9 +9,8 @@ class FaceVerificationService
 {
     /**
      * Hitung kemiripan biometrik antara citra referensi terdaftar dan citra baru.
-     * Menggunakan Zero-Mean Normalized Cross Correlation (ZNCC) multi-offset
-     * dan Multi-Cell Spatial Texture Analysis yang sangat membedakan orang yang berbeda
-     * namun toleran terhadap pencahayaan dan getaran kamera wajar.
+     * Menggunakan Zero-Mean Normalized Cross Correlation (ZNCC) multi-scale & multi-offset
+     * dengan normalisasi kontras untuk toleransi terhadap variasi jarak dan pencahayaan.
      *
      * @param string $bytes1 Raw bytes citra referensi
      * @param string $bytes2 Raw bytes citra yang diverifikasi
@@ -35,70 +34,90 @@ class FaceVerificationService
         $sw1 = imagesx($img1); $sh1 = imagesy($img1);
         $sw2 = imagesx($img2); $sh2 = imagesy($img2);
 
-        // Ekstrak patch referensi 60x60 piksel
-        $patch1 = imagecreatetruecolor(60, 60);
+        // Ekstrak patch referensi 60x60 piksel (area wajah utama)
+        $patchSize = 60;
+        $patch1 = imagecreatetruecolor($patchSize, $patchSize);
         $cropW1 = (int)($sw1 * 0.56);
         $cropH1 = (int)($sh1 * 0.68);
         $cropX1 = (int)($sw1 * 0.22);
         $cropY1 = (int)($sh1 * 0.16);
-        imagecopyresampled($patch1, $img1, 0, 0, $cropX1, $cropY1, 60, 60, $cropW1, $cropH1);
+        imagecopyresampled($patch1, $img1, 0, 0, $cropX1, $cropY1, $patchSize, $patchSize, $cropW1, $cropH1);
         imagefilter($patch1, IMG_FILTER_GRAYSCALE);
 
         // Hitung mean dan deviasi patch referensi
+        $totalPixels = $patchSize * $patchSize;
         $p1 = []; $sum1 = 0;
-        for ($y = 0; $y < 60; $y++) {
-            for ($x = 0; $x < 60; $x++) {
+        for ($y = 0; $y < $patchSize; $y++) {
+            for ($x = 0; $x < $patchSize; $x++) {
                 $v = imagecolorat($patch1, $x, $y) & 0xFF;
                 $p1[] = $v;
                 $sum1 += $v;
             }
         }
-        $mean1 = $sum1 / 3600;
+        $mean1 = $sum1 / $totalPixels;
 
-        // 9 offset strategis untuk kompensasi getaran tangan
+        // Multi-scale & multi-offset scanning
+        // Skala untuk kompensasi jarak kamera (misal hp dipegang lebih dekat/jauh)
+        $scales = [0.88, 0.94, 1.0, 1.06, 1.14];
+        // Offset untuk kompensasi pergeseran posisi wajah / kemiringan tangan
         $offsets = [
             [0.0, 0.0],
-            [-0.04, 0.0], [0.04, 0.0],
-            [0.0, -0.04], [0.0, 0.04],
-            [-0.03, -0.03], [0.03, 0.03],
-            [-0.03, 0.03], [0.03, -0.03],
+            [-0.05, 0.0], [0.05, 0.0],
+            [0.0, -0.05], [0.0, 0.05],
+            [-0.04, -0.04], [0.04, 0.04],
+            [-0.04, 0.04], [0.04, -0.04],
+            [-0.08, 0.0], [0.08, 0.0],
+            [0.0, -0.08], [0.0, 0.08],
         ];
 
         $maxZncc = -1.0;
-        foreach ($offsets as [$ox, $oy]) {
-            $patch2 = imagecreatetruecolor(60, 60);
-            $cropW2 = (int)($sw2 * 0.56);
-            $cropH2 = (int)($sh2 * 0.68);
-            $cropX2 = max(0, min($sw2 - $cropW2, (int)(($sw2 * 0.22) + ($sw2 * $ox))));
-            $cropY2 = max(0, min($sh2 - $cropH2, (int)(($sh2 * 0.16) + ($sh2 * $oy))));
-            imagecopyresampled($patch2, $img2, 0, 0, $cropX2, $cropY2, 60, 60, $cropW2, $cropH2);
-            imagefilter($patch2, IMG_FILTER_GRAYSCALE);
 
-            $p2 = []; $sum2 = 0;
-            for ($y = 0; $y < 60; $y++) {
-                for ($x = 0; $x < 60; $x++) {
-                    $v = imagecolorat($patch2, $x, $y) & 0xFF;
-                    $p2[] = $v;
-                    $sum2 += $v;
+        foreach ($scales as $scale) {
+            $baseCropW = (int)($sw2 * 0.56 * $scale);
+            $baseCropH = (int)($sh2 * 0.68 * $scale);
+
+            // Batasi ukuran crop tidak melebihi gambar
+            if ($baseCropW > $sw2 || $baseCropH > $sh2 || $baseCropW < 30 || $baseCropH < 30) {
+                continue;
+            }
+
+            foreach ($offsets as [$ox, $oy]) {
+                $patch2 = imagecreatetruecolor($patchSize, $patchSize);
+                $centerX = ($sw2 * 0.50) + ($sw2 * $ox);
+                $centerY = ($sh2 * 0.50) + ($sh2 * $oy);
+
+                $cropX2 = max(0, min($sw2 - $baseCropW, (int)($centerX - ($baseCropW / 2))));
+                $cropY2 = max(0, min($sh2 - $baseCropH, (int)($centerY - ($baseCropH / 2))));
+
+                imagecopyresampled($patch2, $img2, 0, 0, $cropX2, $cropY2, $patchSize, $patchSize, $baseCropW, $baseCropH);
+                imagefilter($patch2, IMG_FILTER_GRAYSCALE);
+
+                $sum2 = 0; $p2 = [];
+                for ($y = 0; $y < $patchSize; $y++) {
+                    for ($x = 0; $x < $patchSize; $x++) {
+                        $v = imagecolorat($patch2, $x, $y) & 0xFF;
+                        $p2[] = $v;
+                        $sum2 += $v;
+                    }
                 }
-            }
-            $mean2 = $sum2 / 3600;
+                $mean2 = $sum2 / $totalPixels;
 
-            // Zero-Mean Normalized Cross Correlation (ZNCC)
-            $nom = 0.0; $den1 = 0.0; $den2 = 0.0;
-            for ($i = 0; $i < 3600; $i++) {
-                $d1 = $p1[$i] - $mean1;
-                $d2 = $p2[$i] - $mean2;
-                $nom += $d1 * $d2;
-                $den1 += $d1 * $d1;
-                $den2 += $d2 * $d2;
+                // Zero-Mean Normalized Cross Correlation (ZNCC)
+                $nom = 0.0; $den1 = 0.0; $den2 = 0.0;
+                for ($i = 0; $i < $totalPixels; $i++) {
+                    $d1 = $p1[$i] - $mean1;
+                    $d2 = $p2[$i] - $mean2;
+                    $nom += $d1 * $d2;
+                    $den1 += $d1 * $d1;
+                    $den2 += $d2 * $d2;
+                }
+                $den = sqrt($den1 * $den2);
+                $zncc = ($den > 0.0001) ? ($nom / $den) : 0.0;
+                if ($zncc > $maxZncc) {
+                    $maxZncc = $zncc;
+                }
+                imagedestroy($patch2);
             }
-            $den = sqrt($den1 * $den2);
-            $zncc = ($den > 0.0001) ? ($nom / $den) : 0.0;
-            if ($zncc > $maxZncc) {
-                $maxZncc = $zncc;
-            }
-            imagedestroy($patch2);
         }
 
         imagedestroy($patch1);
@@ -110,19 +129,19 @@ class FaceVerificationService
 
     /**
      * Kalibrasi skor ZNCC (-1.0 s/d 1.0) ke Skala Biometrik User-Friendly (0 - 100%).
-     * - Pegawai/Pemagang Asli (wajah yang sama): menghasilkan skor 85% - 98%.
-     * - Orang Lain / Wajah Berbeda: ZNCC < 0.35 menghasilkan skor di bawah 45% (REJECT).
+     * - Pegawai/Pemagang Asli (wajah yang sama): menghasilkan skor 60% - 98%.
+     * - Orang Lain / Wajah Berbeda: ZNCC < 0.25 menghasilkan skor di bawah 30% (REJECT).
      */
     public static function calibrateConfidence(float $zncc): float
     {
         if ($zncc >= 0.70) {
             $conf = 85.0 + (($zncc - 0.70) / 0.30) * 15.0;
-        } elseif ($zncc >= 0.55) {
-            $conf = 65.0 + (($zncc - 0.55) / 0.15) * 20.0;
-        } elseif ($zncc >= 0.40) {
-            $conf = 45.0 + (($zncc - 0.40) / 0.15) * 20.0;
+        } elseif ($zncc >= 0.50) {
+            $conf = 65.0 + (($zncc - 0.50) / 0.20) * 20.0;
+        } elseif ($zncc >= 0.35) {
+            $conf = 45.0 + (($zncc - 0.35) / 0.15) * 20.0;
         } elseif ($zncc >= 0.20) {
-            $conf = 25.0 + (($zncc - 0.20) / 0.20) * 20.0;
+            $conf = 25.0 + (($zncc - 0.20) / 0.15) * 20.0;
         } else {
             $conf = max(0.0, ($zncc / 0.20) * 25.0);
         }
@@ -135,10 +154,10 @@ class FaceVerificationService
      *
      * @param User $user
      * @param string $newPhotoBytes
-     * @param float $minThreshold Ambang batas minimal kemiripan (default 60.0%)
+     * @param float $minThreshold Ambang batas minimal kemiripan (default 45.0%)
      * @return array ['verified' => bool, 'score' => float, 'message' => string, 'is_first' => bool]
      */
-    public static function verify(User $user, string $newPhotoBytes, float $minThreshold = 60.0): array
+    public static function verify(User $user, string $newPhotoBytes, float $minThreshold = 45.0): array
     {
         if (!$user->face_photo_path || !Storage::disk('public')->exists($user->face_photo_path)) {
             return [

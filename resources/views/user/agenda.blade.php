@@ -65,23 +65,15 @@
 
     <!-- Header -->
     <div class="flex items-center justify-between mb-3.5 sm:mb-5 pb-3 sm:pb-4 border-b border-gray-800">
-        <div class="flex items-center gap-2.5 sm:gap-3">
-            <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0" title="Kembali ke Beranda">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            @if(auth()->user()->face_photo_path)
-                <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-md flex-shrink-0">
-                    <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
-                </div>
-            @endif
-            <div>
+            <div class="min-w-0">
                 <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Agenda & Jadwal Presensi</h1>
-                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Kalender Upacara & Jam Masuk Dinas Kominfo Provsu</p>
+                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate">Kalender Upacara & Jam Masuk Dinas Kominfo Provsu</p>
             </div>
         </div>
-        <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-semibold" style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
-            WIB (UTC+7)
-        </span>
     </div>
 
     <!-- Reguler Weekly Schedule Overview -->
@@ -110,7 +102,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span>Target Peserta:</span>
-                        <span class="text-emerald-400 font-medium">Pegawai ASN & Pemagang</span>
+                        <span class="text-emerald-400 font-medium">Seluruh Personel Dinas</span>
                     </div>
                 </div>
             </div>
@@ -170,7 +162,7 @@
                     <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-semibold {{ $day->target_user === 'pegawai_saja' ? 'badge-target-pegawai' : 'badge-target-semua' }}"
                           style="background:{{ $day->target_user === 'pegawai_saja' ? '#1e293b' : '#064e3b' }};
                                  color:{{ $day->target_user === 'pegawai_saja' ? '#93c5fd' : '#6ee7b7' }};">
-                        {{ $day->target_user === 'pegawai_saja' ? 'Pegawai ASN Saja' : 'Semua User' }}
+                        {{ $day->target_user === 'pegawai_saja' ? 'Pegawai ASN Saja' : 'Semua Personel' }}
                     </span>
                     @if(\Carbon\Carbon::parse($day->tanggal)->isToday())
                         <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Hari Ini</span>

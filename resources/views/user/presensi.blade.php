@@ -728,32 +728,22 @@
 
         <!-- Top Bar Desktop/Tablet Header -->
         <header class="flex items-center justify-between mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-gray-800">
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <a href="{{ route('user.dashboard') }}"
-                   class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition hover:bg-white/10"
+                   class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition hover:bg-white/10 flex-shrink-0"
                    style="background:#111827;border:1px solid #1f2937;"
                    title="Kembali ke Beranda">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </a>
-                @if(auth()->user()->face_photo_path)
-                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-lg flex-shrink-0">
-                        <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
-                    </div>
-                @else
-                    <div class="header-user-avatar w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow-lg flex-shrink-0"
-                         style="background:linear-gradient(135deg,#0ea5e9,#06b6d4,#14b8a6);">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                    </div>
-                @endif
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
-                        <span class="header-role-badge text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
+                        <h1 class="font-bold text-sm sm:text-lg text-white leading-tight truncate">{{ auth()->user()->name }}</h1>
+                        <span class="header-role-badge text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold flex-shrink-0"
                               style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
                             {{ auth()->user()->tipe_user_label }}
                         </span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
+                    <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate">
                         @if(auth()->user()->isPegawai())
                             NIP: {{ auth()->user()->nip ?? '-' }}
                         @elseif(auth()->user()->isAhliBidang())
@@ -775,11 +765,6 @@
                         Sisa {{ $sisa ?? 0 }} Hari {{ auth()->user()->isAhliBidang() ? 'Kontrak' : 'Magang' }}
                     </span>
                 @endif
-                <div class="header-wib-badge flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
-                     style="background:#111827;border:1px solid #21262d;">
-                    <span class="w-2 h-2 rounded-full bg-green-400 pulse-green"></span>
-                    <span class="text-gray-300">WIB (UTC+7)</span>
-                </div>
             </div>
         </header>
 

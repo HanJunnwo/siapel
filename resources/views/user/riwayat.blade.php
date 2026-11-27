@@ -298,20 +298,15 @@
 
     <!-- ── 1. HEADER & USER INFO ────────────────────────────────────────── -->
     <div class="flex items-center justify-between pb-3 sm:pb-4 mb-3.5 sm:mb-5 border-b border-gray-800">
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <a href="{{ route('user.dashboard') }}"
                class="btn-page-action w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition flex-shrink-0"
                title="Kembali ke Beranda">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            @if($user->face_photo_path)
-                <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-cyan-500/40 shadow-md flex-shrink-0">
-                    <img src="{{ asset('storage/' . $user->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Profil" onerror="this.style.display='none'">
-                </div>
-            @endif
-            <div>
+            <div class="min-w-0">
                 <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Rincian Presensi</h1>
-                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
+                <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate">
                     {{ $user->name }} · {{ $user->tipe_user_label }}
                 </p>
             </div>

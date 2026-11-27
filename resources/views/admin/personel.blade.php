@@ -4,8 +4,69 @@
 @section('page-title', 'Data SDM')
 @section('page-subtitle', 'Manajemen data ASN, Pemagang, dan Tenaga Ahli Bidang Diskominfo Sumut')
 
+@push('styles')
+<style>
+    .sdm-tab-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sdm-tab-active {
+        background: rgba(6, 182, 212, 0.15) !important;
+        border-color: #22d3ee !important;
+        color: #67e8f9 !important;
+        box-shadow: 0 2px 10px rgba(6, 182, 212, 0.12) !important;
+        font-weight: 700 !important;
+    }
+    .sdm-tab-inactive {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
+        font-weight: 500 !important;
+    }
+    .sdm-tab-inactive:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* Light mode high-contrast overrides */
+    html.light .sdm-tab-active {
+        background: #e0f2fe !important;
+        border-color: #0284c7 !important;
+        color: #0369a1 !important;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15) !important;
+    }
+    html.light .sdm-tab-inactive {
+        background: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+        color: #64748b !important;
+    }
+    html.light .sdm-tab-inactive:hover {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    html.light .sdm-search-input {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        color: #0f172a !important;
+    }
+    html.light .sdm-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+    html.light .sdm-glass-card {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-3.5 sm:space-y-5" x-data="{
+    currentTipe: '{{ $currentTipe }}',
+    counts: {{ Js::from($counts) }},
+    search: '{{ addslashes(request('search', '')) }}',
+    isLoading: false,
     modalPhotoOpen: false,
     modalPhotoImg: '',
     modalPhotoName: '',
@@ -42,81 +103,195 @@
             email: p.email || ''
         };
         this.modalEditOpen = true;
+    },
+    async switchTab(tipe) {
+        if (this.currentTipe === tipe && !this.isLoading) return;
+        this.currentTipe = tipe;
+        const url = new URL('{{ route('admin.personel') }}', window.location.origin);
+        url.searchParams.set('tipe', tipe);
+        if (this.search && this.search.trim()) {
+            url.searchParams.set('search', this.search.trim());
+        }
+        await this.fetchData(url.toString(), true);
+    },
+    async performSearch() {
+        const url = new URL('{{ route('admin.personel') }}', window.location.origin);
+        url.searchParams.set('tipe', this.currentTipe);
+        if (this.search && this.search.trim()) {
+            url.searchParams.set('search', this.search.trim());
+        }
+        await this.fetchData(url.toString(), true);
+    },
+    async clearSearch() {
+        this.search = '';
+        const url = new URL('{{ route('admin.personel') }}', window.location.origin);
+        url.searchParams.set('tipe', this.currentTipe);
+        await this.fetchData(url.toString(), true);
+    },
+    async fetchData(targetUrl, pushState = true) {
+        this.isLoading = true;
+        try {
+            const res = await fetch(targetUrl, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-SDM-Fetch': '1'
+                }
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const html = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            const newContent = doc.getElementById('sdm-content-container');
+            const currentContainer = document.getElementById('sdm-content-container');
+            if (newContent && currentContainer) {
+                currentContainer.innerHTML = newContent.innerHTML;
+                if (window.Alpine) {
+                    window.Alpine.initTree(currentContainer);
+                }
+            }
+
+            // Sync counts
+            const metaEl = doc.getElementById('sdm-meta-counts');
+            if (metaEl && metaEl.dataset.counts) {
+                try {
+                    this.counts = JSON.parse(metaEl.dataset.counts);
+                } catch (e) {}
+            }
+
+            // Sync total SDM header
+            const newTotal = doc.getElementById('sdm-total-header');
+            const currentTotal = document.getElementById('sdm-total-header');
+            if (newTotal && currentTotal) {
+                currentTotal.innerHTML = newTotal.innerHTML;
+            }
+
+            if (pushState) {
+                window.history.pushState({ tipe: this.currentTipe, search: this.search }, '', targetUrl);
+            }
+        } catch (err) {
+            console.error('Gagal memuat data SDM:', err);
+            if (window.siapelToast) {
+                window.siapelToast('Gagal memuat data. Silakan coba lagi.', 'error');
+            }
+        } finally {
+            this.isLoading = false;
+        }
+    },
+    init() {
+        // Intercept pagination clicks inside container for anti-reload pagination
+        const container = document.getElementById('sdm-content-container');
+        if (container) {
+            container.addEventListener('click', (e) => {
+                const link = e.target.closest('a');
+                if (!link) return;
+                if (link.closest('nav') || link.href.includes('page=')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.fetchData(link.href, true);
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
+
+        // Handle browser Back / Forward buttons without reload
+        window.addEventListener('popstate', (e) => {
+            const params = new URLSearchParams(window.location.search);
+            const tipe = params.get('tipe') || 'pegawai';
+            const search = params.get('search') || '';
+            this.currentTipe = tipe;
+            this.search = search;
+            this.fetchData(window.location.href, false);
+        });
     }
 }">
+
+    <!-- Hidden Meta Counts for Anti-Reload Synchronization -->
+    <div id="sdm-meta-counts" data-counts="{{ json_encode($counts) }}" class="hidden"></div>
 
     <!-- Header (Clean, Pure Enterprise Info) -->
     <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
             <h2 class="text-xs sm:text-base font-bold text-white truncate">Daftar SDM Dinas</h2>
-            <p class="text-[10px] sm:text-xs text-slate-400 truncate">Total: {{ $counts['total'] }} SDM terdaftar</p>
+            <p id="sdm-total-header" class="text-[10px] sm:text-xs text-slate-400 truncate">
+                Total: <span x-text="counts.total">{{ $counts['total'] }}</span> SDM terdaftar
+            </p>
         </div>
     </div>
 
-    <!-- 3 Sub-Selection Tabs: ASN, Pemagang, Ahli Bidang (Equal Symmetrical Grid, Mobile-Friendly) -->
+    <!-- 3 Sub-Selection Tabs: ASN, Pemagang, Ahli Bidang (Symmetrical Grid, Clean Typography, Zero Circles) -->
     <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
         <!-- Tab 1: Pegawai ASN -->
         <a href="{{ route('admin.personel', ['tipe' => 'pegawai', 'search' => request('search')]) }}"
-           class="p-2 sm:p-3 rounded-xl sm:rounded-2xl border transition-all text-center flex items-center justify-center gap-1.5 sm:gap-2 {{ $currentTipe === 'pegawai' ? 'bg-sky-500/15 border-sky-400 text-sky-300 shadow-md shadow-sky-500/10' : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white' }}">
-            <span class="text-xs sm:text-sm font-bold truncate">ASN</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shrink-0 {{ $currentTipe === 'pegawai' ? 'bg-sky-400/20 text-sky-300 border border-sky-400/30' : 'bg-white/10 text-slate-400' }}">
-                {{ $counts['pegawai'] }}
-            </span>
+           @click.prevent="switchTab('pegawai')"
+           :class="currentTipe === 'pegawai' ? 'sdm-tab-active' : 'sdm-tab-inactive'"
+           class="sdm-tab-btn py-2.5 sm:py-3 px-1 sm:px-3 rounded-xl sm:rounded-2xl border text-center flex items-center justify-center gap-1 sm:gap-1.5 select-none cursor-pointer">
+            <span class="text-[11px] sm:text-xs md:text-sm font-bold truncate">ASN</span>
+            <span class="text-[10px] sm:text-xs md:text-sm font-medium opacity-75 shrink-0" x-text="'(' + counts.pegawai + ')'">({{ $counts['pegawai'] }})</span>
         </a>
 
         <!-- Tab 2: Pemagang -->
         <a href="{{ route('admin.personel', ['tipe' => 'pemagang', 'search' => request('search')]) }}"
-           class="p-2 sm:p-3 rounded-xl sm:rounded-2xl border transition-all text-center flex items-center justify-center gap-1.5 sm:gap-2 {{ $currentTipe === 'pemagang' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300 shadow-md shadow-emerald-500/10' : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white' }}">
-            <span class="text-xs sm:text-sm font-bold truncate">Pemagang</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shrink-0 {{ $currentTipe === 'pemagang' ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30' : 'bg-white/10 text-slate-400' }}">
-                {{ $counts['pemagang'] }}
-            </span>
+           @click.prevent="switchTab('pemagang')"
+           :class="currentTipe === 'pemagang' ? 'sdm-tab-active' : 'sdm-tab-inactive'"
+           class="sdm-tab-btn py-2.5 sm:py-3 px-1 sm:px-3 rounded-xl sm:rounded-2xl border text-center flex items-center justify-center gap-1 sm:gap-1.5 select-none cursor-pointer">
+            <span class="text-[11px] sm:text-xs md:text-sm font-bold truncate">Pemagang</span>
+            <span class="text-[10px] sm:text-xs md:text-sm font-medium opacity-75 shrink-0" x-text="'(' + counts.pemagang + ')'">({{ $counts['pemagang'] }})</span>
         </a>
 
         <!-- Tab 3: Ahli Bidang -->
         <a href="{{ route('admin.personel', ['tipe' => 'ahli_bidang', 'search' => request('search')]) }}"
-           class="p-2 sm:p-3 rounded-xl sm:rounded-2xl border transition-all text-center flex items-center justify-center gap-1.5 sm:gap-2 {{ $currentTipe === 'ahli_bidang' ? 'bg-indigo-500/15 border-indigo-400 text-indigo-300 shadow-md shadow-indigo-500/10' : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white' }}">
-            <span class="text-xs sm:text-sm font-bold truncate">Ahli Bidang</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shrink-0 {{ $currentTipe === 'ahli_bidang' ? 'bg-indigo-400/20 text-indigo-300 border border-indigo-400/30' : 'bg-white/10 text-slate-400' }}">
-                {{ $counts['ahli_bidang'] }}
-            </span>
+           @click.prevent="switchTab('ahli_bidang')"
+           :class="currentTipe === 'ahli_bidang' ? 'sdm-tab-active' : 'sdm-tab-inactive'"
+           class="sdm-tab-btn py-2.5 sm:py-3 px-1 sm:px-3 rounded-xl sm:rounded-2xl border text-center flex items-center justify-center gap-1 sm:gap-1.5 select-none cursor-pointer">
+            <span class="text-[11px] sm:text-xs md:text-sm font-bold truncate">Ahli Bidang</span>
+            <span class="text-[10px] sm:text-xs md:text-sm font-medium opacity-75 shrink-0" x-text="'(' + counts.ahli_bidang + ')'">({{ $counts['ahli_bidang'] }})</span>
         </a>
     </div>
 
-    <!-- Search & Filter Card -->
-    <div class="rounded-xl sm:rounded-2xl border border-white/10 p-2.5 sm:p-3.5 shadow-xl" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-        <form method="GET" action="{{ route('admin.personel') }}" class="flex gap-2">
-            <input type="hidden" name="tipe" value="{{ $currentTipe }}">
+    <!-- Search & Filter Card (Anti-Reload Form) -->
+    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-2.5 sm:p-3.5 shadow-xl sdm-glass-card" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+        <form method="GET" action="{{ route('admin.personel') }}" @submit.prevent="performSearch()" class="flex gap-2">
+            <input type="hidden" name="tipe" :value="currentTipe">
             <div class="relative flex-1">
                 <input
                     type="text"
                     name="search"
-                    value="{{ request('search') }}"
+                    x-model="search"
                     placeholder="Cari nama, NIP / NIM / No. Kontrak, bidang..."
-                    class="w-full pl-9 pr-3.5 py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                    class="sdm-search-input w-full pl-9 pr-3.5 py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
                 >
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
-            <button type="submit" class="px-4 py-2 rounded-lg sm:rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shadow-md shadow-cyan-500/15 shrink-0">
-                Cari
+            <button type="submit" class="px-4 py-2 rounded-lg sm:rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition-all shadow-md shadow-cyan-500/15 shrink-0 cursor-pointer flex items-center gap-1.5">
+                <span x-show="!isLoading">Cari</span>
+                <span x-show="isLoading" class="inline-block w-3.5 h-3.5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
             </button>
-            @if(request()->filled('search'))
-                <a href="{{ route('admin.personel', ['tipe' => $currentTipe]) }}" class="px-2.5 py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0" title="Reset Pencarian">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </a>
-            @endif
+            <button
+                type="button"
+                x-show="search.length > 0"
+                @click="clearSearch()"
+                class="px-2.5 py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0 cursor-pointer"
+                title="Reset Pencarian"
+            >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </form>
     </div>
 
-    <!-- Container Card (Responsive Dual View) -->
-    <div class="rounded-xl sm:rounded-2xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+    <!-- Container Card (Responsive Dual View with Anti-Reload Transition) -->
+    <div id="sdm-content-container"
+         :class="{ 'opacity-60 pointer-events-none transition-opacity duration-150': isLoading }"
+         class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden sdm-glass-card"
+         style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);"
+         data-turbo="false">
         @if($personel->isEmpty())
-            <div class="p-8 sm:p-12 text-center">
-                <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-3 text-slate-500">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                </div>
-                <h3 class="text-sm font-bold text-white">Tidak ada data SDM ditemukan</h3>
-                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+            <div class="text-center py-12 sm:py-16 text-slate-500">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2.5 sm:mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <p class="text-sm sm:text-base font-semibold text-white">Tidak Ada Data SDM Ditemukan</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                     @if(request()->filled('search'))
                         Tidak ada SDM {{ $currentTipe === 'pegawai' ? 'ASN' : ($currentTipe === 'ahli_bidang' ? 'Ahli Bidang' : 'Pemagang') }} yang cocok dengan pencarian "{{ request('search') }}".
                     @else

@@ -314,10 +314,10 @@ class UserController extends Controller
             ->get();
 
         // ── Notifikasi Mengambang / Gate Pengumuman Hari Penting ──
-        // Syarat: Jika pemagang belum mulai masa magang atau sudah selesai, jangan tampilkan pengumuman sama sekali
+        // Syarat: Jika pemagang / tenaga ahli belum mulai kontrak atau sudah selesai, jangan tampilkan pengumuman
         $floatingNotices = collect();
         $isMagangEligible = true;
-        if ($user->isPemagang() && ($user->isMagangBelumMulai() || $user->isMagangSelesai())) {
+        if ($user->hasContractPeriod() && ($user->isMagangBelumMulai() || $user->isMagangSelesai())) {
             $isMagangEligible = false;
         }
 
@@ -335,8 +335,8 @@ class UserController extends Controller
                     $hpDate = Carbon::parse($hp->tanggal, 'Asia/Jakarta')->startOfDay();
                     $diffDays = $today->diffInDays($hpDate, false);
 
-                    // Cek tanggal acara terhadap rentang magang
-                    if ($user->isPemagang()) {
+                    // Cek tanggal acara terhadap rentang kontrak / magang
+                    if ($user->hasContractPeriod()) {
                         if ($user->tanggal_mulai_magang && $hpDate->lt($user->tanggal_mulai_magang->startOfDay())) {
                             return false;
                         }

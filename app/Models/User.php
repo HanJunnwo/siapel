@@ -16,7 +16,10 @@ class User extends Authenticatable
         'email',
         'nip',
         'nim_nisn',
+        'nomor_kontrak',
+        'posisi_ahli',
         'asal_sekolah',
+        'instansi_asal',
         'bidang',
         'role',
         'tipe_user',
@@ -62,6 +65,36 @@ class User extends Authenticatable
         return $this->tipe_user === 'pemagang';
     }
 
+    public function isAhliBidang(): bool
+    {
+        return $this->tipe_user === 'ahli_bidang';
+    }
+
+    public function hasContractPeriod(): bool
+    {
+        return in_array($this->tipe_user, ['pemagang', 'ahli_bidang']);
+    }
+
+    public function getTipeUserLabelAttribute(): string
+    {
+        return match($this->tipe_user) {
+            'pegawai'     => 'Pegawai ASN',
+            'pemagang'    => 'Pemagang',
+            'ahli_bidang' => 'Ahli Bidang',
+            default       => ucfirst($this->tipe_user ?? 'User'),
+        };
+    }
+
+    public function getIdentifierAttribute(): ?string
+    {
+        return match($this->tipe_user) {
+            'pegawai'     => $this->nip,
+            'pemagang'    => $this->nim_nisn,
+            'ahli_bidang' => $this->nomor_kontrak ?? $this->nim_nisn,
+            default       => $this->nip ?? $this->nim_nisn ?? '-',
+        };
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -73,33 +106,33 @@ class User extends Authenticatable
     }
 
     /**
-     * Cek apakah masa magang belum dimulai (tanggal mulai di masa depan).
+     * Cek apakah masa magang / kontrak belum dimulai (tanggal mulai di masa depan).
      */
     public function isMagangBelumMulai(): bool
     {
-        if (!$this->isPemagang() || !$this->tanggal_mulai_magang) {
+        if (!$this->hasContractPeriod() || !$this->tanggal_mulai_magang) {
             return false;
         }
         return $this->tanggal_mulai_magang->gt(Carbon::today('Asia/Jakarta'));
     }
 
     /**
-     * Cek apakah masa magang sudah selesai.
+     * Cek apakah masa magang / kontrak sudah selesai.
      */
     public function isMagangSelesai(): bool
     {
-        if (!$this->isPemagang() || !$this->tanggal_selesai_magang) {
+        if (!$this->hasContractPeriod() || !$this->tanggal_selesai_magang) {
             return false;
         }
         return $this->tanggal_selesai_magang->lt(Carbon::today('Asia/Jakarta'));
     }
 
     /**
-     * Cek apakah masa magang sedang aktif berjalan hari ini.
+     * Cek apakah masa magang / kontrak sedang aktif berjalan hari ini.
      */
     public function isMagangAktif(): bool
     {
-        if (!$this->isPemagang()) {
+        if (!$this->hasContractPeriod()) {
             return true;
         }
         $today = Carbon::today('Asia/Jakarta');
@@ -113,11 +146,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Hitung sisa hari magang (hari kalender).
+     * Hitung sisa hari magang / masa kontrak (hari kalender).
      */
     public function sisaHariMagang(): ?int
     {
-        if (!$this->isPemagang() || !$this->tanggal_selesai_magang) {
+        if (!$this->hasContractPeriod() || !$this->tanggal_selesai_magang) {
             return null;
         }
 

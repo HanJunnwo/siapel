@@ -30,6 +30,7 @@ class AdminController extends Controller
             'harian_today'    => Attendance::whereDate('tanggal', $today)->where('jenis', 'harian')->count(),
             'total_pegawai'   => User::where('tipe_user', 'pegawai')->count(),
             'total_pemagang'  => User::where('tipe_user', 'pemagang')->count(),
+            'total_ahli_bidang' => User::where('tipe_user', 'ahli_bidang')->count(),
         ];
 
         // 10 Absensi terbaru hari ini
@@ -79,6 +80,8 @@ class AdminController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('nip', 'like', "%{$search}%")
                   ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
                   ->orWhere('bidang', 'like', "%{$search}%");
             });
         }
@@ -100,14 +103,17 @@ class AdminController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('nip', 'like', "%{$search}%")
                   ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
                   ->orWhere('bidang', 'like', "%{$search}%");
             });
         }
 
         $counts = [
-            'total'    => (clone $countQuery)->count(),
-            'pegawai'  => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pegawai'))->count(),
-            'pemagang' => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pemagang'))->count(),
+            'total'       => (clone $countQuery)->count(),
+            'pegawai'     => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pegawai'))->count(),
+            'pemagang'    => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pemagang'))->count(),
+            'ahli_bidang' => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'ahli_bidang'))->count(),
         ];
 
         $attendances = $query->paginate(15)->withQueryString();
@@ -129,118 +135,279 @@ class AdminController extends Controller
     }
 
     /**
-     * Monitoring Pemagang Aktif.
+     * Unified Manajemen Personel (ASN, Pemagang, Ahli Bidang).
      */
-    public function pemagang(Request $request)
+    public function personel(Request $request)
     {
-        $query = User::where('tipe_user', 'pemagang')
-            ->withCount('attendances')
-            ->orderBy('tanggal_selesai_magang', 'asc');
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('nim_nisn', 'like', "%{$search}%")
-                  ->orWhere('asal_sekolah', 'like', "%{$search}%")
-                  ->orWhere('bidang', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
+        $currentTipe = $request->get('tipe', 'pegawai');
+        if (!in_array($currentTipe, ['pegawai', 'pemagang', 'ahli_bidang'])) {
+            $currentTipe = 'pegawai';
         }
 
-        $pemagang = $query->paginate(15)->withQueryString();
+        // Query base untuk tab aktif
+        $query = User::where('tipe_user', $currentTipe)
+            ->withCount('attendances');
 
-        return view('admin.pemagang', compact('pemagang'));
-    }
+        if ($currentTipe === 'pegawai') {
+            $query->orderBy('name', 'asc');
+        } else {
+            $query->orderBy('tanggal_selesai_magang', 'asc');
+        }
 
-    /**
-     * Monitoring Pegawai ASN Aktif.
-     */
-    public function pegawai(Request $request)
-    {
-        $query = User::where('tipe_user', 'pegawai')
-            ->withCount('attendances')
-            ->orderBy('name', 'asc');
-
+        // Search Filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('nip', 'like', "%{$search}%")
+                  ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
                   ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                  ->orWhere('instansi_asal', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
-        $pegawai = $query->paginate(15)->withQueryString();
+        $personel = $query->paginate(15)->withQueryString();
 
-        return view('admin.pegawai', compact('pegawai'));
+        // Hitung total masing-masing kategori
+        $counts = [
+            'pegawai'     => User::where('tipe_user', 'pegawai')->count(),
+            'pemagang'    => User::where('tipe_user', 'pemagang')->count(),
+            'ahli_bidang' => User::where('tipe_user', 'ahli_bidang')->count(),
+            'total'       => User::whereIn('tipe_user', ['pegawai', 'pemagang', 'ahli_bidang'])->count(),
+        ];
+
+        return view('admin.personel', compact('personel', 'currentTipe', 'counts'));
     }
 
     /**
-     * Hapus manual user pemagang beserta seluruh foto dan riwayat absensinya.
+     * Tambah Personel baru dari Admin.
+     */
+    public function storePersonel(Request $request)
+    {
+        $tipe = $request->input('tipe_user', 'pegawai');
+
+        if ($tipe === 'pegawai') {
+            $validated = $request->validate([
+                'name'     => 'required|string|max:255',
+                'nip'      => 'required|string|max:50|unique:users,nip',
+                'email'    => 'nullable|email|max:255|unique:users,email',
+                'bidang'   => 'required|string|max:255',
+                'password' => 'required|string|min:6',
+            ], [
+                'nip.unique' => 'NIP ini telah terdaftar.',
+            ]);
+
+            User::create([
+                'name'      => $validated['name'],
+                'nip'       => $validated['nip'],
+                'email'     => $validated['email'] ?? null,
+                'bidang'    => $validated['bidang'],
+                'password'  => Hash::make($validated['password']),
+                'role'      => 'user',
+                'tipe_user' => 'pegawai',
+            ]);
+
+            return redirect()->route('admin.personel', ['tipe' => 'pegawai'])
+                ->with('success', "Pegawai ASN {$validated['name']} berhasil ditambahkan.");
+        } elseif ($tipe === 'pemagang') {
+            $validated = $request->validate([
+                'name'                   => 'required|string|max:255',
+                'nim_nisn'               => 'required|string|max:50',
+                'asal_sekolah'           => 'required|string|max:255',
+                'bidang'                 => 'required|string|max:255',
+                'tanggal_mulai_magang'   => 'required|date',
+                'tanggal_selesai_magang' => 'required|date|after:tanggal_mulai_magang',
+                'email'                  => 'nullable|email|max:255|unique:users,email',
+                'password'               => 'required|string|min:6',
+            ]);
+
+            User::create([
+                'name'                   => $validated['name'],
+                'nim_nisn'               => $validated['nim_nisn'],
+                'asal_sekolah'           => $validated['asal_sekolah'],
+                'bidang'                 => $validated['bidang'],
+                'tanggal_mulai_magang'   => $validated['tanggal_mulai_magang'],
+                'tanggal_selesai_magang' => $validated['tanggal_selesai_magang'],
+                'email'                  => $validated['email'] ?? null,
+                'password'               => Hash::make($validated['password']),
+                'role'                   => 'user',
+                'tipe_user'              => 'pemagang',
+            ]);
+
+            return redirect()->route('admin.personel', ['tipe' => 'pemagang'])
+                ->with('success', "Pemagang {$validated['name']} berhasil ditambahkan.");
+        } else { // ahli_bidang
+            $validated = $request->validate([
+                'name'                   => 'required|string|max:255',
+                'nomor_kontrak'          => 'required|string|max:50|unique:users,nomor_kontrak',
+                'posisi_ahli'            => 'required|string|max:100',
+                'bidang'                 => 'required|string|max:255',
+                'instansi_asal'          => 'nullable|string|max:255',
+                'tanggal_mulai_magang'   => 'required|date',
+                'tanggal_selesai_magang' => 'required|date|after:tanggal_mulai_magang',
+                'email'                  => 'nullable|email|max:255|unique:users,email',
+                'password'               => 'required|string|min:6',
+            ], [
+                'nomor_kontrak.unique' => 'Nomor kontrak / ID tenaga ahli ini telah terdaftar.',
+            ]);
+
+            User::create([
+                'name'                   => $validated['name'],
+                'nomor_kontrak'          => $validated['nomor_kontrak'],
+                'nim_nisn'               => $validated['nomor_kontrak'],
+                'posisi_ahli'            => $validated['posisi_ahli'],
+                'bidang'                 => $validated['bidang'],
+                'instansi_asal'          => $validated['instansi_asal'] ?? null,
+                'asal_sekolah'           => $validated['instansi_asal'] ?? null,
+                'tanggal_mulai_magang'   => $validated['tanggal_mulai_magang'],
+                'tanggal_selesai_magang' => $validated['tanggal_selesai_magang'],
+                'email'                  => $validated['email'] ?? null,
+                'password'               => Hash::make($validated['password']),
+                'role'                   => 'user',
+                'tipe_user'              => 'ahli_bidang',
+            ]);
+
+            return redirect()->route('admin.personel', ['tipe' => 'ahli_bidang'])
+                ->with('success', "Tenaga Ahli {$validated['name']} ({$validated['posisi_ahli']}) berhasil ditambahkan.");
+        }
+    }
+
+    /**
+     * Update data Personel dari Admin.
+     */
+    public function updatePersonel(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $rules = [
+            'name'   => 'required|string|max:255',
+            'bidang' => 'required|string|max:255',
+            'email'  => 'nullable|email|max:255|unique:users,email,' . $user->id,
+        ];
+
+        if ($user->isPegawai()) {
+            $rules['nip'] = 'required|string|max:50|unique:users,nip,' . $user->id;
+        } elseif ($user->isPemagang()) {
+            $rules['nim_nisn']               = 'required|string|max:50';
+            $rules['asal_sekolah']           = 'required|string|max:255';
+            $rules['tanggal_mulai_magang']   = 'required|date';
+            $rules['tanggal_selesai_magang'] = 'required|date|after:tanggal_mulai_magang';
+        } else { // ahli_bidang
+            $rules['nomor_kontrak']          = 'required|string|max:50|unique:users,nomor_kontrak,' . $user->id;
+            $rules['posisi_ahli']            = 'required|string|max:100';
+            $rules['instansi_asal']          = 'nullable|string|max:255';
+            $rules['tanggal_mulai_magang']   = 'required|date';
+            $rules['tanggal_selesai_magang'] = 'required|date|after:tanggal_mulai_magang';
+        }
+
+        if ($request->filled('password')) {
+            $rules['password'] = 'string|min:6';
+        }
+
+        $validated = $request->validate($rules);
+
+        $updateData = [
+            'name'   => $validated['name'],
+            'bidang' => $validated['bidang'],
+            'email'  => $validated['email'] ?? null,
+        ];
+
+        if ($user->isPegawai()) {
+            $updateData['nip'] = $validated['nip'];
+        } elseif ($user->isPemagang()) {
+            $updateData['nim_nisn']               = $validated['nim_nisn'];
+            $updateData['asal_sekolah']           = $validated['asal_sekolah'];
+            $updateData['tanggal_mulai_magang']   = $validated['tanggal_mulai_magang'];
+            $updateData['tanggal_selesai_magang'] = $validated['tanggal_selesai_magang'];
+        } else {
+            $updateData['nomor_kontrak']          = $validated['nomor_kontrak'];
+            $updateData['nim_nisn']               = $validated['nomor_kontrak'];
+            $updateData['posisi_ahli']            = $validated['posisi_ahli'];
+            $updateData['instansi_asal']          = $validated['instansi_asal'] ?? null;
+            $updateData['asal_sekolah']           = $validated['instansi_asal'] ?? null;
+            $updateData['tanggal_mulai_magang']   = $validated['tanggal_mulai_magang'];
+            $updateData['tanggal_selesai_magang'] = $validated['tanggal_selesai_magang'];
+        }
+
+        if ($request->filled('password')) {
+            $updateData['password'] = Hash::make($request->password);
+        }
+
+        $user->update($updateData);
+
+        return redirect()->route('admin.personel', ['tipe' => $user->tipe_user])
+            ->with('success', "Data {$user->name} berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus Personel dan seluruh file terkait.
+     */
+    public function deletePersonel($id)
+    {
+        $user = User::findOrFail($id);
+        if ($user->isAdmin()) {
+            return back()->with('error', 'Akun Administrator tidak dapat dihapus.');
+        }
+
+        $tipe = $user->tipe_user;
+        $nama = $user->name;
+
+        // Hapus foto biometrik wajah
+        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
+            Storage::disk('public')->delete($user->face_photo_path);
+        }
+        Storage::disk('public')->deleteDirectory('faces/' . $user->id);
+
+        // Hapus foto absensi
+        $attendances = $user->attendances()->whereNotNull('foto_path')->get();
+        foreach ($attendances as $att) {
+            if (Storage::disk('public')->exists($att->foto_path)) {
+                Storage::disk('public')->delete($att->foto_path);
+            }
+        }
+        Storage::disk('public')->deleteDirectory('absensi/' . $user->id);
+
+        $user->attendances()->delete();
+        $user->delete();
+
+        return redirect()->route('admin.personel', ['tipe' => $tipe])
+            ->with('success', "Data {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * Monitoring Pemagang Aktif (Redirect to unified Personel).
+     */
+    public function pemagang(Request $request)
+    {
+        return redirect()->route('admin.personel', array_merge($request->query(), ['tipe' => 'pemagang']));
+    }
+
+    /**
+     * Monitoring Pegawai ASN Aktif (Redirect to unified Personel).
+     */
+    public function pegawai(Request $request)
+    {
+        return redirect()->route('admin.personel', array_merge($request->query(), ['tipe' => 'pegawai']));
+    }
+
+    /**
+     * Hapus manual user pemagang (Redirects to deletePersonel).
      */
     public function deletePemagang($id)
     {
-        $user = User::findOrFail($id);
-        if (!$user->isPemagang()) {
-            return back()->with('error', 'Hanya data pemagang yang dapat dihapus dari menu ini.');
-        }
-
-        // Hapus foto wajah registrasi jika ada
-        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
-            Storage::disk('public')->delete($user->face_photo_path);
-        }
-
-        // Hapus foto absensi dari storage
-        $attendances = $user->attendances()->whereNotNull('foto_path')->get();
-        foreach ($attendances as $att) {
-            if (Storage::disk('public')->exists($att->foto_path)) {
-                Storage::disk('public')->delete($att->foto_path);
-            }
-        }
-
-        $folder = "absensi/{$user->id}";
-        if (Storage::disk('public')->exists($folder)) {
-            Storage::disk('public')->deleteDirectory($folder);
-        }
-
-        $nama = $user->name;
-        $user->delete();
-
-        return back()->with('success', "Data pemagang {$nama} beserta seluruh riwayat dan foto absensinya berhasil dihapus.");
+        return $this->deletePersonel($id);
     }
 
     /**
-     * Hapus manual user pegawai beserta seluruh foto dan riwayat absensinya.
+     * Hapus manual user pegawai (Redirects to deletePersonel).
      */
     public function deletePegawai($id)
     {
-        $user = User::findOrFail($id);
-        if (!$user->isPegawai()) {
-            return back()->with('error', 'Hanya data pegawai ASN yang dapat dihapus dari menu ini.');
-        }
-
-        if ($user->face_photo_path && Storage::disk('public')->exists($user->face_photo_path)) {
-            Storage::disk('public')->delete($user->face_photo_path);
-        }
-
-        $attendances = $user->attendances()->whereNotNull('foto_path')->get();
-        foreach ($attendances as $att) {
-            if (Storage::disk('public')->exists($att->foto_path)) {
-                Storage::disk('public')->delete($att->foto_path);
-            }
-        }
-
-        $folder = "absensi/{$user->id}";
-        if (Storage::disk('public')->exists($folder)) {
-            Storage::disk('public')->deleteDirectory($folder);
-        }
-
-        $nama = $user->name;
-        $user->delete();
-
-        return back()->with('success', "Data pegawai {$nama} berhasil dihapus.");
+        return $this->deletePersonel($id);
     }
 
     /**

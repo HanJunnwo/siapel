@@ -48,25 +48,34 @@ class AttendanceController extends Controller
         $dayOfWeek   = $now->dayOfWeekIso; // 1=Senin … 7=Minggu
 
         // ── 1. Validasi Hak Akses Role ──────────────────────────────────────
-        if ($request->jenis === 'harian' && $user->isPegawai()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Pegawai ASN tidak memiliki akses absen harian. Absensi harian ASN dikelola secara terpisah.',
-            ], 403);
+        if ($request->jenis === 'harian') {
+            if ($user->isPegawai()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pegawai ASN tidak memiliki akses absen harian. Absensi harian ASN dikelola secara terpisah.',
+                ], 403);
+            }
+            if ($user->isAhliBidang()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tenaga Ahli Bidang hanya diwajibkan mengikuti presensi upacara / apel hari penting kedinasan.',
+                ], 403);
+            }
         }
 
-        // ── 1b. Validasi Periode Magang Pemagang ────────────────────────────
-        if ($user->isPemagang()) {
+        // ── 1b. Validasi Periode Magang / Masa Kontrak ─────────────────────
+        if ($user->hasContractPeriod()) {
+            $label = $user->isAhliBidang() ? 'Masa kontrak kerja' : 'Masa magang';
             if ($request->jenis !== 'hari_penting' && $user->isMagangBelumMulai()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Masa magang Anda baru akan dimulai pada tanggal ' . $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') . '. Anda belum dapat melakukan absensi ini.',
+                    'message' => "{$label} Anda baru akan dimulai pada tanggal " . $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') . '. Anda belum dapat melakukan absensi ini.',
                 ], 422);
             }
             if ($user->isMagangSelesai()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Masa magang Anda telah berakhir pada tanggal ' . $user->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') . '.',
+                    'message' => "{$label} Anda telah berakhir pada tanggal " . $user->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') . '.',
                 ], 422);
             }
         }

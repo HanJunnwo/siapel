@@ -22,8 +22,9 @@ Route::middleware(['guest', 'cleanup.interns'])->group(function () {
     Route::get('/login',               [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',              [AuthController::class, 'login']);
     Route::get('/register',            [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register/pegawai',   [AuthController::class, 'registerPegawai'])->name('register.pegawai');
-    Route::post('/register/pemagang',  [AuthController::class, 'registerPemagang'])->name('register.pemagang');
+    Route::post('/register/pegawai',       [AuthController::class, 'registerPegawai'])->name('register.pegawai');
+    Route::post('/register/pemagang',      [AuthController::class, 'registerPemagang'])->name('register.pemagang');
+    Route::post('/register/ahli-bidang',   [AuthController::class, 'registerAhliBidang'])->name('register.ahli-bidang');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
@@ -47,6 +48,12 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::get('/rekap',              [AdminController::class, 'rekap'])->name('rekap');
     Route::get('/rekap/export',       [AdminController::class, 'exportRekap'])->name('rekap.export');
     Route::delete('/rekap/{id}',      [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
+
+    // Unified Personel Management (ASN, Pemagang, Ahli Bidang)
+    Route::get('/personel',           [AdminController::class, 'personel'])->name('personel');
+    Route::post('/personel',          [AdminController::class, 'storePersonel'])->name('personel.store');
+    Route::put('/personel/{id}',      [AdminController::class, 'updatePersonel'])->name('personel.update');
+    Route::delete('/personel/{id}',   [AdminController::class, 'deletePersonel'])->name('personel.delete');
 
     Route::get('/pemagang',           [AdminController::class, 'pemagang'])->name('pemagang');
     Route::delete('/pemagang/{id}',   [AdminController::class, 'deletePemagang'])->name('pemagang.delete');

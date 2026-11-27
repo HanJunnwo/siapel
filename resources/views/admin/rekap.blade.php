@@ -38,12 +38,12 @@
             </div>
         </div>
 
-        <!-- Quick Role Switcher Tabs (Symmetrical 3-Column Equal Grid) -->
+        <!-- Quick Role Switcher Tabs (Symmetrical 4-Column Equal Grid) -->
         <div class="pt-2 border-t border-white/5">
             @php
                 $currentQuery = request()->except(['page', 'tipe_user']);
             @endphp
-            <div class="grid grid-cols-3 gap-1.5 w-full">
+            <div class="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                 <!-- Semua Peserta Tab -->
                 <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => ''])) }}"
                    class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ !request('tipe_user') ? 'bg-cyan-400 text-slate-900 shadow-md shadow-cyan-400/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10' }}">
@@ -53,9 +53,9 @@
 
                 <!-- Pegawai ASN Tab -->
                 <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'pegawai'])) }}"
-                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'pegawai' ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25 ring-1 ring-indigo-400/50' : 'bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20' }}">
+                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'pegawai' ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25 ring-1 ring-sky-400/50' : 'bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 border border-sky-500/20' }}">
                     <span>ASN</span>
-                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'pegawai' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300' }}">{{ $counts['pegawai'] }}</span>
+                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'pegawai' ? 'bg-white/20 text-white' : 'bg-sky-500/20 text-sky-300' }}">{{ $counts['pegawai'] }}</span>
                 </a>
 
                 <!-- Pemagang Tab -->
@@ -63,6 +63,13 @@
                    class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'pemagang' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 ring-1 ring-emerald-400/50' : 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/20' }}">
                     <span>Magang</span>
                     <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'pemagang' ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-300' }}">{{ $counts['pemagang'] }}</span>
+                </a>
+
+                <!-- Ahli Bidang Tab -->
+                <a href="{{ route('admin.rekap', array_merge($currentQuery, ['tipe_user' => 'ahli_bidang'])) }}"
+                   class="py-1.5 px-1 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 text-center shrink-0 whitespace-nowrap {{ request('tipe_user') === 'ahli_bidang' ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25 ring-1 ring-indigo-400/50' : 'bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20' }}">
+                    <span>Ahli</span>
+                    <span class="px-1 py-0.2 rounded text-[9px] font-black {{ request('tipe_user') === 'ahli_bidang' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300' }}">{{ $counts['ahli_bidang'] }}</span>
                 </a>
             </div>
         </div>
@@ -110,6 +117,7 @@
                         <option value="">Semua Peserta</option>
                         <option value="pegawai" {{ request('tipe_user') === 'pegawai' ? 'selected' : '' }}>Pegawai ASN</option>
                         <option value="pemagang" {{ request('tipe_user') === 'pemagang' ? 'selected' : '' }}>Pemagang</option>
+                        <option value="ahli_bidang" {{ request('tipe_user') === 'ahli_bidang' ? 'selected' : '' }}>Ahli Bidang</option>
                     </select>
                 </div>
             </div>
@@ -186,22 +194,35 @@
                                 @endswitch
                             </div>
 
-                            <!-- Pembeda Peran Tegas: ASN vs Pemagang (Strict single line, never wraps) -->
+                            <!-- Pembeda Peran Tegas: ASN vs Pemagang vs Ahli Bidang (Strict single line, never wraps) -->
                             <div class="flex items-center gap-1.5 mt-1 shrink-0 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : ($att->user?->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }}">
                                     @if($att->user?->isPegawai())
                                         ASN
+                                    @elseif($att->user?->isAhliBidang())
+                                        Ahli
                                     @else
                                         Magang
                                     @endif
                                 </span>
-                                <span class="text-[10px] font-mono font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'text-cyan-300' : 'text-slate-300' }}">
-                                    {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                <span class="text-[10px] font-mono font-bold shrink-0 whitespace-nowrap {{ $att->user?->isPegawai() ? 'text-sky-300' : ($att->user?->isAhliBidang() ? 'text-indigo-300' : 'text-slate-300') }}">
+                                    @if($att->user?->isPegawai())
+                                        NIP: {{ $att->user->nip ?? '-' }}
+                                    @elseif($att->user?->isAhliBidang())
+                                        Kontrak: {{ $att->user->nomor_kontrak ?? $att->user->nim_nisn ?? '-' }}
+                                    @else
+                                        NIM: {{ $att->user->nim_nisn ?? '-' }}
+                                    @endif
                                 </span>
                             </div>
 
                             <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">
-                                {{ $att->user?->isPemagang() && $att->user->asal_sekolah ? $att->user->asal_sekolah . ' · ' : '' }}{{ $att->user->bidang ?? 'Dinas Kominfo Sumut' }}
+                                @if($att->user?->isAhliBidang() && $att->user->posisi_ahli)
+                                    <span class="text-indigo-400 font-medium">{{ $att->user->posisi_ahli }} · </span>
+                                @elseif($att->user?->isPemagang() && $att->user->asal_sekolah)
+                                    {{ $att->user->asal_sekolah }} · 
+                                @endif
+                                {{ $att->user->bidang ?? 'Dinas Kominfo Sumut' }}
                             </p>
                         </div>
                     </div>
@@ -274,24 +295,35 @@
                                     @endif
                                     <div>
                                         <p class="font-bold text-white text-xs leading-tight">{{ $att->user->name ?? '-' }}</p>
-                                        <p class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
-                                            {{ $att->user?->isPegawai() ? 'NIP: ' . ($att->user->nip ?? '-') : 'NIM: ' . ($att->user->nim_nisn ?? '-') }}
+                                        <p class="text-[11px] font-mono {{ $att->user?->isPegawai() ? 'text-sky-300 font-bold' : ($att->user?->isAhliBidang() ? 'text-indigo-300 font-bold' : 'text-slate-400') }}">
+                                            @if($att->user?->isPegawai())
+                                                NIP: {{ $att->user->nip ?? '-' }}
+                                            @elseif($att->user?->isAhliBidang())
+                                                Kontrak: {{ $att->user->nomor_kontrak ?? $att->user->nim_nisn ?? '-' }}
+                                            @else
+                                                NIM: {{ $att->user->nim_nisn ?? '-' }}
+                                            @endif
                                         </p>
                                     </div>
                                 </div>
                             </td>
                             <td class="py-3 px-4">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $att->user?->isPegawai() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : ($att->user?->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }}">
                                     @if($att->user?->isPegawai())
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                         Pegawai ASN
+                                    @elseif($att->user?->isAhliBidang())
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                        Ahli Bidang
                                     @else
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/></svg>
                                         Pemagang
                                     @endif
                                 </span>
                                 <p class="text-[11px] text-slate-300 mt-1 font-medium">{{ $att->user->bidang ?? 'Dinas Kominfo Sumut' }}</p>
-                                @if($att->user?->isPemagang() && $att->user->asal_sekolah)
+                                @if($att->user?->isAhliBidang() && $att->user->posisi_ahli)
+                                    <p class="text-[10px] text-indigo-400 truncate max-w-[150px] font-medium">{{ $att->user->posisi_ahli }}</p>
+                                @elseif($att->user?->isPemagang() && $att->user->asal_sekolah)
                                     <p class="text-[10px] text-slate-400 truncate max-w-[150px]">{{ $att->user->asal_sekolah }}</p>
                                 @endif
                             </td>

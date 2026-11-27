@@ -30,25 +30,25 @@
             <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-amber-400 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 truncate max-w-full">Khusus Acara</span>
         </div>
 
-        <!-- Harian Pemagang -->
-        <div class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <p class="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Harian Pemagang</p>
-            <h3 class="text-xl sm:text-2xl font-black text-blue-400 mt-0.5 sm:mt-1 tabular-nums">{{ $stats['harian_today'] }}</h3>
-            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-blue-400 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-400/10 border border-blue-400/20 truncate max-w-full">Presensi Harian</span>
-        </div>
-
         <!-- Total Pegawai ASN -->
-        <a href="{{ route('admin.pegawai') }}" class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-indigo-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <p class="text-[11px] sm:text-xs text-slate-400 font-medium group-hover:text-indigo-300 transition-colors truncate">Total Pegawai</p>
-            <h3 class="text-xl sm:text-2xl font-black text-indigo-400 mt-0.5 sm:mt-1 tabular-nums">{{ $stats['total_pegawai'] }}</h3>
-            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-indigo-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 truncate max-w-full">ASN Terdaftar &rarr;</span>
+        <a href="{{ route('admin.personel', ['tipe' => 'pegawai']) }}" class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-sky-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium group-hover:text-sky-300 transition-colors truncate">Pegawai ASN</p>
+            <h3 class="text-xl sm:text-2xl font-black text-sky-400 mt-0.5 sm:mt-1 tabular-nums">{{ $stats['total_pegawai'] }}</h3>
+            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-sky-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/20 truncate max-w-full">ASN Terdaftar &rarr;</span>
         </a>
 
         <!-- Total Pemagang Aktif -->
-        <a href="{{ route('admin.pemagang') }}" class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-emerald-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
-            <p class="text-[11px] sm:text-xs text-slate-400 font-medium group-hover:text-emerald-300 transition-colors truncate">Pemagang Aktif</p>
+        <a href="{{ route('admin.personel', ['tipe' => 'pemagang']) }}" class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-emerald-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium group-hover:text-emerald-300 transition-colors truncate">Pemagang</p>
             <h3 class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 sm:mt-1 tabular-nums">{{ $stats['total_pemagang'] }}</h3>
-            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-emerald-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 truncate max-w-full">Aktif Magang &rarr;</span>
+            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-emerald-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 truncate max-w-full">Magang Aktif &rarr;</span>
+        </a>
+
+        <!-- Total Ahli Bidang -->
+        <a href="{{ route('admin.personel', ['tipe' => 'ahli_bidang']) }}" class="p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl relative overflow-hidden block hover:border-indigo-400/40 hover:scale-[1.02] transition-all group" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium group-hover:text-indigo-300 transition-colors truncate">Ahli Bidang</p>
+            <h3 class="text-xl sm:text-2xl font-black text-indigo-400 mt-0.5 sm:mt-1 tabular-nums">{{ $stats['total_ahli_bidang'] ?? 0 }}</h3>
+            <span class="inline-block mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] text-indigo-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 truncate max-w-full">Tenaga Ahli &rarr;</span>
         </a>
     </div>
 

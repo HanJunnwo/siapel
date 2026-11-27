@@ -167,6 +167,66 @@ class AuthController extends Controller
     }
 
     /**
+     * Registrasi khusus Ahli Bidang / Tenaga Ahli (tipe_user = ahli_bidang).
+     */
+    public function registerAhliBidang(Request $request)
+    {
+        $request->validate([
+            'name'                     => 'required|string|max:255',
+            'nomor_kontrak'            => 'required|string|max:50|unique:users,nomor_kontrak',
+            'posisi_ahli'              => 'required|string|max:100',
+            'instansi_asal'            => 'nullable|string|max:255',
+            'bidang'                   => 'required|string|max:255',
+            'tanggal_mulai_kontrak'    => 'required|date',
+            'tanggal_selesai_kontrak'  => 'required|date|after:tanggal_mulai_kontrak',
+            'email'                    => 'nullable|email|max:255|unique:users,email',
+            'password'                 => 'required|string|min:6|confirmed',
+            'kode_akses'               => 'required|string',
+        ], [
+            'nomor_kontrak.unique'          => 'Nomor Kontrak / ID Tenaga Ahli ini telah terdaftar dalam sistem.',
+            'tanggal_selesai_kontrak.after' => 'Tanggal selesai kontrak harus setelah tanggal mulai kontrak.',
+            'password.confirmed'            => 'Konfirmasi password tidak cocok.',
+            'kode_akses.required'           => 'Kode Akses Tenaga Ahli wajib diisi untuk verifikasi dinas.',
+        ]);
+
+        // Verifikasi Kode Akses dari Admin Settings
+        $validToken = AppSetting::get('kode_akses_pegawai', 'KOMINFO2026');
+        if ($request->kode_akses !== $validToken) {
+            throw ValidationException::withMessages([
+                'kode_akses' => ['Kode Akses tidak cocok dengan pengaturan sistem Kominfo Sumut. Hubungi Admin Bidang.'],
+            ]);
+        }
+
+        $today = Carbon::today('Asia/Jakarta');
+        if (Carbon::parse($request->tanggal_selesai_kontrak)->lt($today)) {
+            throw ValidationException::withMessages([
+                'tanggal_selesai_kontrak' => ['Tanggal selesai masa kontrak tidak boleh di masa lalu.'],
+            ]);
+        }
+
+        $user = User::create([
+            'name'                   => $request->name,
+            'nomor_kontrak'          => $request->nomor_kontrak,
+            'nim_nisn'               => $request->nomor_kontrak,
+            'posisi_ahli'            => $request->posisi_ahli,
+            'instansi_asal'          => $request->instansi_asal,
+            'asal_sekolah'           => $request->instansi_asal,
+            'bidang'                 => $request->bidang,
+            'tanggal_mulai_magang'   => $request->tanggal_mulai_kontrak,
+            'tanggal_selesai_magang' => $request->tanggal_selesai_kontrak,
+            'email'                  => $request->email,
+            'password'               => Hash::make($request->password),
+            'role'                   => 'user',
+            'tipe_user'              => 'ahli_bidang',
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('user.dashboard')->with('success', 'Pendaftaran Ahli Bidang berhasil! Selamat bertugas di Kominfo Sumut.');
+    }
+
+    /**
      * Logout user.
      */
     public function logout(Request $request)

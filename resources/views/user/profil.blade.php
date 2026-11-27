@@ -269,12 +269,18 @@
 
         <h2 class="text-base sm:text-lg font-bold text-white">{{ auth()->user()->name }}</h2>
         <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
-            {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }}
+            @if(auth()->user()->isPegawai())
+                NIP: {{ auth()->user()->nip ?? '-' }}
+            @elseif(auth()->user()->isAhliBidang())
+                No. Kontrak: {{ auth()->user()->nomor_kontrak ?? auth()->user()->nim_nisn ?? '-' }} @if(auth()->user()->posisi_ahli)· {{ auth()->user()->posisi_ahli }}@endif
+            @else
+                NIM: {{ auth()->user()->nim_nisn ?? '-' }}
+            @endif
         </p>
         <div class="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
             <span class="user-role-badge text-[10px] sm:text-xs px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-semibold border"
                   style="background:#0c1f33;color:#38bdf8;border-color:#0ea5e940;">
-                {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                {{ auth()->user()->tipe_user_label }}
             </span>
             <span id="profil-top-face-badge-wrapper">
                 @if(auth()->user()->hasFaceRegistered())

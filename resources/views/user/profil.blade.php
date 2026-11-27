@@ -130,6 +130,26 @@
         html.light #sc-cancel:hover {
             background: #f1f5f9 !important;
         }
+
+        /* Foto Ulang Button Light & Dark mode high contrast */
+        .btn-retake-photo {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+        }
+        .btn-retake-photo:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+        html.light .btn-retake-photo {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        html.light .btn-retake-photo:hover {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
         .nav-item {
             display: flex;
             flex-direction: column;
@@ -237,7 +257,10 @@
     <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center" style="background:#0f172a;border:1px solid #1e293b;">
         <div class="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2.5 sm:mb-3" id="profil-avatar-top-container">
             @if(auth()->user()->face_photo_path)
-                <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'">
+                <img src="/storage/{{ auth()->user()->face_photo_path }}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'; document.getElementById('profil-avatar-fallback').style.display='flex';">
+                <div id="profil-avatar-fallback" style="display:none;" class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                </div>
             @else
                 <div class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
@@ -520,7 +543,7 @@
                     <div id="profil-biometric-avatar-box" class="shrink-0">
                     @if(auth()->user()->face_photo_path)
                         <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
-                            <img src="{{ asset('storage/' . auth()->user()->face_photo_path) }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="this.style.display='none'">
+                            <img src="/storage/{{ auth()->user()->face_photo_path }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="this.parentElement.innerHTML='<div class=\'biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0\'><svg class=\'w-5 h-5\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M4 8V6a2 2 0 0 1 2-2h2\'/><path d=\'M4 16v2a2 2 0 0 0 2 2h2\'/><path d=\'M16 4h2a2 2 0 0 1 2 2v2\'/><path d=\'M16 20h2a2 2 0 0 0 2-2v-2\'/><circle cx=\'12\' cy=\'12\' r=\'3.2\'/></svg></div>';">
                         </div>
                     @else
                         <div class="biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -647,7 +670,7 @@
                         <button type="button"
                                 :disabled="isSubmittingFace"
                                 @click="retakeFacePhoto()"
-                                class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-gray-300 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-slate-300 dark:border-gray-700 active:scale-95 transition">
+                                class="btn-retake-photo w-full py-2.5 rounded-xl text-xs font-bold active:scale-95 transition">
                             Foto Ulang
                         </button>
                         <button type="button"
@@ -1125,13 +1148,13 @@ function userSettings() {
                 const data = await resp.json();
                 if (data.success) {
                     const immediateSrc = this.previewPhoto || ((data.face_url || '') + (data.face_url ? ('?t=' + Date.now()) : ''));
-                    const fallbackSrc = data.face_url || '';
+                    const fallbackSrc = (data.face_url || '') + (data.face_url ? ('?t=' + Date.now()) : '');
 
                     // 1. Update Top Identity Card Avatar
                     const topAvatarContainer = document.getElementById('profil-avatar-top-container');
                     if (topAvatarContainer) {
                         topAvatarContainer.innerHTML = `
-                            <img src="${immediateSrc}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}">
+                            <img src="${immediateSrc}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}else{this.style.display='none';}">
                             <div class="absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
                         `;
                     }
@@ -1141,7 +1164,7 @@ function userSettings() {
                     if (bioAvatarBox) {
                         bioAvatarBox.innerHTML = `
                             <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
-                                <img src="${immediateSrc}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}">
+                                <img src="${immediateSrc}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="if(this.src!=='${fallbackSrc}'){this.src='${fallbackSrc}';}else{this.style.display='none';}">
                             </div>
                         `;
                     }

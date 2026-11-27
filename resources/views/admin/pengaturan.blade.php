@@ -658,7 +658,6 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 function officeSettings() {
     return {
@@ -704,8 +703,9 @@ function officeSettings() {
                     attributionControl: false
                 });
 
-                // OpenStreetMap Standard Tiles (Zero API key required, 100% free uptime)
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                // OpenStreetMap Standard Tiles (Zero API key required, 100% free uptime with subdomains)
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    subdomains: ['a', 'b', 'c'],
                     maxZoom: 19,
                     attribution: ''
                 }).addTo(this.map);
@@ -827,7 +827,7 @@ function officeSettings() {
                     }
                 };
                 setTimeout(refreshMap, 80);
-                setTimeout(refreshMap, 250);
+                setTimeout(refreshMap, 200);
                 setTimeout(refreshMap, 500);
                 setTimeout(() => {
                     refreshMap();
@@ -836,6 +836,23 @@ function officeSettings() {
                     }
                 }, 850);
                 window.addEventListener('resize', refreshMap);
+
+                // ResizeObserver & IntersectionObserver to guarantee zero-refresh immediate rendering
+                if (window.ResizeObserver) {
+                    const ro = new ResizeObserver(() => refreshMap());
+                    ro.observe(mapEl);
+                }
+                if (window.IntersectionObserver) {
+                    const io = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                refreshMap();
+                                if (this.radius <= 3000) this.fitToCircle();
+                            }
+                        });
+                    });
+                    io.observe(mapEl);
+                }
             };
 
             this.$nextTick(() => {

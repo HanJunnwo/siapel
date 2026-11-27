@@ -149,4 +149,15 @@
 
     </div>
 </div>
+
+<script>
+    // Reset announcement dismissal flags so fresh logins always see active announcements
+    try {
+        Object.keys(sessionStorage).forEach(function(k) {
+            if (k.indexOf('siapel_announcement_closed_user_') === 0 || k === 'siapel_dismissed_popup_notice') {
+                sessionStorage.removeItem(k);
+            }
+        });
+    } catch(e){}
+</script>
 @endsection

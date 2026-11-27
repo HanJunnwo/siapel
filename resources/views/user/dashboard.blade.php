@@ -114,10 +114,16 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
+        /* Simple Compact Zero-Scroll Announcement Modal Styles */
+        .popup-notice-backdrop {
+            background-color: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
         .popup-notice-card {
             background: #0f172a;
             border-color: #334155;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 30px rgba(6, 182, 212, 0.15);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 30px rgba(6, 182, 212, 0.15);
         }
         .popup-title {
             color: #ffffff;
@@ -135,6 +141,7 @@
         .popup-close-btn {
             background: rgba(255, 255, 255, 0.08);
             color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .popup-close-btn:hover {
             background: rgba(255, 255, 255, 0.15);
@@ -143,25 +150,14 @@
         .popup-btn-dismiss {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+        .popup-btn-dismiss:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
         }
         .popup-divider {
             border-color: #1e293b;
-        }
-
-        .popup-icon-rose {
-            background: rgba(244, 63, 94, 0.2);
-            color: #fb7185;
-            border: 1px solid rgba(244, 63, 94, 0.4);
-        }
-        .popup-icon-amber {
-            background: rgba(245, 158, 11, 0.2);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.4);
-        }
-        .popup-icon-cyan {
-            background: rgba(6, 182, 212, 0.2);
-            color: #22d3ee;
-            border: 1px solid rgba(6, 182, 212, 0.4);
         }
 
         .floating-badge-rose {
@@ -180,22 +176,22 @@
             border: 1px solid rgba(6, 182, 212, 0.4);
         }
 
-        /* Light Mode Styling for Popup Modal */
+        /* Light Mode Styling for Simple Announcement */
         html.light .popup-notice-backdrop {
-            background-color: rgba(15, 23, 42, 0.55) !important;
-            backdrop-filter: blur(12px) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
+            background-color: rgba(15, 23, 42, 0.65) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
         }
         html.light .popup-notice-card {
             background: #ffffff !important;
             border: 1.5px solid #cbd5e1 !important;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.25), 0 10px 20px -5px rgba(0, 0, 0, 0.1) !important;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.28), 0 10px 25px -5px rgba(15, 23, 42, 0.12) !important;
         }
         html.light .popup-title {
             color: #0f172a !important;
         }
         html.light .popup-desc {
-            color: #334155 !important;
+            color: #475569 !important;
         }
         html.light .popup-info-well {
             background: #f8fafc !important;
@@ -218,24 +214,14 @@
             border: 1px solid #e2e8f0 !important;
             color: #475569 !important;
         }
+        html.light .popup-btn-dismiss:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
         html.light .popup-divider {
             border-color: #e2e8f0 !important;
         }
-        html.light .popup-icon-rose {
-            background: #fee2e2 !important;
-            color: #b91c1c !important;
-            border-color: #fca5a5 !important;
-        }
-        html.light .popup-icon-amber {
-            background: #fef3c7 !important;
-            color: #b45309 !important;
-            border-color: #fcd34d !important;
-        }
-        html.light .popup-icon-cyan {
-            background: #e0f2fe !important;
-            color: #0369a1 !important;
-            border-color: #7dd3fc !important;
-        }
+
         html.light .floating-badge-rose {
             background: #fee2e2 !important;
             color: #b91c1c !important;
@@ -243,6 +229,14 @@
         }
         html.light .floating-badge-amber {
             background: #fef3c7 !important;
+            color: #b45309 !important;
+            border: 1px solid #fcd34d !important;
+        }
+        html.light .floating-badge-cyan {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border: 1px solid #7dd3fc !important;
+        }
             color: #b45309 !important;
             border: 1px solid #fcd34d !important;
         }
@@ -640,12 +634,18 @@
         notices: {{ Js::from($floatingNotices) }},
         currentIndex: 0,
         dismissed: false,
+        sessionKey: 'siapel_announcement_closed_user_{{ auth()->id() }}',
         dismiss() {
             this.dismissed = true;
+            try {
+                sessionStorage.setItem(this.sessionKey, '1');
+            } catch(e){}
         },
         init() {
             try {
-                sessionStorage.removeItem('siapel_dismissed_popup_notice');
+                if (sessionStorage.getItem(this.sessionKey) === '1') {
+                    this.dismissed = true;
+                }
             } catch(e){}
         }
      }"
@@ -658,31 +658,34 @@
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
-     class="popup-notice-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-     style="background-color: rgba(9, 13, 22, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+     class="popup-notice-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-hidden"
+     style="background-color: rgba(9, 13, 22, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);"
+     role="dialog"
+     aria-modal="true">
 
-    <!-- Centered Card Container (Focused in Center) -->
+    <!-- Compact Clean Card Container (Zero Scroll, Fits 1 Screen) -->
     <div @click.stop
          x-show="!dismissed"
          x-transition:enter="transition ease-out duration-300 transform"
-         x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+         x-transition:enter-start="opacity-0 scale-95 translate-y-3"
          x-transition:enter-end="opacity-100 scale-100 translate-y-0"
          x-transition:leave="transition ease-in duration-200 transform"
          x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-         x-transition:leave-end="opacity-0 scale-90 translate-y-4"
-         class="popup-notice-card w-full max-w-lg rounded-3xl p-6 sm:p-7 relative shadow-2xl overflow-hidden border">
+         x-transition:leave-end="opacity-0 scale-95 translate-y-3"
+         class="popup-notice-card w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 relative shadow-2xl overflow-hidden my-auto border">
 
         <!-- Top Right Close Button -->
         <button @click="dismiss()"
-                class="popup-close-btn absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full flex items-center justify-center transition active:scale-95"
-                title="Tutup Notifikasi (Atau Sentuh Luar)">
-            <svg class="w-5 h-5 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                type="button"
+                class="popup-close-btn absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95"
+                title="Tutup Notifikasi">
+            <svg class="w-4 h-4 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
             </svg>
         </button>
 
         <!-- Badge & Multi-notice Pagination Header -->
-        <div class="flex items-center gap-2 mb-3.5 pr-10">
+        <div class="flex items-center gap-2 mb-2.5 pr-8">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-sm"
                   :class="{
                       'floating-badge-rose': notices[currentIndex].badge_color === 'rose',
@@ -699,60 +702,49 @@
             </span>
 
             <template x-if="notices.length > 1">
-                <span class="text-xs text-gray-400 font-bold"
+                <span class="text-xs text-gray-500 dark:text-gray-400 font-bold"
                       x-text="'(Agenda ' + (currentIndex + 1) + ' dari ' + notices.length + ')'"></span>
             </template>
         </div>
 
-        <!-- Big Hero Icon / Decorative Header -->
-        <div class="flex items-start gap-3.5 mb-4">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md"
-                 :class="{
-                     'popup-icon-rose': notices[currentIndex].badge_color === 'rose',
-                     'popup-icon-amber': notices[currentIndex].badge_color === 'amber',
-                     'popup-icon-cyan': notices[currentIndex].badge_color === 'cyan'
-                 }">
-                <!-- Megaphone / Broadcast Vector SVG -->
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
-                </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">Pengumuman Resmi Kedinasan</p>
-                <h3 class="popup-title font-extrabold text-lg sm:text-xl leading-tight mt-0.5"
-                    x-text="notices[currentIndex].nama_acara"></h3>
-            </div>
+        <!-- Title Header -->
+        <div class="mb-3">
+            <p class="text-[10px] sm:text-[11px] font-bold text-cyan-500 dark:text-cyan-400 uppercase tracking-wider">Pengumuman Resmi Kedinasan</p>
+            <h3 class="popup-title font-extrabold text-lg sm:text-xl leading-tight mt-0.5 text-slate-900 dark:text-white"
+                x-text="notices[currentIndex].nama_acara"></h3>
         </div>
 
-        <!-- Time & Venue Box -->
-        <div class="popup-info-well rounded-2xl p-3.5 mb-3.5 flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 flex items-center justify-center flex-shrink-0 text-cyan-400">
+        <!-- Jadwal & Waktu Box (Single Compact Well) -->
+        <div class="popup-info-well rounded-2xl p-3 mb-3 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 flex items-center justify-center shrink-0 text-cyan-500 dark:text-cyan-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
             <div class="flex-1 min-w-0">
-                <p class="text-[11px] text-gray-400 font-medium">Jadwal & Waktu Pelaksanaan</p>
-                <p class="popup-time text-xs sm:text-sm font-bold mt-0.5" x-text="notices[currentIndex].waktu"></p>
+                <p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium">Jadwal & Waktu Pelaksanaan</p>
+                <p class="popup-time text-xs sm:text-sm font-bold mt-0.5 text-slate-800 dark:text-white" x-text="notices[currentIndex].waktu"></p>
             </div>
         </div>
 
         <!-- Description Note -->
-        <p class="popup-desc text-xs sm:text-sm leading-relaxed mb-5"
+        <p class="popup-desc text-xs leading-relaxed mb-4 text-slate-600 dark:text-slate-300"
            x-text="notices[currentIndex].keterangan"></p>
 
         <!-- Multi-item Carousel Navigation (if > 1) -->
         <template x-if="notices.length > 1">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b popup-divider">
-                <span class="text-xs text-gray-400 font-medium">Agenda kedinasan lainnya:</span>
+            <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b popup-divider">
+                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Agenda lainnya:</span>
                 <div class="flex items-center gap-1.5">
                     <button @click="currentIndex = (currentIndex > 0 ? currentIndex - 1 : notices.length - 1)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-bold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 transition flex items-center gap-1">
+                            type="button"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 dark:text-gray-300 hover:text-cyan-500 bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 transition flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         <span>Sebelumnya</span>
                     </button>
                     <button @click="currentIndex = (currentIndex < notices.length - 1 ? currentIndex + 1 : 0)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-bold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 transition flex items-center gap-1">
+                            type="button"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 dark:text-gray-300 hover:text-cyan-500 bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 transition flex items-center gap-1">
                         <span>Berikutnya</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </button>
@@ -761,28 +753,30 @@
         </template>
 
         <!-- CTA Action Buttons -->
-        <div>
+        <div class="space-y-2">
             <template x-if="notices[currentIndex].is_today">
                 <a href="{{ route('user.presensi') }}"
-                   class="btn-cta-absen w-full py-3.5 px-5 rounded-2xl font-bold text-sm text-white shadow-lg text-center flex items-center justify-center gap-2 transition hover:opacity-95 active:scale-95"
-                   style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
-                    <span>Absen Yuk</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                   class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-900 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-500/20 text-center flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>Lakukan Presensi Sekarang</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             </template>
             <template x-if="!notices[currentIndex].is_today">
                 <a href="{{ route('user.agenda') }}"
-                   class="btn-cta-absen w-full py-3.5 px-5 rounded-2xl font-bold text-sm text-white shadow-lg text-center flex items-center justify-center gap-2 transition hover:opacity-95 active:scale-95"
-                   style="background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%);">
-                    <span>Lihat di Agenda Kegiatan Dinas</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                   class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-900 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-500/20 text-center flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>Lihat di Agenda Kegiatan</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             </template>
+            <button type="button"
+                    @click="dismiss()"
+                    class="popup-btn-dismiss w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-center active:scale-95 transition">
+                <span>Tutup & Lanjutkan ke Beranda</span>
+            </button>
         </div>
 
     </div>
-</div>
-@endif
+</div>@endif
 
 {{-- ══════════════════════════════════════════════════════════
      BOTTOM NAVIGATION (Mobile Native App Bar)

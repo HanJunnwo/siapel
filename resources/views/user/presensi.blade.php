@@ -506,7 +506,7 @@
 {{-- ══════════════════════════════════════════════════════════
      SUCCESS / FAIL RESULT MODAL OVERLAY
 ══════════════════════════════════════════════════════════ --}}
-<div id="result-overlay" x-show="showResult" x-cloak @click.self="showResult=false">
+<div id="result-overlay" x-show="showResult" x-cloak @click.self="closeResultModal()" @keydown.escape.window="if(showResult) closeResultModal()">
     <div class="result-card" x-show="showResult" x-transition>
         <!-- Success Case -->
         <template x-if="resultSuccess">
@@ -529,7 +529,7 @@
                     </div>
                 </div>
                 <img x-show="resultFotoUrl" :src="resultFotoUrl" class="result-selfie-img w-24 h-24 rounded-2xl object-cover mx-auto mb-4 shadow-md" alt="Selfie absen" x-on:error="$el.style.display='none'">
-                <button @click="showResult=false; window.location.reload()"
+                <button @click="closeResultModal()"
                         class="result-btn-submit w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition active:scale-95">
                     Selesai & Muat Ulang
                 </button>
@@ -957,8 +957,9 @@
                                 </p>
                             </div>
                         @elseif($canAbsenNow)
-                        <button @click="handleMainActionClick()"
-                                :disabled="isSubmitting"
+                        <button x-show="canAbsen && !sudahAbsenBerhasil"
+                                @click="handleMainActionClick()"
+                                :disabled="isSubmitting || !canAbsen || sudahAbsenBerhasil"
                                 class="btn-main-action w-full rounded-xl sm:rounded-2xl py-3 sm:py-4 flex items-center justify-center gap-2.5 sm:gap-3 font-bold text-white text-xs sm:text-base transition-all"
                                 :class="{
                                     'is-submitting': isSubmitting,
@@ -1017,6 +1018,16 @@
                             </template>
 
                         </button>
+
+                        <!-- Banner Saat Berhasil Absen (Langsung Non-Aktif Tanpa Perlu Hard Reload) -->
+                        <div x-show="!canAbsen || sudahAbsenBerhasil" x-cloak
+                             class="no-session-banner w-full rounded-xl sm:rounded-2xl py-3.5 sm:py-4 flex items-center justify-center gap-2.5 font-bold text-gray-400 text-xs sm:text-base border border-emerald-500/30"
+                             style="background:rgba(16,185,129,.06);">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-emerald-400">Presensi Hari Ini Telah Selesai</span>
+                        </div>
                         @else
                             @if(isset($todayHoliday) && $todayHoliday)
                             <div class="w-full rounded-xl sm:rounded-2xl p-4 text-center border border-amber-500/30"
@@ -1212,9 +1223,9 @@
         <!-- Absen Center Button (Face ID Smiling Scanner Icon) -->
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
             <div class="nav-center-btn"
-                 @click="@if(!auth()->user()->hasFaceRegistered()) openFaceRegistrationEarly() @elseif($isMagangBelumMulai) openFaceRegistrationEarly() @elseif($canAbsenNow) handleMainActionClick() @else showToast('Tidak ada sesi absensi yang aktif saat ini.', 'info') @endif"
+                 @click="@if(!auth()->user()->hasFaceRegistered()) openFaceRegistrationEarly() @elseif($isMagangBelumMulai) openFaceRegistrationEarly() @else (canAbsen && !sudahAbsenBerhasil) ? handleMainActionClick() : showToast('Tidak ada sesi absensi yang aktif saat ini.', 'info') @endif"
                  :class="!inRadius && {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} ? 'is-out-radius' : ''"
-                 :style="{{ (!auth()->user()->hasFaceRegistered() || $canAbsenNow) ? 'true' : 'false' }} ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
+                 :style="({{ !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} || (canAbsen && !sudahAbsenBerhasil)) ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
                 <!-- Smiling Face ID Icon when inRadius or registering face -->
                 <svg x-show="inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }}" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
@@ -1234,7 +1245,7 @@
             </div>
             <span class="text-xs font-bold"
                   :class="inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} ? 'text-cyan-400' : 'text-rose-500'"
-                  x-text="!faceRegistered ? 'Daftar' : (inRadius ? 'Absen' : 'Di Luar')"></span>
+                  x-text="!faceRegistered ? 'Daftar' : (sudahAbsenBerhasil || !canAbsen ? 'Selesai' : (inRadius ? 'Absen' : 'Di Luar'))"></span>
         </div>
 
         <!-- Riwayat -->
@@ -1321,6 +1332,14 @@ function absenPage() {
         resultCheckinTime: '',
         resultDistance:    '',
         resultFotoUrl:     '',
+        sudahAbsenBerhasil: false,
+
+        closeResultModal() {
+            this.showResult = false;
+            if (this.resultSuccess) {
+                window.location.reload();
+            }
+        },
 
         // ── Current Active Schedule ────────────────────────────────
         @php
@@ -1571,12 +1590,12 @@ function absenPage() {
         // ── Main Action Handler (Klik Tombol Presensi) ────────────
         handleMainActionClick() {
             if (this.isSubmitting) return;
-            if (this.isLocating) {
-                this.showToast('Sedang mendeteksi sinyal GPS kantor. Mohon tunggu...', 'info');
+            if (!this.canAbsen || this.sudahAbsenBerhasil) {
+                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
                 return;
             }
-            if (!this.canAbsen) {
-                this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
+            if (this.isLocating) {
+                this.showToast('Sedang mendeteksi sinyal GPS kantor. Mohon tunggu...', 'info');
                 return;
             }
             if (!this.inRadius) {
@@ -1643,7 +1662,7 @@ function absenPage() {
                 this.showToast('Anda harus berada di dalam radius kantor untuk dapat absen.', 'error');
                 return;
             }
-            if (!this.canAbsen) {
+            if (!this.canAbsen || this.sudahAbsenBerhasil) {
                 this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
                 return;
             }
@@ -2217,12 +2236,14 @@ function absenPage() {
                 this.showLiveness = false;
 
                 if (data.success) {
+                    this.canAbsen          = false;
+                    this.sudahAbsenBerhasil = true;
                     this.resultSuccess     = true;
                     this.resultMessage     = data.message;
                     this.resultCheckinTime = data.attendance?.checked_in_at || '';
                     this.resultDistance    = data.attendance?.jarak_meter || '';
                     this.resultFotoUrl     = this.capturedPhoto || data.foto_url || '';
-                    this.showResult = true;
+                    this.showResult        = true;
                 } else {
                     this.resultSuccess = false;
                     this.resultMessage = data.message || 'Absensi ditolak oleh server.';

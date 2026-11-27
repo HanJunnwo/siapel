@@ -38,16 +38,32 @@ class UserController extends Controller
             ->whereDate('tanggal', $todayDate)
             ->exists();
 
+        $todayHoliday = \App\Services\HolidayService::getHoliday($todayDate);
+
         if ($isMonday) {
-            $activeSchedules[] = [
-                'jenis'       => 'apel',
-                'label'       => 'Absen Apel Pagi',
-                'jam_mulai'   => $apelMulai,
-                'jam_selesai' => $apelSelesai,
-                'is_active'   => $isApelTime,
-                'sudah_absen' => $sudahApel,
-                'deskripsi'   => 'Apel Pagi Gabungan Diskominfo Provsu (07:30 - 08:00 WIB)',
-            ];
+            if ($todayHoliday) {
+                $activeSchedules[] = [
+                    'jenis'        => 'apel',
+                    'label'        => 'Apel Pagi: Libur (' . $todayHoliday->nama . ')',
+                    'jam_mulai'    => '-',
+                    'jam_selesai'  => '-',
+                    'is_active'    => false,
+                    'is_holiday'   => true,
+                    'holiday_name' => $todayHoliday->nama,
+                    'sudah_absen'  => false,
+                    'deskripsi'    => 'Apel pagi ditiadakan bertepatan dengan Hari Libur Resmi (' . $todayHoliday->nama . ').',
+                ];
+            } else {
+                $activeSchedules[] = [
+                    'jenis'       => 'apel',
+                    'label'       => 'Absen Apel Pagi',
+                    'jam_mulai'   => $apelMulai,
+                    'jam_selesai' => $apelSelesai,
+                    'is_active'   => $isApelTime,
+                    'sudah_absen' => $sudahApel,
+                    'deskripsi'   => 'Apel Pagi Gabungan Diskominfo Provsu (07:30 - 08:00 WIB)',
+                ];
+            }
         }
 
         // ── 2. Absen Hari Penting (jenis = 'hari_penting') ───────────────────
@@ -99,15 +115,29 @@ class UserController extends Controller
                 ->exists();
 
             if ($isWeekday) {
-                $activeSchedules[] = [
-                    'jenis'       => 'harian',
-                    'label'       => 'Absen Masuk Harian',
-                    'jam_mulai'   => $jamHarianMulai,
-                    'jam_selesai' => $jamHarianSelesai,
-                    'is_active'   => $isValidHarianTime,
-                    'sudah_absen' => $sudahHarian,
-                    'deskripsi'   => 'Presensi harian pemagang Diskominfo Sumut',
-                ];
+                if ($todayHoliday) {
+                    $activeSchedules[] = [
+                        'jenis'        => 'harian',
+                        'label'        => 'Libur: ' . $todayHoliday->nama,
+                        'jam_mulai'    => '-',
+                        'jam_selesai'  => '-',
+                        'is_active'    => false,
+                        'is_holiday'   => true,
+                        'holiday_name' => $todayHoliday->nama,
+                        'sudah_absen'  => false,
+                        'deskripsi'    => 'Presensi harian libur bertepatan dengan Hari Libur Nasional (' . $todayHoliday->nama . ').',
+                    ];
+                } else {
+                    $activeSchedules[] = [
+                        'jenis'       => 'harian',
+                        'label'       => 'Absen Masuk Harian',
+                        'jam_mulai'   => $jamHarianMulai,
+                        'jam_selesai' => $jamHarianSelesai,
+                        'is_active'   => $isValidHarianTime,
+                        'sudah_absen' => $sudahHarian,
+                        'deskripsi'   => 'Presensi harian pemagang Diskominfo Sumut',
+                    ];
+                }
             }
         }
 
@@ -142,7 +172,7 @@ class UserController extends Controller
             ->orderBy('checked_in_at', 'desc')
             ->get();
 
-        return compact('settings', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'now', 'isMagangBelumMulai', 'isMagangSelesai');
+        return compact('settings', 'activeSchedules', 'canAbsenNow', 'todayAttendances', 'now', 'isMagangBelumMulai', 'isMagangSelesai', 'todayHoliday');
     }
 
     /**
@@ -195,7 +225,7 @@ class UserController extends Controller
         if ($rangeStart->lte($effectiveEnd)) {
             $period = CarbonPeriod::create($rangeStart, $effectiveEnd);
             foreach ($period as $date) {
-                if ($date->isWeekday()) {
+                if ($date->isWeekday() && !\App\Services\HolidayService::isHoliday($date)) {
                     $workingDays[] = $date->format('Y-m-d');
                 }
             }
@@ -227,13 +257,20 @@ class UserController extends Controller
         foreach ($allLogDates as $dStr) {
             $d = Carbon::parse($dStr, 'Asia/Jakarta')->locale('id');
             $hasAttendance = isset($attendances[$dStr]);
+            $holiday = \App\Services\HolidayService::getHoliday($dStr);
+            $isHoliday = !empty($holiday);
+
+            $status = $hasAttendance ? 'hadir' : ($isHoliday ? 'libur' : 'tidak_hadir');
+
             $dailyLogs[] = [
-                'date_str'    => $dStr,
-                'carbon'      => $d,
-                'is_today'    => $d->isToday(),
-                'is_weekday'  => $d->isWeekday(),
-                'status'      => $hasAttendance ? 'hadir' : 'tidak_hadir',
-                'attendances' => $hasAttendance ? $attendances[$dStr] : collect(),
+                'date_str'     => $dStr,
+                'carbon'       => $d,
+                'is_today'     => $d->isToday(),
+                'is_weekday'   => $d->isWeekday(),
+                'is_holiday'   => $isHoliday,
+                'holiday_name' => $holiday ? $holiday->nama : null,
+                'status'       => $status,
+                'attendances'  => $hasAttendance ? $attendances[$dStr] : collect(),
             ];
         }
 
@@ -389,6 +426,11 @@ class UserController extends Controller
             if ($user->tanggal_selesai_magang && $apelDate->gt($user->tanggal_selesai_magang->endOfDay())) {
                 $isApelEligible = false;
             }
+        }
+
+        // Jika hari Senin bertepatan dengan Hari Libur Nasional, batalkan notifikasi apel pagi
+        if ($isApelEligible && $apelDate && \App\Services\HolidayService::isHoliday($apelDate)) {
+            $isApelEligible = false;
         }
 
         if ($isApelEligible) {

@@ -17,8 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Leaflet CSS & JS globally pre-loaded for reliable geofencing maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}"  />
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}" ></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 
@@ -629,12 +629,18 @@
     window._scReject=null;
     window.siapelConfirm=function(opts){
         opts=opts||{};
-        var icons={danger:'🗑️',warning:'⚠️',reset:'🔄',logout:'🚪',info:'ℹ️'};
+        var svgIcons={
+            danger: '<svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>',
+            warning: '<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
+            reset: '<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+            logout: '<svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>',
+            info: '<svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+        };
         var iconBg={danger:'rgba(239,68,68,.15)',warning:'rgba(245,158,11,.15)',reset:'rgba(245,158,11,.15)',logout:'rgba(239,68,68,.15)',info:'rgba(99,102,241,.15)'};
         var okBg={danger:'#dc2626',warning:'#d97706',reset:'#d97706',logout:'#dc2626',info:'#4f46e5'};
         var okHover={danger:'#b91c1c',warning:'#b45309',reset:'#b45309',logout:'#b91c1c',info:'#4338ca'};
         var t=opts.type||'danger';
-        ico.textContent=icons[t]||'⚠️';
+        ico.innerHTML=svgIcons[t]||svgIcons.warning;
         ico.style.background=iconBg[t]||iconBg.danger;
         ttl.textContent=opts.title||'Konfirmasi';
         msg.textContent=opts.message||'Yakin ingin melanjutkan?';
@@ -672,18 +678,18 @@
         var isLight=document.documentElement.classList.contains('light');
         var s={
             success: isLight 
-                ? { b: '#059669', bg: '#ecfdf5', i: '✓', c: '#065f46', icBg: '#d1fae5', shadow: '0 8px 24px rgba(5,150,105,.2)' }
-                : { b: 'rgba(52,211,153,.4)', bg: 'rgba(6,78,59,.92)', i: '✓', c: '#34d399', icBg: 'rgba(52,211,153,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+                ? { b: '#059669', bg: '#059669', i: '✓', c: '#ffffff', icBg: 'rgba(255,255,255,0.25)', shadow: '0 8px 24px rgba(5,150,105,.4)' }
+                : { b: 'rgba(52,211,153,.4)', bg: 'rgba(6,78,59,.96)', i: '✓', c: '#34d399', icBg: 'rgba(52,211,153,.2)', shadow: '0 8px 24px rgba(0,0,0,.6)' },
             error: isLight
-                ? { b: '#e11d48', bg: '#fff1f2', i: '✕', c: '#9f1239', icBg: '#ffe4e6', shadow: '0 8px 24px rgba(225,29,72,.2)' }
-                : { b: 'rgba(248,113,113,.4)', bg: 'rgba(136,19,55,.92)', i: '✕', c: '#f87171', icBg: 'rgba(248,113,113,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+                ? { b: '#dc2626', bg: '#dc2626', i: '✕', c: '#ffffff', icBg: 'rgba(255,255,255,0.25)', shadow: '0 8px 24px rgba(220,38,38,.4)' }
+                : { b: 'rgba(248,113,113,.4)', bg: 'rgba(136,19,55,.96)', i: '✕', c: '#f87171', icBg: 'rgba(248,113,113,.2)', shadow: '0 8px 24px rgba(0,0,0,.6)' },
             warning: isLight
-                ? { b: '#d97706', bg: '#fffbeb', i: '!', c: '#78350f', icBg: '#fef3c7', shadow: '0 8px 24px rgba(217,119,6,.2)' }
-                : { b: 'rgba(251,191,36,.4)', bg: 'rgba(120,53,15,.92)', i: '!', c: '#fbbf24', icBg: 'rgba(251,191,36,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' },
+                ? { b: '#d97706', bg: '#d97706', i: '!', c: '#ffffff', icBg: 'rgba(255,255,255,0.25)', shadow: '0 8px 24px rgba(217,119,6,.4)' }
+                : { b: 'rgba(251,191,36,.4)', bg: 'rgba(120,53,15,.96)', i: '!', c: '#fbbf24', icBg: 'rgba(251,191,36,.2)', shadow: '0 8px 24px rgba(0,0,0,.6)' },
             info: isLight
-                ? { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' }
-                : { b: 'rgba(56,189,248,.4)', bg: 'rgba(12,74,110,.92)', i: 'ℹ', c: '#38bdf8', icBg: 'rgba(56,189,248,.2)', shadow: '0 8px 24px rgba(0,0,0,.5)' }
-        }[type] || { b: '#0284c7', bg: '#f0f9ff', i: 'ℹ', c: '#0c4a6e', icBg: '#e0f2fe', shadow: '0 8px 24px rgba(2,132,199,.2)' };
+                ? { b: '#0284c7', bg: '#0284c7', i: 'ℹ', c: '#ffffff', icBg: 'rgba(255,255,255,0.25)', shadow: '0 8px 24px rgba(2,132,199,.4)' }
+                : { b: 'rgba(56,189,248,.4)', bg: 'rgba(12,74,110,.96)', i: 'ℹ', c: '#38bdf8', icBg: 'rgba(56,189,248,.2)', shadow: '0 8px 24px rgba(0,0,0,.6)' }
+        }[type] || { b: '#0284c7', bg: '#0284c7', i: 'ℹ', c: '#ffffff', icBg: 'rgba(255,255,255,0.25)', shadow: '0 8px 24px rgba(2,132,199,.4)' };
 
         var el=document.createElement('div');
         el.setAttribute('style','pointer-events:auto;display:flex;align-items:center;gap:0.625rem;padding:0.75rem 1rem;border-radius:0.875rem;border:1.5px solid '+s.b+';background:'+s.bg+';backdrop-filter:blur(16px);box-shadow:'+s.shadow+';opacity:0;transform:translateX(110%);transition:opacity 0.22s,transform 0.22s cubic-bezier(.34,1.56,.64,1)');

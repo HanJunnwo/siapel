@@ -432,16 +432,17 @@
         @forelse($dailyLogs as $item)
         @php
             $isHadir = ($item['status'] === 'hadir');
+            $isLibur = ($item['status'] === 'libur');
             $dateCarbon = $item['carbon'];
             $firstAtt = $isHadir ? $item['attendances']->first() : null;
         @endphp
 
-        <div class="log-row-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition {{ !$isHadir ? 'is-alpa' : '' }}">
+        <div class="log-row-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition {{ (!$isHadir && !$isLibur) ? 'is-alpa' : '' }}">
 
             <!-- Left: Date & Status Indicator -->
             <div class="flex items-start gap-2.5 sm:gap-3.5">
                 <!-- Date Square Box (10x10 / 12x12) -->
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : 'date-box-alpa' }}">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : ($isLibur ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'date-box-alpa') }}">
                     <span class="text-xs sm:text-sm">{{ $dateCarbon->format('d') }}</span>
                     <span class="text-[9px] sm:text-[10px] uppercase font-semibold">{{ $dateCarbon->translatedFormat('M') }}</span>
                 </div>
@@ -475,6 +476,11 @@
                                 <span class="text-teal-400 font-semibold">Jarak: {{ $firstAtt->jarak_meter }} m</span>
                             @endif
                         </div>
+                    @elseif($isLibur)
+                        <p class="text-[11px] sm:text-xs text-amber-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
+                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Libur Nasional: {{ $item['holiday_name'] ?? 'Hari Libur Resmi' }}</span>
+                        </p>
                     @else
                         <p class="text-[11px] sm:text-xs text-rose-500 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
                             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -507,6 +513,11 @@
                     <span class="badge-status-hadir text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                         <span>Hadir</span>
+                    </span>
+                @elseif($isLibur)
+                    <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Libur</span>
                     </span>
                 @else
                     <span class="badge-status-alpa text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">

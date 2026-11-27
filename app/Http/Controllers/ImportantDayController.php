@@ -36,6 +36,18 @@ class ImportantDayController extends Controller
     }
 
     /**
+     * Generate otomatis seluruh upacara resmi kedinasan dan hari libur nasional untuk tahun berjalan.
+     */
+    public function generateOfficialCeremonies(Request $request)
+    {
+        $currentYear = (int) now('Asia/Jakarta')->year;
+        $ceremoniesCount = \App\Services\HolidayService::seedOfficialCeremonies($currentYear);
+        $holidaysCount = \App\Services\HolidayService::seedNationalHolidays($currentYear);
+
+        return redirect()->route('admin.hari-penting.index')->with('success', "Berhasil mensinkronkan {$ceremoniesCount} Upacara Resmi Kedinasan dan {$holidaysCount} Hari Libur Nasional tahun {$currentYear}.");
+    }
+
+    /**
      * Tampilkan form tambah hari penting.
      */
     public function create()

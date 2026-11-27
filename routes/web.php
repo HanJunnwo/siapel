@@ -60,6 +60,7 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
 
     // Kalender Hari Penting – CRUD & Monitoring Peserta
     Route::get('/hari-penting',           [ImportantDayController::class, 'index'])->name('hari-penting.index');
+    Route::post('/hari-penting/generate-official', [ImportantDayController::class, 'generateOfficialCeremonies'])->name('hari-penting.generate-official');
     Route::get('/hari-penting/create',    [ImportantDayController::class, 'create'])->name('hari-penting.create');
     Route::post('/hari-penting',          [ImportantDayController::class, 'store'])->name('hari-penting.store');
     Route::get('/hari-penting/{id}',      [ImportantDayController::class, 'show'])->name('hari-penting.show');
@@ -67,3 +68,16 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::put('/hari-penting/{id}',      [ImportantDayController::class, 'update'])->name('hari-penting.update');
     Route::delete('/hari-penting/{id}',   [ImportantDayController::class, 'destroy'])->name('hari-penting.destroy');
 });
+
+// ─── Storage Fallback Route (Windows / Cloudflare Tunnel / Local Junction Support) ───
+Route::get('/storage/{path}', function ($path) {
+    $fullPath = storage_path('app/public/' . $path);
+    if (!file_exists($fullPath)) {
+        abort(404);
+    }
+    $mime = mime_content_type($fullPath) ?: 'image/webp';
+    return response()->file($fullPath, [
+        'Content-Type'  => $mime,
+        'Cache-Control' => 'no-cache, private',
+    ]);
+})->where('path', '.*');

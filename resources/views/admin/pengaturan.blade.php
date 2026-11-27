@@ -6,7 +6,8 @@
 
 @push('styles')
 <!-- Leaflet CSS for Map Picker -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 <style>
     .leaflet-container {
         background-color: #0b1120 !important;
@@ -687,8 +688,8 @@ function officeSettings() {
                 if (!mapEl || this.map) return;
 
                 if (typeof L === 'undefined') {
-                    if (attempt < 40) {
-                        setTimeout(() => tryInit(attempt + 1), 60);
+                    if (attempt < 100) {
+                        setTimeout(() => tryInit(attempt + 1), 50);
                     }
                     return;
                 }

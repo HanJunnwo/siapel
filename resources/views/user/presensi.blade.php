@@ -7,8 +7,8 @@
     <title>Presensi Mandiri – SIAPEL Diskominfo Sumut</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <!-- Leaflet for Geofence Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
     <!-- Zero-Flicker Theme Detection & Application Script -->
     <script>
@@ -1018,13 +1018,27 @@
 
                         </button>
                         @else
-                        <div class="no-session-banner w-full rounded-xl sm:rounded-2xl py-3.5 sm:py-4 flex items-center justify-center gap-2.5 font-bold text-gray-500 text-xs sm:text-base"
-                             style="background:#111827;border:1px dashed #374151;">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                            </svg>
-                            <span>Tidak Ada Sesi Absensi Aktif</span>
-                        </div>
+                            @if(isset($todayHoliday) && $todayHoliday)
+                            <div class="w-full rounded-xl sm:rounded-2xl p-4 text-center border border-amber-500/30"
+                                 style="background:rgba(245,158,11,.08);">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold mb-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                    <span>Hari Libur Nasional</span>
+                                </div>
+                                <h4 class="text-xs sm:text-sm font-bold text-white">{{ $todayHoliday->nama }}</h4>
+                                <p class="text-[11px] sm:text-xs text-gray-400 mt-1">
+                                    Presensi reguler ditiadakan bertepatan dengan Hari Libur Resmi Nasional.
+                                </p>
+                            </div>
+                            @else
+                            <div class="no-session-banner w-full rounded-xl sm:rounded-2xl py-3.5 sm:py-4 flex items-center justify-center gap-2.5 font-bold text-gray-500 text-xs sm:text-base"
+                                 style="background:#111827;border:1px dashed #374151;">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                <span>Tidak Ada Sesi Absensi Aktif</span>
+                            </div>
+                            @endif
                         @endif
                     </div>
 

@@ -11,17 +11,11 @@
     <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
             <h2 class="text-xs sm:text-base font-bold text-white truncate">Daftar Agenda Hari Besar</h2>
-            <p class="text-[10px] sm:text-xs text-slate-400 truncate flex items-center gap-1.5">
-                <span>Atur upacara & jam presensi</span>
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-                    <span class="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Auto-clean aktif
-                </span>
-            </p>
+            <p class="text-[10px] sm:text-xs text-slate-400 truncate">Atur upacara & jam presensi</p>
         </div>
-        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/15 shrink-0 whitespace-nowrap">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Tambah Jadwal</span>
+        <a href="{{ route('admin.hari-penting.create') }}" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/15 shrink-0 whitespace-nowrap active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            <span>Tambah Acara</span>
         </a>
     </div>
 

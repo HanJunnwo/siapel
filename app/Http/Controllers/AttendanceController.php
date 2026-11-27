@@ -71,11 +71,18 @@ class AttendanceController extends Controller
             }
         }
 
-        // ── 2. Validasi Jadwal Real-time WIB (Backend) ─────────────────────
-        $apelMulai   = AppSetting::get('apel_jam_mulai',   '07:30');
-        $apelSelesai = AppSetting::get('apel_jam_selesai', '08:00');
+        // ── 2. Validasi Jadwal Real-time WIB (Backend) & Hari Libur Nasional ─────
+        $todayHoliday = \App\Services\HolidayService::getHoliday($todayDate);
+        $apelMulai    = AppSetting::get('apel_jam_mulai',   '07:30');
+        $apelSelesai  = AppSetting::get('apel_jam_selesai', '08:00');
 
         if ($request->jenis === 'apel') {
+            if ($todayHoliday) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Apel Pagi hari ini ditiadakan karena bertepatan dengan Hari Libur Nasional ({$todayHoliday->nama}).",
+                ], 422);
+            }
             if ($dayOfWeek !== 1 || $currentTime < $apelMulai || $currentTime > $apelSelesai) {
                 return response()->json([
                     'success' => false,
@@ -102,6 +109,12 @@ class AttendanceController extends Controller
                 ], 422);
             }
         } elseif ($request->jenis === 'harian') {
+            if ($todayHoliday) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Absensi harian tidak dibuka hari ini karena bertepatan dengan Hari Libur Nasional ({$todayHoliday->nama}).",
+                ], 422);
+            }
             if (!in_array($dayOfWeek, [1, 2, 3, 4, 5])) {
                 return response()->json(['success' => false, 'message' => 'Absen harian hanya aktif hari kerja (Senin–Jumat).'], 422);
             }

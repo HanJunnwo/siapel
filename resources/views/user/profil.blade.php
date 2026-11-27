@@ -256,16 +256,14 @@
     <!-- User Identity Overview Card -->
     <div class="card-box rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center" style="background:#0f172a;border:1px solid #1e293b;">
         <div class="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2.5 sm:mb-3" id="profil-avatar-top-container">
-            @if(auth()->user()->face_photo_path)
-                <img src="/storage/{{ auth()->user()->face_photo_path }}" class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto" alt="Foto Wajah" onerror="this.style.display='none'; document.getElementById('profil-avatar-fallback').style.display='flex';">
-                <div id="profil-avatar-fallback" style="display:none;" class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                </div>
-            @else
-                <div class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                </div>
-            @endif
+            <img id="profil-top-avatar-img"
+                 src="{{ auth()->user()->face_photo_path ? asset('storage/' . auth()->user()->face_photo_path) . '?v=' . (auth()->user()->face_registered_at?->timestamp ?? time()) : '' }}"
+                 class="profil-face-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-cyan-500/40 mx-auto {{ auth()->user()->face_photo_path ? '' : 'hidden' }}"
+                 alt="Foto Wajah"
+                 onerror="this.classList.add('hidden'); document.getElementById('profil-avatar-fallback').classList.remove('hidden');">
+            <div id="profil-avatar-fallback" class="user-profile-avatar w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-xl sm:text-2xl font-bold mx-auto shadow-lg text-white {{ auth()->user()->face_photo_path ? 'hidden' : '' }}">
+                {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+            </div>
             <div class="absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-400 shadow-sm" title="Akun Aktif"></div>
         </div>
 
@@ -541,18 +539,19 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="profil-biometric-avatar-box" class="shrink-0">
-                    @if(auth()->user()->face_photo_path)
-                        <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm">
-                            <img src="/storage/{{ auth()->user()->face_photo_path }}" class="profil-face-avatar w-full h-full object-cover" alt="Foto Wajah" onerror="this.parentElement.innerHTML='<div class=\'biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0\'><svg class=\'w-5 h-5\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M4 8V6a2 2 0 0 1 2-2h2\'/><path d=\'M4 16v2a2 2 0 0 0 2 2h2\'/><path d=\'M16 4h2a2 2 0 0 1 2 2v2\'/><path d=\'M16 20h2a2 2 0 0 0 2-2v-2\'/><circle cx=\'12\' cy=\'12\' r=\'3.2\'/></svg></div>';">
+                        <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-emerald-500/40 shadow-sm relative">
+                            <img id="profil-section3-avatar-img"
+                                 src="{{ auth()->user()->face_photo_path ? asset('storage/' . auth()->user()->face_photo_path) . '?v=' . (auth()->user()->face_registered_at?->timestamp ?? time()) : '' }}"
+                                 class="profil-face-avatar w-full h-full object-cover {{ auth()->user()->face_photo_path ? '' : 'hidden' }}"
+                                 alt="Foto Wajah"
+                                 onerror="this.classList.add('hidden'); document.getElementById('profil-section3-avatar-fallback').classList.remove('hidden');">
+                            <div id="profil-section3-avatar-fallback" class="biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center {{ auth()->user()->face_photo_path ? 'hidden' : '' }}">
+                                <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+                                    <circle cx="12" cy="12" r="3.2"/>
+                                </svg>
+                            </div>
                         </div>
-                    @else
-                        <div class="biometric-avatar-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-                                <circle cx="12" cy="12" r="3.2"/>
-                            </svg>
-                        </div>
-                    @endif
                     </div>
                     <div class="min-w-0">
                         <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">Verifikasi Wajah</h4>

@@ -18,6 +18,15 @@
                 document.documentElement.classList.remove('light');
                 document.documentElement.classList.add('dark');
             }
+
+            @if(isset($floatingNotices) && $floatingNotices->count() > 0)
+            const sessionNoticeKey = 'siapel_announcement_closed_user_{{ auth()->id() }}';
+            try {
+                if (sessionStorage.getItem(sessionNoticeKey) !== '1') {
+                    document.documentElement.classList.add('has-notice-modal');
+                }
+            } catch(e) {}
+            @endif
         })();
     </script>
 
@@ -108,13 +117,15 @@
             border-color: #bae6fd !important;
         }
 
-        /* ── INTERSTITIAL MODAL POPUP (IKLAN/PERINGATAN DINAS) ───── */
-        .popup-notice-backdrop {
-            background-color: rgba(9, 13, 22, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+        /* ── ZERO-FLICKER MODAL ISOLATION (HIDES NAV BAR & LOCKS SCROLL) ── */
+        html.has-notice-modal #user-bottom-nav {
+            display: none !important;
         }
-        /* Simple Compact Zero-Scroll Announcement Modal Styles */
+        html.has-notice-modal body {
+            overflow: hidden !important;
+        }
+
+        /* ── INTERSTITIAL MODAL POPUP (IKLAN/PERINGATAN DINAS) ───── */
         .popup-notice-backdrop {
             background-color: rgba(9, 13, 22, 0.85);
             backdrop-filter: blur(14px);
@@ -453,6 +464,37 @@
                 </a>
             </div>
         @else
+            @if(isset($todayHoliday) && $todayHoliday)
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold mb-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span>Hari Libur Nasional: {{ $todayHoliday->nama }}</span>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
+                            Hari Libur Resmi Nasional
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
+                            Presensi harian dan apel pagi hari ini otomatis ditiadakan tanpa catatan alpa.
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Libur Resmi</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-gray-800 flex items-center justify-between text-[11px] sm:text-xs text-gray-400 flex-wrap gap-2">
+                    <div>
+                        Hari Kerja Efektif: <strong class="text-cyan-400 font-bold">{{ $stats['totalHariKerja'] }} Hari</strong> (Hari Libur Tidak Dihitung Alpa)
+                    </div>
+                    <a href="{{ route('user.riwayat') }}" class="text-cyan-400 font-semibold hover:underline flex items-center gap-1">
+                        <span>Rincian Absen</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            @else
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5 {{ $todayAttendances->count() ? 'status-pill-hadir' : 'status-pill-belum' }}">
@@ -500,6 +542,7 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
+            @endif
         @endif
     </div>
 
@@ -640,13 +683,24 @@
             try {
                 sessionStorage.setItem(this.sessionKey, '1');
             } catch(e){}
+            document.documentElement.classList.remove('has-notice-modal');
+            document.body.classList.remove('overflow-hidden');
+            const bottomNav = document.getElementById('user-bottom-nav');
+            if (bottomNav) bottomNav.style.display = 'block';
         },
         init() {
             try {
                 if (sessionStorage.getItem(this.sessionKey) === '1') {
                     this.dismissed = true;
+                    document.documentElement.classList.remove('has-notice-modal');
                 }
             } catch(e){}
+            if (!this.dismissed && this.notices && this.notices.length > 0) {
+                document.documentElement.classList.add('has-notice-modal');
+                document.body.classList.add('overflow-hidden');
+                const bottomNav = document.getElementById('user-bottom-nav');
+                if (bottomNav) bottomNav.style.display = 'none';
+            }
         }
      }"
      x-show="!dismissed && notices.length > 0"
@@ -781,7 +835,7 @@
 {{-- ══════════════════════════════════════════════════════════
      BOTTOM NAVIGATION (Mobile Native App Bar)
 ══════════════════════════════════════════════════════════ --}}
-<nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+<nav id="user-bottom-nav" class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
     <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
         <!-- Beranda Active -->
         <a href="{{ route('user.dashboard') }}" class="nav-item active text-cyan-400">

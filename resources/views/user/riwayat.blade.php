@@ -137,6 +137,30 @@
             font-weight: 700 !important;
         }
 
+        .badge-status-ongoing {
+            background: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.35);
+        }
+        html.light .badge-status-ongoing {
+            background: #e0f2fe !important;
+            color: #0284c7 !important;
+            border: 1px solid #7dd3fc !important;
+            font-weight: 700 !important;
+        }
+
+        .badge-status-neutral {
+            background: rgba(100, 116, 139, 0.15);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.35);
+        }
+        html.light .badge-status-neutral {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #cbd5e1 !important;
+            font-weight: 700 !important;
+        }
+
         .date-box-hadir {
             background: rgba(34, 197, 94, 0.12);
             border: 1px solid rgba(34, 197, 94, 0.3);
@@ -158,6 +182,30 @@
             background: #fef2f2 !important;
             border: 1.5px solid #fca5a5 !important;
             color: #b91c1c !important;
+            font-weight: 800 !important;
+        }
+
+        .date-box-ongoing {
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #22d3ee;
+        }
+        html.light .date-box-ongoing {
+            background: #f0fdfa !important;
+            border: 1.5px solid #67e8f9 !important;
+            color: #0e7490 !important;
+            font-weight: 800 !important;
+        }
+
+        .date-box-neutral {
+            background: rgba(100, 116, 139, 0.12);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            color: #94a3b8;
+        }
+        html.light .date-box-neutral {
+            background: #f8fafc !important;
+            border: 1.5px solid #cbd5e1 !important;
+            color: #475569 !important;
             font-weight: 800 !important;
         }
 
@@ -264,27 +312,39 @@
             <div>
                 <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Rincian Presensi</h1>
                 <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
-                    {{ $user->name }} · {{ $user->isPegawai() ? 'Pegawai ASN' : 'Peserta Magang' }}
+                    {{ $user->name }} · {{ $user->tipe_user_label }}
                 </p>
             </div>
         </div>
         <div class="hidden sm:flex items-center gap-2">
             <span class="text-xs px-3 py-1.5 rounded-xl font-semibold"
                   style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
-                {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }}
+                @if($user->isPegawai())
+                    NIP: {{ $user->nip ?? '-' }}
+                @elseif($user->isAhliBidang())
+                    No. Kontrak: {{ $user->nomor_kontrak ?? $user->nim_nisn ?? '-' }}
+                @else
+                    NIM: {{ $user->nim_nisn ?? '-' }}
+                @endif
             </span>
         </div>
     </div>
 
-    <!-- ── 2. PERIODE MAGANG (CLEAN & NON-REDUNDANT) ───────────────────── -->
+    <!-- ── 2. PERIODE MAGANG / KONTRAK / TUGAS ──────────────────────────── -->
     <div class="period-card rounded-xl sm:rounded-2xl p-3 sm:p-5 mb-3.5 sm:mb-5 transition-colors">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] sm:text-[11px] font-bold text-cyan-500 uppercase tracking-wider">
-                        {{ $user->isPemagang() ? 'Periode Magang' : 'Periode Tugas' }}
+                        @if($user->isPemagang())
+                            Periode Magang
+                        @elseif($user->isAhliBidang())
+                            Periode Kontrak
+                        @else
+                            Periode Tugas
+                        @endif
                     </span>
-                    @if($user->isPemagang())
+                    @if($user->hasContractPeriod())
                         @if($user->isMagangBelumMulai())
                             <span class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-bold"
                                   style="background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);">
@@ -293,7 +353,7 @@
                         @elseif($user->isMagangSelesai())
                             <span class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-bold"
                                   style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);">
-                                Masa Magang Selesai
+                                {{ $user->isAhliBidang() ? 'Masa Kontrak Selesai' : 'Masa Magang Selesai' }}
                             </span>
                         @elseif($analytics['sisaHariMagang'] !== null)
                             <span class="badge-sisa-magang text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full">
@@ -317,6 +377,9 @@
                     @if($user->isPemagang())
                         {{ $user->asal_sekolah ?? 'Universitas / Sekolah Mitra' }}
                         @if($user->bidang) · <span class="text-gray-300 font-medium">{{ $user->bidang }}</span> @endif
+                    @elseif($user->isAhliBidang())
+                        Dinas Komunikasi dan Informatika Provinsi Sumatera Utara
+                        @if($user->posisi_ahli) · <span class="text-gray-300 font-medium">{{ $user->posisi_ahli }}</span> @endif
                     @else
                         Dinas Komunikasi dan Informatika Provinsi Sumatera Utara
                     @endif
@@ -327,7 +390,7 @@
             <div class="self-start sm:self-center">
                 <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold"
                       style="background:#111827;border:1px solid #1f2937;color:#94a3b8;">
-                    {{ $analytics['totalHariKerja'] }} Hari Kerja Berjalan
+                    {{ $analytics['totalHariKerja'] }} {{ $user->isPemagang() ? 'Hari Kerja Berjalan' : 'Agenda Sesi Berjalan' }}
                 </span>
             </div>
         </div>
@@ -383,10 +446,12 @@
             <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">Tanpa presensi</p>
         </div>
 
-        <!-- KPI 4: Hari Kerja Efektif -->
+        <!-- KPI 4: Hari Kerja Efektif / Agenda -->
         <div class="kpi-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
             <div>
-                <p class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 sm:mb-2">Hari Kerja</p>
+                <p class="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 sm:mb-2">
+                    {{ $user->isPemagang() ? 'Hari Kerja' : 'Agenda Sesi' }}
+                </p>
                 <div class="flex items-baseline gap-1">
                     <span class="text-xl sm:text-3xl font-black text-white kpi-val-neutral leading-none">
                         {{ $analytics['totalHariKerja'] }}
@@ -394,7 +459,9 @@
                     <span class="text-[11px] sm:text-xs font-semibold text-gray-400">Hari</span>
                 </div>
             </div>
-            <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">Senin – Jumat</p>
+            <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">
+                {{ $user->isPemagang() ? 'Senin – Jumat' : 'Apel & Upacara' }}
+            </p>
         </div>
 
     </div>
@@ -403,14 +470,22 @@
     <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h2 class="text-sm font-bold text-white uppercase tracking-wider">Log Rincian Presensi Harian</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Daftar kehadiran dan ketidakhadiran per hari kerja</p>
+            <p class="text-xs text-gray-400 mt-0.5">Daftar kehadiran dan ketidakhadiran per agenda kedinasan</p>
         </div>
 
         <!-- Month Filter Dropdown -->
         <form method="GET" action="{{ route('user.riwayat') }}" class="flex items-center gap-2">
             <select name="periode" onchange="this.form.submit()"
                     class="rounded-xl px-3.5 py-2 text-xs font-bold text-white bg-slate-900 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="">Seluruh Periode Magang</option>
+                <option value="">
+                    @if($user->isPemagang())
+                        Seluruh Periode Magang
+                    @elseif($user->isAhliBidang())
+                        Seluruh Periode Kontrak
+                    @else
+                        Seluruh Periode Tugas
+                    @endif
+                </option>
                 @foreach($analytics['filterMonths'] as $fm)
                     <option value="{{ $fm['value'] }}" {{ $selectedPeriode === $fm['value'] ? 'selected' : '' }}>
                         Bulan {{ $fm['label'] }}
@@ -427,22 +502,25 @@
         </form>
     </div>
 
-    <!-- ── 5. TIMELINE / DAY-BY-DAY ATTENDANCE LOG (KAYA TADI AJA) ───────── -->
+    <!-- ── 5. TIMELINE / DAY-BY-DAY ATTENDANCE LOG ───────────────────────── -->
     <div class="space-y-2.5 sm:space-y-3 mb-6 sm:mb-8">
         @forelse($dailyLogs as $item)
         @php
-            $isHadir = ($item['status'] === 'hadir');
-            $isLibur = ($item['status'] === 'libur');
-            $dateCarbon = $item['carbon'];
-            $firstAtt = $isHadir ? $item['attendances']->first() : null;
+            $isHadir      = ($item['status'] === 'hadir');
+            $isLibur      = ($item['status'] === 'libur');
+            $isBelumAbsen = ($item['status'] === 'belum_absen');
+            $isTidakAda   = ($item['status'] === 'tidak_ada_jadwal');
+            $isAlpa       = ($item['status'] === 'tidak_hadir');
+            $dateCarbon   = $item['carbon'];
+            $firstAtt     = $isHadir ? $item['attendances']->first() : null;
         @endphp
 
-        <div class="log-row-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition {{ (!$isHadir && !$isLibur) ? 'is-alpa' : '' }}">
+        <div class="log-row-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition {{ $isAlpa ? 'is-alpa' : '' }}">
 
             <!-- Left: Date & Status Indicator -->
             <div class="flex items-start gap-2.5 sm:gap-3.5">
-                <!-- Date Square Box (10x10 / 12x12) -->
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : ($isLibur ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'date-box-alpa') }}">
+                <!-- Date Square Box -->
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : ($isLibur ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : ($isBelumAbsen ? 'date-box-ongoing' : ($isTidakAda ? 'date-box-neutral' : 'date-box-alpa'))) }}">
                     <span class="text-xs sm:text-sm">{{ $dateCarbon->format('d') }}</span>
                     <span class="text-[9px] sm:text-[10px] uppercase font-semibold">{{ $dateCarbon->translatedFormat('M') }}</span>
                 </div>
@@ -481,10 +559,20 @@
                             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             <span>Libur Nasional: {{ $item['holiday_name'] ?? 'Hari Libur Resmi' }}</span>
                         </p>
+                    @elseif($isBelumAbsen)
+                        <p class="text-[11px] sm:text-xs text-cyan-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
+                            <svg class="w-3 h-3 flex-shrink-0 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Belum presensi · Sesi aktif {{ $item['session_desc'] ?? 'hari ini' }}</span>
+                        </p>
+                    @elseif($isTidakAda)
+                        <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-medium">
+                            <svg class="w-3 h-3 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                            <span>Tidak ada agenda apel atau upacara pada hari ini</span>
+                        </p>
                     @else
                         <p class="text-[11px] sm:text-xs text-rose-500 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
                             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                            <span>Tidak ada presensi (Alpa)</span>
+                            <span>Tidak ada presensi (Alpa) · Melewati batas waktu</span>
                         </p>
                     @endif
                 </div>
@@ -518,6 +606,16 @@
                     <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span>Libur</span>
+                    </span>
+                @elseif($isBelumAbsen)
+                    <span class="badge-status-ongoing text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Belum Absen</span>
+                    </span>
+                @elseif($isTidakAda)
+                    <span class="badge-status-neutral text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                        <span>Tidak Ada Agenda</span>
                     </span>
                 @else
                     <span class="badge-status-alpa text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">

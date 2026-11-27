@@ -180,10 +180,12 @@ class UserController extends Controller
      */
     private function calculateAttendanceMetrics($user, $filterYear = null, $filterMonth = null)
     {
-        $today = Carbon::today('Asia/Jakarta');
+        $today       = Carbon::today('Asia/Jakarta');
+        $now         = Carbon::now('Asia/Jakarta');
+        $currentTime = $now->format('H:i');
 
         // Periode keseluruhan
-        if ($user->isPemagang() && $user->tanggal_mulai_magang) {
+        if ($user->hasContractPeriod() && $user->tanggal_mulai_magang) {
             $fullStart = Carbon::parse($user->tanggal_mulai_magang)->startOfDay();
             $fullEnd   = $user->tanggal_selesai_magang ? Carbon::parse($user->tanggal_selesai_magang)->endOfDay() : $today->copy()->endOfDay();
         } else {
@@ -218,20 +220,22 @@ class UserController extends Controller
             $rangeEnd   = $fullEnd->copy();
         }
 
-        // Hari kerja efektif hanya sampai hari ini (hari masa depan belum dianggap alpa)
+        // Hari kerja efektif hanya sampai hari ini (hari masa depan belum dianalisis)
         $effectiveEnd = $rangeEnd->lt($today) ? $rangeEnd : $today;
 
-        $workingDays = [];
-        if ($rangeStart->lte($effectiveEnd)) {
-            $period = CarbonPeriod::create($rangeStart, $effectiveEnd);
-            foreach ($period as $date) {
-                if ($date->isWeekday() && !\App\Services\HolidayService::isHoliday($date)) {
-                    $workingDays[] = $date->format('Y-m-d');
-                }
-            }
-        }
+        // Ambil pengaturan jadwal absensi
+        $settings         = AppSetting::asArray();
+        $apelSelesai      = $settings['apel_jam_selesai'] ?? '08:00';
+        $jamHarianSelesai = $settings['jam_absen_harian_selesai'] ?? '23:59';
 
-        // Ambil data absensi dalam rentang
+        // Ambil data Hari Penting dalam rentang
+        $importantDaysInRange = ImportantDay::whereBetween('tanggal', [$rangeStart->format('Y-m-d'), $effectiveEnd->format('Y-m-d')])
+            ->get()
+            ->groupBy(function ($item) {
+                return Carbon::parse($item->tanggal)->format('Y-m-d');
+            });
+
+        // Ambil data absensi user dalam rentang
         $attendances = Attendance::with('importantDay')
             ->where('user_id', $user->id)
             ->whereBetween('tanggal', [$rangeStart->format('Y-m-d'), $effectiveEnd->format('Y-m-d')])
@@ -241,38 +245,122 @@ class UserController extends Controller
                 return Carbon::parse($item->tanggal)->format('Y-m-d');
             });
 
-        $totalHariKerja   = count($workingDays);
-        $attendedDates    = $attendances->keys()->toArray();
-        $attendedWeekdays = array_intersect($workingDays, $attendedDates);
-        $totalHadir       = count($attendances);
-        $totalAlpa        = max(0, $totalHariKerja - count($attendedWeekdays));
-        $rate             = $totalHariKerja > 0 ? min(100, round((count($attendedWeekdays) / $totalHariKerja) * 100, 1)) : 0;
-        $sisaHariMagang   = $user->sisaHariMagang();
+        $workingDays = [];
+        $dailyLogs   = [];
+        $totalAlpa   = 0;
 
-        // Bangun day-by-day logs untuk timeline (tanggal terbaru di atas)
-        $allLogDates = array_unique(array_merge($workingDays, $attendedDates));
-        rsort($allLogDates);
+        if ($rangeStart->lte($effectiveEnd)) {
+            $period = CarbonPeriod::create($rangeStart, $effectiveEnd);
+            foreach ($period as $date) {
+                $dStr      = $date->format('Y-m-d');
+                $d         = $date->copy()->locale('id');
+                $isToday   = $date->isToday();
+                $isWeekday = $date->isWeekday();
+                $isMonday  = ($date->dayOfWeek === 1);
 
-        $dailyLogs = [];
-        foreach ($allLogDates as $dStr) {
-            $d = Carbon::parse($dStr, 'Asia/Jakarta')->locale('id');
-            $hasAttendance = isset($attendances[$dStr]);
-            $holiday = \App\Services\HolidayService::getHoliday($dStr);
-            $isHoliday = !empty($holiday);
+                $holiday   = \App\Services\HolidayService::getHoliday($dStr);
+                $isHoliday = !empty($holiday);
+                $hasAtt    = isset($attendances[$dStr]);
 
-            $status = $hasAttendance ? 'hadir' : ($isHoliday ? 'libur' : 'tidak_hadir');
+                // Cek apakah tanggal ini memiliki sesi absensi wajib bagi peran user
+                $hasRequiredSession = false;
+                $sessionDeadline    = null;
+                $sessionDesc        = null;
 
-            $dailyLogs[] = [
-                'date_str'     => $dStr,
-                'carbon'       => $d,
-                'is_today'     => $d->isToday(),
-                'is_weekday'   => $d->isWeekday(),
-                'is_holiday'   => $isHoliday,
-                'holiday_name' => $holiday ? $holiday->nama : null,
-                'status'       => $status,
-                'attendances'  => $hasAttendance ? $attendances[$dStr] : collect(),
-            ];
+                if (!$isHoliday) {
+                    if ($user->isPemagang()) {
+                        // Pemagang: Sesi harian Senin - Jumat
+                        if ($isWeekday) {
+                            $hasRequiredSession = true;
+                            $sessionDeadline    = $jamHarianSelesai;
+                            $sessionDesc        = 'Absen Masuk Harian (s/d ' . $jamHarianSelesai . ' WIB)';
+                        }
+                    } elseif ($user->isAhliBidang() || $user->isPegawai()) {
+                        // Ahli Bidang & Pegawai ASN: Hanya Upacara (Hari Penting) dan Apel Pagi
+                        if ($isMonday) {
+                            $hasRequiredSession = true;
+                            $sessionDeadline    = $apelSelesai;
+                            $sessionDesc        = 'Apel Pagi Gabungan (s/d ' . $apelSelesai . ' WIB)';
+                        }
+
+                        // Cek apakah ada Hari Penting / Upacara pada hari ini yang berlaku untuk user
+                        if (isset($importantDaysInRange[$dStr])) {
+                            $eventsForUser = $importantDaysInRange[$dStr]->filter(function ($hp) use ($user) {
+                                if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
+                                    return false;
+                                }
+                                return true;
+                            });
+
+                            if ($eventsForUser->isNotEmpty()) {
+                                $hasRequiredSession = true;
+                                $latestHpEnd = $eventsForUser->max('jam_selesai');
+                                $hpDeadline  = substr($latestHpEnd, 0, 5);
+                                if (!$sessionDeadline || $hpDeadline > $sessionDeadline) {
+                                    $sessionDeadline = $hpDeadline;
+                                }
+                                $firstHp     = $eventsForUser->first();
+                                $sessionDesc = 'Upacara / Hari Penting: ' . $firstHp->nama_acara . ' (s/d ' . $sessionDeadline . ' WIB)';
+                            }
+                        }
+                    }
+                }
+
+                // Tentukan status log harian
+                if ($hasAtt) {
+                    $status = 'hadir';
+                    $workingDays[] = $dStr;
+                } elseif ($isHoliday) {
+                    $status = 'libur';
+                } elseif ($hasRequiredSession) {
+                    $workingDays[] = $dStr;
+                    if ($isToday) {
+                        // HARI INI: Hanya Alpa jika user belum absen DAN jam sesi telah terlewati
+                        if ($currentTime > $sessionDeadline) {
+                            $status = 'tidak_hadir';
+                            $totalAlpa++;
+                        } else {
+                            // Masih dalam batas waktu sesi berjalan -> Belum Absen (Bukan Alpa)
+                            $status = 'belum_absen';
+                        }
+                    } else {
+                        // Hari kerja masa lalu yang terlewat tanpa presensi -> Alpa
+                        $status = 'tidak_hadir';
+                        $totalAlpa++;
+                    }
+                } else {
+                    // Tanggal di mana tidak ada jadwal / sesi wajib untuk peran user
+                    $status = 'tidak_ada_jadwal';
+                }
+
+                // Simpan ke log jika: tanggal hari ini, atau ada sesi wajib, atau ada absensi, atau hari libur
+                if ($isToday || $hasRequiredSession || $hasAtt || ($isHoliday && $user->isPemagang() && $isWeekday)) {
+                    $dailyLogs[] = [
+                        'date_str'         => $dStr,
+                        'carbon'           => $d,
+                        'is_today'         => $isToday,
+                        'is_weekday'       => $isWeekday,
+                        'is_holiday'       => $isHoliday,
+                        'holiday_name'     => $holiday ? $holiday->nama : null,
+                        'status'           => $status,
+                        'session_desc'     => $sessionDesc,
+                        'session_deadline' => $sessionDeadline,
+                        'attendances'      => $hasAtt ? $attendances[$dStr] : collect(),
+                    ];
+                }
+            }
         }
+
+        // Urutkan tanggal terbaru di atas
+        usort($dailyLogs, function ($a, $b) {
+            return strcmp($b['date_str'], $a['date_str']);
+        });
+
+        $totalHariKerja = count(array_unique($workingDays));
+        $totalHadir     = count($attendances);
+        $evaluatedDays  = $totalHadir + $totalAlpa;
+        $rate           = $evaluatedDays > 0 ? min(100, round(($totalHadir / $evaluatedDays) * 100, 1)) : 0;
+        $sisaHariMagang = $user->sisaHariMagang();
 
         return [
             'fullStart'       => $fullStart,
@@ -576,6 +664,11 @@ class UserController extends Controller
 
         if ($user->isPegawai()) {
             $rules['nip'] = 'required|string|max:30|unique:users,nip,' . $user->id;
+        } elseif ($user->isAhliBidang()) {
+            $rules['nomor_kontrak']          = 'required|string|max:100';
+            $rules['posisi_ahli']            = 'nullable|string|max:255';
+            $rules['tanggal_mulai_magang']   = 'required|date';
+            $rules['tanggal_selesai_magang'] = 'required|date|after:tanggal_mulai_magang';
         } elseif ($user->isPemagang()) {
             $rules['nim_nisn']               = 'required|string|max:50';
             $rules['asal_sekolah']           = 'required|string|max:255';
@@ -586,7 +679,7 @@ class UserController extends Controller
         $messages = [
             'nip.unique'                   => 'NIP ini telah digunakan oleh akun lain.',
             'email.unique'                 => 'Email ini telah digunakan oleh akun lain.',
-            'tanggal_selesai_magang.after' => 'Tanggal selesai magang harus setelah tanggal mulai magang.',
+            'tanggal_selesai_magang.after' => 'Tanggal selesai kontrak / magang harus setelah tanggal mulai.',
             'password.confirmed'           => 'Konfirmasi password baru tidak cocok.',
             'password.min'                 => 'Password baru minimal harus 6 karakter.',
         ];
@@ -601,6 +694,11 @@ class UserController extends Controller
 
         if ($user->isPegawai()) {
             $data['nip'] = $validated['nip'];
+        } elseif ($user->isAhliBidang()) {
+            $data['nomor_kontrak']          = $validated['nomor_kontrak'];
+            $data['posisi_ahli']            = $validated['posisi_ahli'] ?? null;
+            $data['tanggal_mulai_magang']   = $validated['tanggal_mulai_magang'];
+            $data['tanggal_selesai_magang'] = $validated['tanggal_selesai_magang'];
         } elseif ($user->isPemagang()) {
             $data['nim_nisn']               = $validated['nim_nisn'];
             $data['asal_sekolah']           = $validated['asal_sekolah'];

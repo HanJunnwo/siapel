@@ -397,7 +397,7 @@
                     <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5"
                          style="background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span>Masa Magang Belum Dimulai</span>
+                        <span>{{ $user->isAhliBidang() ? 'Masa Kontrak Belum Dimulai' : 'Masa Magang Belum Dimulai' }}</span>
                     </div>
 
                     <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
@@ -405,7 +405,7 @@
                     </h2>
 
                     <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">
-                        Periode magang dijadwalkan <strong class="text-gray-200">{{ $user->tanggal_mulai_magang ? $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ $user->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays($user->tanggal_mulai_magang) : 0 }} hari).
+                        Periode {{ $user->isAhliBidang() ? 'kontrak' : 'magang' }} dijadwalkan <strong class="text-gray-200">{{ $user->tanggal_mulai_magang ? $user->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ $user->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays($user->tanggal_mulai_magang) : 0 }} hari).
                         @if($user->hasFaceRegistered())
                             <span class="text-emerald-400 font-semibold block sm:inline mt-0.5 sm:mt-0">Data wajah biometrik telah siap.</span>
                         @else
@@ -449,11 +449,11 @@
                     <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold mb-1.5"
                          style="background:rgba(239,68,68,0.12);color:#ef4444;border:1px solid rgba(239,68,68,0.25);">
                         <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
-                        <span>Masa Magang Telah Berakhir</span>
+                        <span>{{ $user->isAhliBidang() ? 'Masa Kontrak Telah Berakhir' : 'Masa Magang Telah Berakhir' }}</span>
                     </div>
 
                     <h2 class="text-sm sm:text-base font-bold text-white leading-snug">
-                        Periode Magang Telah Berakhir
+                        Periode {{ $user->isAhliBidang() ? 'Kontrak' : 'Magang' }} Telah Berakhir
                     </h2>
 
                     <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-lg leading-relaxed">

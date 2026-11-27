@@ -750,22 +750,29 @@
                         <h1 class="font-bold text-sm sm:text-lg text-white leading-tight">{{ auth()->user()->name }}</h1>
                         <span class="header-role-badge text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
                               style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
-                            {{ auth()->user()->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                            {{ auth()->user()->tipe_user_label }}
                         </span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
-                        {{ auth()->user()->isPegawai() ? 'NIP: ' . auth()->user()->nip : 'NIM: ' . auth()->user()->nim_nisn }} · Terminal Presensi
+                        @if(auth()->user()->isPegawai())
+                            NIP: {{ auth()->user()->nip ?? '-' }}
+                        @elseif(auth()->user()->isAhliBidang())
+                            No. Kontrak: {{ auth()->user()->nomor_kontrak ?? auth()->user()->nim_nisn ?? '-' }}
+                        @else
+                            NIM: {{ auth()->user()->nim_nisn ?? '-' }}
+                        @endif
+                        · Terminal Presensi
                     </p>
                 </div>
             </div>
 
             <!-- Header Right Badges -->
             <div class="hidden sm:flex items-center gap-3">
-                @if(auth()->user()->isPemagang())
+                @if(auth()->user()->hasContractPeriod())
                     @php $sisa = auth()->user()->sisaHariMagang(); @endphp
                     <span class="header-sisa-badge text-xs px-3 py-1.5 rounded-xl font-semibold"
                           style="background:#0f2d1a;color:#4ade80;border:1px solid #22c55e40;">
-                        Sisa {{ $sisa ?? 0 }} Hari
+                        Sisa {{ $sisa ?? 0 }} Hari {{ auth()->user()->isAhliBidang() ? 'Kontrak' : 'Magang' }}
                     </span>
                 @endif
                 <div class="header-wib-badge flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium"
@@ -943,7 +950,7 @@
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                         <span>Wajah Biometrik Siap</span>
                                     </div>
-                                    <h4 class="text-xs sm:text-sm font-bold text-white">Masa Magang Belum Dimulai</h4>
+                                    <h4 class="text-xs sm:text-sm font-bold text-white">{{ auth()->user()->isAhliBidang() ? 'Masa Kontrak Belum Dimulai' : 'Masa Magang Belum Dimulai' }}</h4>
                                     <p class="text-[11px] sm:text-xs text-gray-400 mt-1 max-w-sm mx-auto leading-relaxed">
                                         Dimulai pada <strong>{{ auth()->user()->tanggal_mulai_magang ? auth()->user()->tanggal_mulai_magang->locale('id')->translatedFormat('d F Y') : '-' }}</strong> (Sisa {{ auth()->user()->tanggal_mulai_magang ? Carbon\Carbon::today('Asia/Jakarta')->diffInDays(auth()->user()->tanggal_mulai_magang) : 0 }} hari lagi).
                                     </p>
@@ -951,7 +958,7 @@
                         @elseif($isMagangSelesai)
                             <div class="rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-red-500/30"
                                  style="background:rgba(239,68,68,.06);">
-                                <h4 class="text-xs sm:text-sm font-bold text-red-400">Masa Magang Telah Berakhir</h4>
+                                <h4 class="text-xs sm:text-sm font-bold text-red-400">{{ auth()->user()->isAhliBidang() ? 'Masa Kontrak Telah Berakhir' : 'Masa Magang Telah Berakhir' }}</h4>
                                 <p class="text-[11px] sm:text-xs text-gray-400 mt-1">
                                     Selesai pada {{ auth()->user()->tanggal_selesai_magang ? auth()->user()->tanggal_selesai_magang->locale('id')->translatedFormat('d F Y') : '-' }}. Terima kasih atas dedikasi Anda.
                                 </p>

@@ -116,30 +116,37 @@ class AdminController extends Controller
             $selectedApelDate = $request->get('tanggal_apel', $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday);
 
             // Daftar tanggal apel dari masa ke masa untuk dropdown & selector
-            $recentApelDates = Attendance::where('jenis', 'apel')
+            $recordedApelDates = Attendance::where('jenis', 'apel')
                 ->select('tanggal')
                 ->distinct()
                 ->orderBy('tanggal', 'desc')
-                ->limit(12)
+                ->limit(10)
                 ->pluck('tanggal')
                 ->map(fn($d) => Carbon::parse($d)->toDateString())
                 ->toArray();
 
-            if (!in_array($selectedApelDate, $recentApelDates)) {
-                array_unshift($recentApelDates, $selectedApelDate);
+            // Tambahkan daftar hari Senin terkini agar admin dapat memilih pekan yang diinginkan
+            $mondays = [];
+            $curMonday = $now->copy();
+            if (!$curMonday->isMonday()) {
+                $curMonday = $curMonday->previous(Carbon::MONDAY);
+            }
+            for ($i = 0; $i < 6; $i++) {
+                $mondays[] = $curMonday->copy()->subWeeks($i)->toDateString();
             }
 
-            // Query seluruh personel yang wajib apel pada tanggal tersebut
+            $recentApelDates = array_values(array_unique(array_merge($recordedApelDates, $mondays, [$selectedApelDate])));
+            rsort($recentApelDates);
+
+            // Query seluruh personel yang wajib apel (ASN, Pemagang, Tenaga Ahli)
             $baseUserQuery = User::where('role', '!=', 'admin');
             $baseUserQuery->where(function ($q) use ($selectedApelDate) {
                 // Pegawai ASN selalu wajib
                 $q->where('tipe_user', 'pegawai')
-                  // Pemagang & Tenaga Ahli (yang memiliki periode tugas/kontrak)
+                  ->orWhereNull('tipe_user')
+                  // Pemagang & Tenaga Ahli (yang belum berakhir masa kontraknya)
                   ->orWhere(function ($sub) use ($selectedApelDate) {
                       $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
-                          ->where(function ($d) use ($selectedApelDate) {
-                              $d->whereNull('tanggal_mulai_magang')->orWhere('tanggal_mulai_magang', '<=', $selectedApelDate);
-                          })
                           ->where(function ($d) use ($selectedApelDate) {
                               $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $selectedApelDate);
                           });
@@ -372,22 +379,14 @@ class AdminController extends Controller
                   });
             };
 
-            // Query dasar target wajib hadir
+            // Query dasar target wajib hadir (seluruh personel non-admin: ASN, Pemagang, Ahli Bidang)
             $baseTargetQuery = User::where('role', '!=', 'admin');
             if ($hariPenting->target_user === 'pegawai_saja') {
                 $baseTargetQuery->where('tipe_user', 'pegawai');
             } else {
-                $baseTargetQuery->where(function ($q) use ($evDateStr) {
-                    $q->where('tipe_user', 'pegawai')
-                      ->orWhere(function ($sub) use ($evDateStr) {
-                          $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
-                              ->where(function ($d) use ($evDateStr) {
-                                  $d->whereNull('tanggal_mulai_magang')->orWhere('tanggal_mulai_magang', '<=', $evDateStr);
-                              })
-                              ->where(function ($d) use ($evDateStr) {
-                                  $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $evDateStr);
-                              });
-                      });
+                $baseTargetQuery->where(function ($q) {
+                    $q->whereIn('tipe_user', ['pegawai', 'pemagang', 'ahli_bidang'])
+                      ->orWhereNull('tipe_user');
                 });
             }
 

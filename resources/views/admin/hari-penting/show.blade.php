@@ -70,6 +70,7 @@
                     <option value="">Semua Peran</option>
                     <option value="pegawai" {{ request('tipe_user') === 'pegawai' ? 'selected' : '' }}>Pegawai ASN</option>
                     <option value="pemagang" {{ request('tipe_user') === 'pemagang' ? 'selected' : '' }}>Pemagang</option>
+                    <option value="ahli_bidang" {{ request('tipe_user') === 'ahli_bidang' ? 'selected' : '' }}>Ahli Bidang</option>
                 </select>
                 <button type="submit" class="px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-bold text-xs transition shadow-sm shadow-cyan-500/20 shrink-0">
                     Cari
@@ -146,14 +147,14 @@
                             <!-- Avatar Thumbnail -->
                             @if($displayPhoto)
                                 <button
-                                    @click="modalImg = '{{ $displayPhoto }}'; modalName = '{{ addslashes($user->name) }}'; modalDetails = '{{ $user->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • {{ $isHadir ? 'Sudah Absen pada ' . $att->checked_in_at->format('H:i:s') . ' WIB (Jarak: ' . number_format($att->jarak_meter, 0) . 'm)' : 'Belum Melakukan Absensi' }}'; modalOpen = true"
-                                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border {{ $isHadir ? 'border-emerald-400/50 ring-1 ring-emerald-500/20' : ($user->isPegawai() ? 'border-indigo-400/40' : 'border-amber-400/40') }} shrink-0 relative group"
+                                    @click="modalImg = '{{ $displayPhoto }}'; modalName = '{{ addslashes($user->name) }}'; modalDetails = '{{ $user->tipe_user_label }} • {{ $isHadir ? 'Sudah Absen pada ' . $att->checked_in_at->format('H:i:s') . ' WIB (Jarak: ' . number_format($att->jarak_meter, 0) . 'm)' : 'Belum Melakukan Absensi' }}'; modalOpen = true"
+                                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border {{ $isHadir ? 'border-emerald-400/50 ring-1 ring-emerald-500/20' : ($user->isPegawai() ? 'border-indigo-400/40' : ($user->isAhliBidang() ? 'border-indigo-400/40' : 'border-amber-400/40')) }} shrink-0 relative group"
                                     title="Klik untuk memperbesar foto"
                                 >
                                     <img src="{{ $displayPhoto }}" class="w-full h-full object-cover" alt="Foto" onerror="this.style.display='none'">
                                 </button>
                             @else
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs shrink-0">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : ($user->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }} flex items-center justify-center font-bold text-xs shrink-0">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
                             @endif
@@ -161,11 +162,14 @@
                             <div class="min-w-0 flex-1">
                                 <h3 class="font-bold text-white text-xs sm:text-sm leading-tight truncate">{{ $user->name }}</h3>
                                 <div class="flex items-center gap-1.5 mt-0.5 shrink-0 whitespace-nowrap">
-                                    <span class="inline-flex items-center text-[9px] px-1 py-0.2 rounded font-bold shrink-0 whitespace-nowrap {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
-                                        {{ $user->isPegawai() ? 'ASN' : 'Magang' }}
+                                    <span class="inline-flex items-center text-[9px] px-1 py-0.2 rounded font-bold shrink-0 whitespace-nowrap {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : ($user->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }}">
+                                        {{ $user->tipe_user_label }}
                                     </span>
-                                    <span class="text-[10px] font-mono shrink-0 whitespace-nowrap {{ $user->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }}">
-                                        {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }}
+                                    <span class="text-[10px] font-mono shrink-0 whitespace-nowrap {{ $user->isPegawai() ? 'text-cyan-300 font-bold' : ($user->isAhliBidang() ? 'text-indigo-300' : 'text-slate-400') }}">
+                                        @if($user->isPegawai()) NIP: {{ $user->nip ?? '-' }}
+                                        @elseif($user->isAhliBidang()) Kontrak: {{ $user->nomor_kontrak ?? '-' }}
+                                        @else NIM: {{ $user->nim_nisn ?? '-' }}
+                                        @endif
                                     </span>
                                 </div>
                                 <p class="text-[10px] text-slate-400 mt-0.5 truncate">
@@ -230,28 +234,31 @@
                             <td class="py-3 px-4">
                                 @if($displayPhoto)
                                     <button
-                                        @click="modalImg = '{{ $displayPhoto }}'; modalName = '{{ addslashes($user->name) }}'; modalDetails = '{{ $user->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }} • {{ $isHadir ? 'Sudah Absen pada ' . $att->checked_in_at->format('H:i:s') . ' WIB (Jarak: ' . number_format($att->jarak_meter, 0) . 'm)' : 'Belum Melakukan Absensi' }}'; modalOpen = true"
+                                        @click="modalImg = '{{ $displayPhoto }}'; modalName = '{{ addslashes($user->name) }}'; modalDetails = '{{ $user->tipe_user_label }} • {{ $isHadir ? 'Sudah Absen pada ' . $att->checked_in_at->format('H:i:s') . ' WIB (Jarak: ' . number_format($att->jarak_meter, 0) . 'm)' : 'Belum Melakukan Absensi' }}'; modalOpen = true"
                                         class="w-10 h-10 rounded-xl overflow-hidden border {{ $isHadir ? 'border-emerald-400/50 ring-2 ring-emerald-500/20' : 'border-white/15' }} hover:scale-105 transition-all block relative group"
                                         title="Klik untuk memperbesar foto"
                                     >
                                         <img src="{{ $displayPhoto }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                                     </button>
                                 @else
-                                    <div class="w-10 h-10 rounded-xl {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }} flex items-center justify-center font-bold text-xs">
+                                    <div class="w-10 h-10 rounded-xl {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : ($user->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }} flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($user->name, 0, 1)) }}
                                     </div>
                                 @endif
                             </td>
                             <td class="py-3 px-4">
                                 <p class="font-bold text-white text-xs leading-tight">{{ $user->name }}</p>
-                                <p class="text-[11px] font-mono {{ $user->isPegawai() ? 'text-cyan-300 font-bold' : 'text-slate-400' }} mt-0.5">
-                                    {{ $user->isPegawai() ? 'NIP: ' . ($user->nip ?? '-') : 'NIM: ' . ($user->nim_nisn ?? '-') }}
+                                <p class="text-[11px] font-mono {{ $user->isPegawai() ? 'text-cyan-300 font-bold' : ($user->isAhliBidang() ? 'text-indigo-300' : 'text-slate-400') }} mt-0.5">
+                                    @if($user->isPegawai()) NIP: {{ $user->nip ?? '-' }}
+                                    @elseif($user->isAhliBidang()) Kontrak: {{ $user->nomor_kontrak ?? '-' }}
+                                    @else NIM: {{ $user->nim_nisn ?? '-' }}
+                                    @endif
                                 </p>
                             </td>
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
-                                        {{ $user->isPegawai() ? 'Pegawai ASN' : 'Pemagang' }}
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $user->isPegawai() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : ($user->isAhliBidang() ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }}">
+                                        {{ $user->tipe_user_label }}
                                     </span>
                                 </div>
                                 <p class="text-xs text-slate-300 mt-1">

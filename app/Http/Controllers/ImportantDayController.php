@@ -107,7 +107,10 @@ class ImportantDayController extends Controller
         if ($hariPenting->target_user === 'pegawai_saja') {
             $baseTargetQuery->where('tipe_user', 'pegawai');
         } else {
-            $baseTargetQuery->whereIn('tipe_user', ['pegawai', 'pemagang', 'ahli_bidang']);
+            $baseTargetQuery->where(function ($q) {
+                $q->whereIn('tipe_user', ['pegawai', 'pemagang', 'ahli_bidang'])
+                  ->orWhereNull('tipe_user');
+            });
         }
 
         // Kalkulasi Statistik Keseluruhan
@@ -115,14 +118,15 @@ class ImportantDayController extends Controller
         $totalHadir    = (clone $baseTargetQuery)->whereHas('attendances', $attSubquery)->count();
         $totalBelum    = max(0, $totalTarget - $totalHadir);
         $rate          = $totalTarget > 0 ? round(($totalHadir / $totalTarget) * 100, 1) : 0;
-        $countPegawai  = (clone $baseTargetQuery)->where('tipe_user', 'pegawai')->count();
-        $countPemagang = (clone $baseTargetQuery)->where('tipe_user', 'pemagang')->count();
+        $countPegawai    = (clone $baseTargetQuery)->where('tipe_user', 'pegawai')->count();
+        $countPemagang   = (clone $baseTargetQuery)->where('tipe_user', 'pemagang')->count();
+        $countAhliBidang = (clone $baseTargetQuery)->where('tipe_user', 'ahli_bidang')->count();
 
         // Query peserta dengan relasi attendance
         $usersQuery = (clone $baseTargetQuery)->with(['attendances' => $attSubquery]);
 
-        // Filter: Tipe User (Pegawai ASN vs Pemagang)
-        if ($request->filled('tipe_user') && in_array($request->tipe_user, ['pegawai', 'pemagang'])) {
+        // Filter: Tipe User (Pegawai ASN vs Pemagang vs Ahli Bidang)
+        if ($request->filled('tipe_user') && in_array($request->tipe_user, ['pegawai', 'pemagang', 'ahli_bidang'])) {
             $usersQuery->where('tipe_user', $request->tipe_user);
         }
 
@@ -152,8 +156,9 @@ class ImportantDayController extends Controller
             'totalHadir'    => $totalHadir,
             'totalBelum'    => $totalBelum,
             'rate'          => $rate,
-            'countPegawai'  => $countPegawai,
-            'countPemagang' => $countPemagang,
+            'countPegawai'    => $countPegawai,
+            'countPemagang'   => $countPemagang,
+            'countAhliBidang' => $countAhliBidang,
         ];
 
         return view('admin.hari-penting.show', compact('hariPenting', 'users', 'stats'));

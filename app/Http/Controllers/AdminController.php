@@ -18,9 +18,6 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        // ── Auto-delete hari penting yang sudah lewat dari hari ini / sudah berakhir ──
-        ImportantDay::purgePastEvents();
-
         $today = Carbon::today('Asia/Jakarta')->toDateString();
 
         $stats = [
@@ -50,75 +47,412 @@ class AdminController extends Controller
     }
 
     /**
-     * Rekap dan Laporan Absensi lengkap dengan filter, pencarian, dan pagination.
+     * Hitung jumlah hari kerja (Senin s/d Jumat) di antara dua tanggal.
+     */
+    private function countWeekdays(Carbon $start, Carbon $end): int
+    {
+        if ($start->gt($end)) {
+            return 0;
+        }
+        $days = 0;
+        $current = $start->copy();
+        while ($current->lte($end)) {
+            if ($current->isWeekday()) {
+                $days++;
+            }
+            $current->addDay();
+        }
+        return $days;
+    }
+
+    /**
+     * Rekapitulasi Presensi Berbasis Kartu Sesi (Card-based Session Rekap):
+     * - Halaman Utama: Daftar Card Sesi (Card 1: Apel Pagi Gabungan [Permanen],
+     *   Card 2: Presensi Harian [Permanen], Card 3+: Hari Penting / Acara [Hari Ini -> Mendatang -> Riwayat]).
+     * - Saat Card Diklik: Halaman Detail Presensi Sesi tersebut (mirip dengan format hari-penting/show).
      */
     public function rekap(Request $request)
     {
-        $query = Attendance::with(['user', 'importantDay'])
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('checked_in_at', 'desc');
+        $sesi = $request->get('sesi'); // null (overview cards) | 'apel' | 'harian' | 'acara'
+        $now = Carbon::now('Asia/Jakarta');
+        $todayStr = $now->toDateString();
+        $currentTime = $now->format('H:i:s');
 
-        if ($request->filled('tanggal_dari')) {
-            $query->whereDate('tanggal', '>=', $request->tanggal_dari);
+        // ══════════════════════════════════════════════════════════════
+        // 1. OVERVIEW DAFTAR KARTU SESI REKAP (KETIKA TANPA ?sesi=...)
+        // ══════════════════════════════════════════════════════════════
+        if (!$sesi) {
+            // Card 1: Apel Pagi Gabungan (Permanen #1)
+            $latestApelDate = Attendance::where('jenis', 'apel')->orderBy('tanggal', 'desc')->value('tanggal');
+            $recentMonday = $now->isMonday() ? $now->toDateString() : $now->previous(Carbon::MONDAY)->toDateString();
+            $apelDate = $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday;
+            $apelHadirCount = Attendance::where('jenis', 'apel')->whereDate('tanggal', $apelDate)->count();
+            $apelTargetCount = User::where('role', '!=', 'admin')->count();
+
+            // Card 2: Presensi Harian (Permanen #2)
+            $harianHadirToday = Attendance::where('jenis', 'harian')->whereDate('tanggal', $todayStr)->count();
+            $totalPemagang = User::where('tipe_user', 'pemagang')->count();
+            $totalPersonel = User::where('role', '!=', 'admin')->count();
+
+            // Card 3 dan Seterusnya: Hari Penting / Upacara Kedinasan
+            $eventsQuery = ImportantDay::withCount('attendances');
+            if ($request->filled('search')) {
+                $s = $request->search;
+                $eventsQuery->where(function ($q) use ($s) {
+                    $q->where('nama_acara', 'like', "%{$s}%")
+                      ->orWhere('keterangan', 'like', "%{$s}%");
+                });
+            }
+            $allEvents = $eventsQuery->get();
+
+            // Urutan Cerdas:
+            // 1. Hari Ini ($ev->tanggal == $todayStr) -> Posisi teratas di antara acara
+            // 2. Mendatang ($ev->tanggal > $todayStr) -> Urut tanggal terdekat (asc)
+            // 3. Sudah Berlalu ($ev->tanggal < $todayStr) -> Turun ke bawah sebagai history (desc)
+            $todayEvents    = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() === $todayStr)->values();
+            $upcomingEvents = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() > $todayStr)->sortBy('tanggal')->values();
+            $pastEvents     = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() < $todayStr)->sortByDesc('tanggal')->values();
+
+            $sortedEvents = $todayEvents->concat($upcomingEvents)->concat($pastEvents);
+
+            return view('admin.rekap', compact(
+                'sesi', 'apelDate', 'apelHadirCount', 'apelTargetCount',
+                'harianHadirToday', 'totalPemagang', 'totalPersonel',
+                'sortedEvents', 'todayStr', 'currentTime'
+            ));
         }
 
-        if ($request->filled('tanggal_sampai')) {
-            $query->whereDate('tanggal', '<=', $request->tanggal_sampai);
-        }
+        // ══════════════════════════════════════════════════════════════
+        // 2. DETAIL SESI 1: PRESENSI APEL PAGI GABUNGAN (?sesi=apel)
+        // ══════════════════════════════════════════════════════════════
+        if ($sesi === 'apel') {
+            $latestApelDate = Attendance::where('jenis', 'apel')->orderBy('tanggal', 'desc')->value('tanggal');
+            $recentMonday = $now->isMonday() ? $now->toDateString() : $now->previous(Carbon::MONDAY)->toDateString();
+            $selectedApelDate = $request->get('tanggal_apel', $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday);
 
-        if ($request->filled('jenis')) {
-            $query->where('jenis', $request->jenis);
-        }
+            // Daftar tanggal apel dari masa ke masa untuk dropdown & selector
+            $recentApelDates = Attendance::where('jenis', 'apel')
+                ->select('tanggal')
+                ->distinct()
+                ->orderBy('tanggal', 'desc')
+                ->limit(12)
+                ->pluck('tanggal')
+                ->map(fn($d) => Carbon::parse($d)->toDateString())
+                ->toArray();
 
-        if ($request->filled('tipe_user')) {
-            $query->whereHas('user', fn($q) => $q->where('tipe_user', $request->tipe_user));
-        }
+            if (!in_array($selectedApelDate, $recentApelDates)) {
+                array_unshift($recentApelDates, $selectedApelDate);
+            }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('nip', 'like', "%{$search}%")
-                  ->orWhere('nim_nisn', 'like', "%{$search}%")
-                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
-                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
-                  ->orWhere('bidang', 'like', "%{$search}%");
+            // Query seluruh personel yang wajib apel pada tanggal tersebut
+            $baseUserQuery = User::where('role', '!=', 'admin');
+            $baseUserQuery->where(function ($q) use ($selectedApelDate) {
+                // Pegawai ASN selalu wajib
+                $q->where('tipe_user', 'pegawai')
+                  // Pemagang & Tenaga Ahli (yang memiliki periode tugas/kontrak)
+                  ->orWhere(function ($sub) use ($selectedApelDate) {
+                      $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
+                          ->where(function ($d) use ($selectedApelDate) {
+                              $d->whereNull('tanggal_mulai_magang')->orWhere('tanggal_mulai_magang', '<=', $selectedApelDate);
+                          })
+                          ->where(function ($d) use ($selectedApelDate) {
+                              $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $selectedApelDate);
+                          });
+                  });
             });
+
+            // Subquery presensi apel pada tanggal tersebut
+            $attSubquery = function ($q) use ($selectedApelDate) {
+                $q->where('jenis', 'apel')->whereDate('tanggal', $selectedApelDate);
+            };
+
+            // Statistik Apel
+            $totalTarget = (clone $baseUserQuery)->count();
+            $totalHadir  = (clone $baseUserQuery)->whereHas('attendances', $attSubquery)->count();
+            $totalBelum  = max(0, $totalTarget - $totalHadir);
+            $rate        = $totalTarget > 0 ? round(($totalHadir / $totalTarget) * 100, 1) : 0;
+
+            // Query Peserta
+            $userListQuery = (clone $baseUserQuery)->with(['attendances' => $attSubquery]);
+
+            if ($request->filled('tipe_user')) {
+                $userListQuery->where('tipe_user', $request->tipe_user);
+            }
+
+            if ($request->status === 'hadir') {
+                $userListQuery->whereHas('attendances', $attSubquery);
+            } elseif ($request->status === 'belum') {
+                $userListQuery->whereDoesntHave('attendances', $attSubquery);
+            }
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $userListQuery->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('nip', 'like', "%{$search}%")
+                      ->orWhere('nim_nisn', 'like', "%{$search}%")
+                      ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                      ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                      ->orWhere('bidang', 'like', "%{$search}%")
+                      ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                      ->orWhere('instansi_asal', 'like', "%{$search}%");
+                });
+            }
+
+            $userListQuery->orderBy('name', 'asc');
+            $apelUsers = $userListQuery->paginate(20)->withQueryString();
+
+            // Modal detail riwayat apel per user jika diminta
+            $selectedDetailUser = null;
+            $userApelHistory = collect();
+            if ($request->filled('detail_user_id')) {
+                $selectedDetailUser = User::find($request->detail_user_id);
+                if ($selectedDetailUser) {
+                    $userApelHistory = Attendance::where('user_id', $selectedDetailUser->id)
+                        ->where('jenis', 'apel')
+                        ->orderBy('tanggal', 'desc')
+                        ->get();
+                }
+            }
+
+            $apelStats = [
+                'totalTarget' => $totalTarget,
+                'totalHadir'  => $totalHadir,
+                'totalBelum'  => $totalBelum,
+                'rate'        => $rate,
+            ];
+
+            return view('admin.rekap', compact(
+                'sesi', 'selectedApelDate', 'recentApelDates', 'apelUsers', 'apelStats',
+                'selectedDetailUser', 'userApelHistory'
+            ));
         }
 
-        // Base query for quick-switch role counts
-        $countQuery = Attendance::query();
-        if ($request->filled('tanggal_dari')) {
-            $countQuery->whereDate('tanggal', '>=', $request->tanggal_dari);
-        }
-        if ($request->filled('tanggal_sampai')) {
-            $countQuery->whereDate('tanggal', '<=', $request->tanggal_sampai);
-        }
-        if ($request->filled('jenis')) {
-            $countQuery->where('jenis', $request->jenis);
-        }
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $countQuery->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('nip', 'like', "%{$search}%")
-                  ->orWhere('nim_nisn', 'like', "%{$search}%")
-                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
-                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
-                  ->orWhere('bidang', 'like', "%{$search}%");
-            });
+        // ══════════════════════════════════════════════════════════════
+        // 3. DETAIL SESI 2: PRESENSI MASUK HARIAN (?sesi=harian)
+        // ══════════════════════════════════════════════════════════════
+        if ($sesi === 'harian') {
+            $mode = $request->get('mode', 'ringkasan'); // 'ringkasan' (akumulasi rentang) | 'log'
+            
+            // Rentang tanggal default: 30 hari terakhir s/d hari ini
+            $tanggalDariStr = $request->get('tanggal_dari', $now->copy()->subDays(29)->toDateString());
+            $tanggalSampaiStr = $request->get('tanggal_sampai', $todayStr);
+
+            $dateStart = Carbon::parse($tanggalDariStr, 'Asia/Jakarta')->startOfDay();
+            $dateEnd   = Carbon::parse($tanggalSampaiStr, 'Asia/Jakarta')->endOfDay();
+            if ($dateStart->gt($dateEnd)) {
+                $temp = $dateStart;
+                $dateStart = $dateEnd->copy()->startOfDay();
+                $dateEnd = $temp->copy()->endOfDay();
+                $tanggalDariStr = $dateStart->toDateString();
+                $tanggalSampaiStr = $dateEnd->toDateString();
+            }
+
+            $rangeDays = $dateStart->diffInDays($dateEnd) + 1;
+            $rangeWeekdays = $this->countWeekdays($dateStart, $dateEnd);
+
+            if ($mode === 'ringkasan') {
+                $userQuery = User::where('role', '!=', 'admin');
+
+                if ($request->filled('tipe_user')) {
+                    $userQuery->where('tipe_user', $request->tipe_user);
+                }
+
+                if ($request->filled('search')) {
+                    $search = $request->search;
+                    $userQuery->where(function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                          ->orWhere('nip', 'like', "%{$search}%")
+                          ->orWhere('nim_nisn', 'like', "%{$search}%")
+                          ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                          ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                          ->orWhere('bidang', 'like', "%{$search}%")
+                          ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                          ->orWhere('instansi_asal', 'like', "%{$search}%");
+                    });
+                }
+
+                $userQuery->orderBy('name', 'asc');
+                $personelList = $userQuery->paginate(20)->withQueryString();
+
+                $personelList->getCollection()->transform(function ($u) use ($dateStart, $dateEnd, $todayStr, $tanggalDariStr, $tanggalSampaiStr) {
+                    $userStart = $dateStart->copy();
+                    $userEnd   = $dateEnd->copy();
+
+                    if ($u->hasContractPeriod()) {
+                        if ($u->tanggal_mulai_magang) {
+                            $mStart = Carbon::parse($u->tanggal_mulai_magang, 'Asia/Jakarta')->startOfDay();
+                            if ($mStart->gt($userStart)) $userStart = $mStart;
+                        }
+                        if ($u->tanggal_selesai_magang) {
+                            $mEnd = Carbon::parse($u->tanggal_selesai_magang, 'Asia/Jakarta')->endOfDay();
+                            if ($mEnd->lt($userEnd)) $userEnd = $mEnd;
+                        }
+                    }
+
+                    $effectiveEnd = $userEnd->copy();
+                    $todayCarbon = Carbon::parse($todayStr, 'Asia/Jakarta')->endOfDay();
+                    if ($effectiveEnd->gt($todayCarbon)) {
+                        $effectiveEnd = $todayCarbon;
+                    }
+
+                    $hariKerja = $this->countWeekdays($userStart, $effectiveEnd);
+
+                    $hadir = Attendance::where('user_id', $u->id)
+                        ->whereBetween('tanggal', [$tanggalDariStr, $tanggalSampaiStr])
+                        ->whereIn('jenis', ['harian', 'apel'])
+                        ->distinct('tanggal')
+                        ->count('tanggal');
+
+                    $alpa = max(0, $hariKerja - $hadir);
+                    $persen = $hariKerja > 0 ? round(($hadir / $hariKerja) * 100, 1) : ($hadir > 0 ? 100 : 0);
+
+                    $u->stat_hari_kerja = $hariKerja;
+                    $u->stat_hadir      = $hadir;
+                    $u->stat_alpa       = $alpa;
+                    $u->stat_persen     = min(100, $persen);
+
+                    return $u;
+                });
+
+                // Modal detail log per user jika dipilih
+                $selectedDetailUser = null;
+                $userDailyHistory = collect();
+                if ($request->filled('detail_user_id')) {
+                    $selectedDetailUser = User::find($request->detail_user_id);
+                    if ($selectedDetailUser) {
+                        $userDailyHistory = Attendance::where('user_id', $selectedDetailUser->id)
+                            ->whereBetween('tanggal', [$tanggalDariStr, $tanggalSampaiStr])
+                            ->orderBy('tanggal', 'desc')
+                            ->orderBy('checked_in_at', 'desc')
+                            ->get();
+                    }
+                }
+
+                $totalPersonelCount = User::where('role', '!=', 'admin')->count();
+
+                return view('admin.rekap', compact(
+                    'sesi', 'mode', 'tanggalDariStr', 'tanggalSampaiStr',
+                    'rangeDays', 'rangeWeekdays', 'personelList', 'totalPersonelCount',
+                    'selectedDetailUser', 'userDailyHistory'
+                ));
+
+            } else {
+                // Mode Log Rincian
+                $query = Attendance::with(['user'])
+                    ->whereDate('tanggal', '>=', $tanggalDariStr)
+                    ->whereDate('tanggal', '<=', $tanggalSampaiStr)
+                    ->orderBy('tanggal', 'desc')
+                    ->orderBy('checked_in_at', 'desc');
+
+                if ($request->filled('tipe_user')) {
+                    $query->whereHas('user', fn($q) => $q->where('tipe_user', $request->tipe_user));
+                }
+
+                if ($request->filled('search')) {
+                    $search = $request->search;
+                    $query->whereHas('user', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                          ->orWhere('nip', 'like', "%{$search}%")
+                          ->orWhere('nim_nisn', 'like', "%{$search}%")
+                          ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                          ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                          ->orWhere('bidang', 'like', "%{$search}%");
+                    });
+                }
+
+                $attendances = $query->paginate(20)->withQueryString();
+
+                return view('admin.rekap', compact(
+                    'sesi', 'mode', 'tanggalDariStr', 'tanggalSampaiStr',
+                    'rangeDays', 'rangeWeekdays', 'attendances'
+                ));
+            }
         }
 
-        $counts = [
-            'total'       => (clone $countQuery)->count(),
-            'pegawai'     => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pegawai'))->count(),
-            'pemagang'    => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'pemagang'))->count(),
-            'ahli_bidang' => (clone $countQuery)->whereHas('user', fn($q) => $q->where('tipe_user', 'ahli_bidang'))->count(),
-        ];
+        // ══════════════════════════════════════════════════════════════
+        // 4. DETAIL SESI 3: PRESENSI HARI PENTING / ACARA (?sesi=acara)
+        // ══════════════════════════════════════════════════════════════
+        if ($sesi === 'acara') {
+            $eventId = $request->get('id', $request->get('event_id'));
+            $hariPenting = ImportantDay::findOrFail($eventId);
+            $evDateStr = $hariPenting->tanggal->toDateString();
 
-        $attendances = $query->paginate(15)->withQueryString();
+            // Subquery presensi spesifik acara hari penting ini
+            $attSubquery = function ($q) use ($hariPenting, $evDateStr) {
+                $q->where('important_day_id', $hariPenting->id)
+                  ->orWhere(function ($sub) use ($evDateStr) {
+                      $sub->where('jenis', 'hari_penting')
+                          ->whereDate('tanggal', $evDateStr);
+                  });
+            };
 
-        return view('admin.rekap', compact('attendances', 'counts'));
+            // Query dasar target wajib hadir
+            $baseTargetQuery = User::where('role', '!=', 'admin');
+            if ($hariPenting->target_user === 'pegawai_saja') {
+                $baseTargetQuery->where('tipe_user', 'pegawai');
+            } else {
+                $baseTargetQuery->where(function ($q) use ($evDateStr) {
+                    $q->where('tipe_user', 'pegawai')
+                      ->orWhere(function ($sub) use ($evDateStr) {
+                          $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
+                              ->where(function ($d) use ($evDateStr) {
+                                  $d->whereNull('tanggal_mulai_magang')->orWhere('tanggal_mulai_magang', '<=', $evDateStr);
+                              })
+                              ->where(function ($d) use ($evDateStr) {
+                                  $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $evDateStr);
+                              });
+                      });
+                });
+            }
+
+            $totalTarget = (clone $baseTargetQuery)->count();
+            $totalHadir  = (clone $baseTargetQuery)->whereHas('attendances', $attSubquery)->count();
+            $totalBelum  = max(0, $totalTarget - $totalHadir);
+            $rate        = $totalTarget > 0 ? round(($totalHadir / $totalTarget) * 100, 1) : 0;
+
+            $usersQuery = (clone $baseTargetQuery)->with(['attendances' => $attSubquery]);
+
+            if ($request->filled('tipe_user')) {
+                $usersQuery->where('tipe_user', $request->tipe_user);
+            }
+
+            if ($request->status === 'hadir') {
+                $usersQuery->whereHas('attendances', $attSubquery);
+            } elseif ($request->status === 'belum') {
+                $usersQuery->whereDoesntHave('attendances', $attSubquery);
+            }
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $usersQuery->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('nip', 'like', "%{$search}%")
+                      ->orWhere('nim_nisn', 'like', "%{$search}%")
+                      ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                      ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                      ->orWhere('bidang', 'like', "%{$search}%")
+                      ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                      ->orWhere('instansi_asal', 'like', "%{$search}%");
+                });
+            }
+
+            $usersQuery->orderBy('name', 'asc');
+            $users = $usersQuery->paginate(20)->withQueryString();
+
+            $stats = [
+                'totalTarget' => $totalTarget,
+                'totalHadir'  => $totalHadir,
+                'totalBelum'  => $totalBelum,
+                'rate'        => $rate,
+            ];
+
+            return view('admin.rekap', compact(
+                'sesi', 'hariPenting', 'users', 'stats'
+            ));
+        }
+
+        abort(404);
     }
 
     /**

@@ -591,9 +591,9 @@
                     <p class="text-[10px] sm:text-[11px] text-slate-400 hidden sm:block">@yield('page-subtitle', 'Siapel Diskominfo Sumut')</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-[11px] sm:text-xs font-medium text-slate-300">WIB (UTC+7)</span>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" title="Sistem Aktif"></span>
+                <span class="text-[10px] sm:text-xs font-mono font-medium text-slate-300">{{ now('Asia/Jakarta')->format('d/m/Y') }}</span>
             </div>
         </header>
 

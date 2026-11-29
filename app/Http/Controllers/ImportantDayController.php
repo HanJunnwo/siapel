@@ -13,9 +13,7 @@ class ImportantDayController extends Controller
      */
     public function index(Request $request)
     {
-        // ── Auto-delete seluruh hari penting yang sudah lewat dari hari ini / sudah berakhir ──
-        ImportantDay::purgePastEvents();
-
+        $today = now('Asia/Jakarta')->toDateString();
         $query = ImportantDay::withCount('attendances')->orderBy('tanggal', 'desc');
 
         if ($request->filled('search')) {
@@ -30,9 +28,21 @@ class ImportantDayController extends Controller
             $query->where('target_user', $request->target_user);
         }
 
+        if ($request->status === 'mendatang') {
+            $query->whereDate('tanggal', '>=', $today);
+        } elseif ($request->status === 'riwayat') {
+            $query->whereDate('tanggal', '<', $today);
+        }
+
         $events = $query->paginate(15)->withQueryString();
 
-        return view('admin.hari-penting.index', compact('events'));
+        $counts = [
+            'total'     => ImportantDay::count(),
+            'mendatang' => ImportantDay::whereDate('tanggal', '>=', $today)->count(),
+            'riwayat'   => ImportantDay::whereDate('tanggal', '<', $today)->count(),
+        ];
+
+        return view('admin.hari-penting.index', compact('events', 'counts'));
     }
 
     /**
@@ -60,25 +70,16 @@ class ImportantDayController extends Controller
      */
     public function store(Request $request)
     {
-        $now = now('Asia/Jakarta');
-        $todayDate = $now->toDateString();
-        $currentTime = $now->format('H:i');
-
         $request->validate([
             'nama_acara'   => 'required|string|max:255',
-            'tanggal'      => 'required|date|after_or_equal:' . $todayDate,
+            'tanggal'      => 'required|date',
             'jam_mulai'    => 'required|date_format:H:i',
             'jam_selesai'  => 'required|date_format:H:i|after:jam_mulai',
             'target_user'  => 'required|in:semua,pegawai_saja',
             'keterangan'   => 'nullable|string',
         ], [
-            'tanggal.after_or_equal' => 'Tanggal acara tidak boleh berupa tanggal yang sudah lewat dari hari ini.',
-            'jam_selesai.after'      => 'Jam selesai harus lebih besar dari jam mulai.',
+            'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.',
         ]);
-
-        if ($request->tanggal === $todayDate && $request->jam_selesai <= $currentTime) {
-            return back()->withErrors(['jam_selesai' => "Untuk jadwal hari ini, jam selesai presensi harus lebih besar dari waktu saat ini ({$currentTime} WIB)."])->withInput();
-        }
 
         ImportantDay::create($request->all());
 
@@ -90,8 +91,6 @@ class ImportantDayController extends Controller
      */
     public function show(Request $request, $id)
     {
-        ImportantDay::purgePastEvents();
-
         $hariPenting = ImportantDay::findOrFail($id);
 
         // Subquery closure presensi spesifik acara hari penting ini
@@ -108,7 +107,7 @@ class ImportantDayController extends Controller
         if ($hariPenting->target_user === 'pegawai_saja') {
             $baseTargetQuery->where('tipe_user', 'pegawai');
         } else {
-            $baseTargetQuery->whereIn('tipe_user', ['pegawai', 'pemagang']);
+            $baseTargetQuery->whereIn('tipe_user', ['pegawai', 'pemagang', 'ahli_bidang']);
         }
 
         // Kalkulasi Statistik Keseluruhan

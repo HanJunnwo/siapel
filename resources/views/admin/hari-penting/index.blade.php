@@ -4,6 +4,29 @@
 @section('page-title', 'Kalender Hari Penting')
 @section('page-subtitle', 'Manajemen jadwal upacara hari besar, apel khusus, dan event dinas')
 
+@push('styles')
+<style>
+/* Light mode overrides */
+html.light [style*="background: rgba(15,23,42"],
+html.light [style*="background:rgba(15,23,42"] {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
+}
+html.light .bg-slate-900\/60 {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+html.light select,
+html.light input[type="text"] {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+}
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-3.5 sm:space-y-5">
 
@@ -56,9 +79,9 @@
                 <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <a href="{{ route('admin.hari-penting.show', $event) }}" class="font-bold text-white text-xs sm:text-sm leading-tight hover:text-cyan-400 transition block">
+                            <h3 class="font-bold text-white text-xs sm:text-sm leading-tight">
                                 {{ $event->nama_acara }}
-                            </a>
+                            </h3>
                             @if($event->keterangan)
                                 <p class="text-[11px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $event->keterangan }}</p>
                             @endif
@@ -86,20 +109,18 @@
                         </div>
                     </div>
 
-                    <!-- Actions (Equal 3-column Symmetrical Grid) -->
-                    <div class="grid grid-cols-3 gap-1.5 pt-1">
-                        <a href="{{ route('admin.hari-penting.show', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center justify-center gap-1 shadow-sm shadow-cyan-500/20 shrink-0 whitespace-nowrap">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            <span>Presensi</span>
-                        </a>
-                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
-                            Edit
+                    <!-- Actions (Symmetrical 2-Column: Edit & Hapus, Presensi dipindahkan ke Rekap) -->
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <a href="{{ route('admin.hari-penting.edit', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span>Edit</span>
                         </a>
                         <form method="POST" action="{{ route('admin.hari-penting.destroy', $event) }}" data-siapel-confirm data-confirm-type="danger" data-confirm-title="Hapus Jadwal Hari Penting" data-confirm-msg="Anda yakin ingin menghapus jadwal kegiatan '{{ $event->nama_acara }}'? Seluruh catatan presensi terkait juga akan dibersihkan." data-confirm-ok="Ya, Hapus Jadwal" class="w-full">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all flex items-center justify-center shrink-0 whitespace-nowrap">
-                                Hapus
+                            <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>
@@ -124,9 +145,9 @@
                         @foreach($events as $event)
                         <tr class="hover:bg-white/[0.02] transition-colors">
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('admin.hari-penting.show', $event) }}" class="font-bold text-white hover:text-cyan-400 transition block">
+                                <span class="font-bold text-white block">
                                     {{ $event->nama_acara }}
-                                </a>
+                                </span>
                                 @if($event->keterangan)
                                     <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">{{ $event->keterangan }}</p>
                                 @endif
@@ -143,15 +164,12 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <a href="{{ route('admin.hari-penting.show', $event) }}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 hover:bg-emerald-400/25 transition cursor-pointer" title="Lihat daftar presensi peserta">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
                                     {{ $event->attendances_count }} Hadir
-                                </a>
+                                </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('admin.hari-penting.show', $event) }}" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors" title="Lihat Presensi Peserta">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    </a>
                                     <a href="{{ route('admin.hari-penting.edit', $event) }}" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors" title="Edit Jadwal">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </a>

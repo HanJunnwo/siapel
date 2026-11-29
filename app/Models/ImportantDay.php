@@ -46,22 +46,13 @@ class ImportantDay extends Model
     }
 
     /**
-     * Hapus otomatis seluruh hari penting yang sudah lewat dari hari ini
-     * (tanggal < hari ini, atau tanggal == hari ini dan jam_selesai < jam sekarang).
+     * Jadwal dan acara yang sudah lewat tetap disimpan sebagai riwayat resmi.
+     * Tidak dihapus otomatis agar admin dapat melihat riwayat presensi di rekap.
      *
-     * @return int Jumlah baris yang terhapus
+     * @return int
      */
     public static function purgePastEvents(): int
     {
-        $now = now('Asia/Jakarta');
-        $today = $now->toDateString();
-        $currentTime = $now->format('H:i:s');
-
-        return static::where('tanggal', '<', $today)
-            ->orWhere(function ($q) use ($today, $currentTime) {
-                $q->where('tanggal', $today)
-                  ->where('jam_selesai', '<', $currentTime);
-            })
-            ->delete();
+        return 0;
     }
 }

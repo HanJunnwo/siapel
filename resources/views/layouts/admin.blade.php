@@ -119,6 +119,8 @@
         }
         html.light button.bg-cyan-400,
         html.light a.bg-cyan-400,
+        html.light button.bg-sky-400,
+        html.light a.bg-sky-400,
         html.light button.btn-primary-action,
         html.light .btn-primary {
             background-color: #0284c7 !important;
@@ -126,12 +128,16 @@
         }
         html.light button.bg-cyan-400 *,
         html.light a.bg-cyan-400 *,
+        html.light button.bg-sky-400 *,
+        html.light a.bg-sky-400 *,
         html.light button.btn-primary-action *,
         html.light .btn-primary * {
             color: #ffffff !important;
         }
         html.light button.bg-cyan-400:hover,
         html.light a.bg-cyan-400:hover,
+        html.light button.bg-sky-400:hover,
+        html.light a.bg-sky-400:hover,
         html.light button.btn-primary-action:hover,
         html.light .btn-primary:hover {
             background-color: #0369a1 !important;

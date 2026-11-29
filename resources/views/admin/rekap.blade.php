@@ -6,7 +6,7 @@
 
 @push('styles')
 <style>
-/* Status Pill Buttons */
+/* Status Pill Buttons in Detail Views */
 .rekap-status-btn {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -42,7 +42,67 @@
     color: #ffffff !important;
 }
 
-/* Light Mode Overrides */
+/* ── Rekap Action Button (100% Identical in Dark & Light Mode) ── */
+.rekap-action-btn {
+    background-color: #22d3ee !important; /* cyan-400 */
+    color: #0f172a !important;            /* slate-900 */
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.25) !important;
+    border: none !important;
+}
+.rekap-action-btn:hover {
+    background-color: #67e8f9 !important; /* cyan-300 */
+    color: #0f172a !important;
+}
+.rekap-action-btn svg,
+.rekap-action-btn span {
+    color: #0f172a !important;
+}
+
+/* Light Mode Overrides for Action Button */
+html.light .rekap-action-btn,
+html.light a.rekap-action-btn {
+    background-color: #0284c7 !important; /* sky-600 */
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25) !important;
+    border: none !important;
+}
+html.light .rekap-action-btn:hover,
+html.light a.rekap-action-btn:hover {
+    background-color: #0369a1 !important; /* sky-700 */
+    color: #ffffff !important;
+}
+html.light .rekap-action-btn span,
+html.light .rekap-action-btn svg,
+html.light a.rekap-action-btn span,
+html.light a.rekap-action-btn svg {
+    color: #ffffff !important;
+}
+
+/* ── Badge Coming (Green) ── */
+.badge-coming {
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    color: #34d399 !important;
+}
+html.light .badge-coming {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #059669 !important;
+}
+
+/* ── Badge Has Passed (Red) ── */
+.badge-passed {
+    background-color: rgba(244, 63, 94, 0.15) !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+    color: #fb7185 !important;
+}
+html.light .badge-passed {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #e11d48 !important;
+}
+
+/* Light Mode Overrides for Cards & Inputs */
 html.light [style*="background: rgba(15,23,42"],
 html.light [style*="background:rgba(15,23,42"],
 html.light .rekap-card-box {
@@ -85,8 +145,8 @@ html.light .rekap-status-inactive:hover {
         <!-- Header Overview -->
         <div class="flex items-center justify-between gap-2 no-print">
             <div class="min-w-0">
-                <h2 class="text-xs sm:text-base font-bold text-white truncate">Daftar Sesi Presensi & Rekapitulasi</h2>
-                <p class="text-[10px] sm:text-xs text-slate-400 truncate">Pilih sesi presensi untuk melihat rincian kehadiran peserta</p>
+                <h2 class="text-xs sm:text-base font-bold text-white truncate">Rekapitulasi Presensi</h2>
+                <p class="text-[10px] sm:text-xs text-slate-400 truncate">Pusat monitoring presensi apel, kehadiran harian, dan agenda upacara</p>
             </div>
         </div>
 
@@ -110,29 +170,18 @@ html.light .rekap-status-inactive:hover {
             </form>
         </div>
 
-        <!-- ── CONTAINER DAFTAR KARTU SESI REKAP ────────────────────────────── -->
+        <!-- ── 3 KARTU UTAMA PALING ATAS (APEL, HARIAN, HARI PENTING TERDEKAT) ─ -->
         <div class="space-y-3 sm:space-y-4">
 
-            <!-- ── CARD 1 (PERMANEN PALING ATAS #1): APEL PAGI GABUNGAN ────────── -->
-            <div class="rounded-2xl sm:rounded-3xl border border-cyan-500/30 p-3 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-cyan-400/50" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
-                <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">Apel Pagi Gabungan</h3>
-                            <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                                Permanen • Setiap Senin
-                            </span>
-                        </div>
-                        <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">Apel rutin kedinasan awal pekan untuk ASN, Pemagang, dan Tenaga Ahli Dinas Kominfo Provsu.</p>
-                    </div>
-                    <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-purple-400/20 text-purple-300 border border-purple-400/30 shrink-0">
-                        Semua Personel
-                    </span>
+            <!-- ── CARD 1: APEL PAGI GABUNGAN ────────────────────────────────── -->
+            <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+                <div class="pb-2.5 sm:pb-3 border-b border-white/10">
+                    <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">Apel Pagi Gabungan</h3>
+                    <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">Apel rutin kedinasan awal pekan untuk ASN, Pemagang, dan Tenaga Ahli Dinas Kominfo Provsu.</p>
                 </div>
 
-                <!-- Meta Details -->
-                <div class="rounded-xl sm:rounded-2xl p-2 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                <!-- Meta Details (Bersih: Jadwal & Jam Presensi) -->
+                <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
                     <div class="flex justify-between">
                         <span class="text-slate-400">Jadwal Rutin:</span>
                         <span class="text-white font-medium">Setiap Hari Senin (Awal Pekan)</span>
@@ -141,41 +190,24 @@ html.light .rekap-status-inactive:hover {
                         <span class="text-slate-400">Jam Presensi:</span>
                         <span class="text-cyan-400 font-mono font-semibold">07:30 – 08:30 WIB</span>
                     </div>
-                    <div class="flex justify-between items-center pt-0.5">
-                        <span class="text-slate-400">Presensi Apel Terakhir:</span>
-                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
-                            {{ $apelHadirCount }} Hadir ({{ \Carbon\Carbon::parse($apelDate)->translatedFormat('d M Y') }})
-                        </span>
-                    </div>
                 </div>
 
                 <!-- Action Button: Buka Presensi Apel -->
-                <a href="{{ route('admin.rekap', ['sesi' => 'apel']) }}" class="w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/20 active:scale-[0.99]">
+                <a href="{{ route('admin.rekap', ['sesi' => 'apel']) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Buka Presensi Apel</span>
                 </a>
             </div>
 
-            <!-- ── CARD 2 (PERMANEN PALING ATAS #2): PRESENSI MASUK HARIAN ─────── -->
-            <div class="rounded-2xl sm:rounded-3xl border border-sky-500/30 p-3 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-sky-400/50" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
-                <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">Presensi Masuk Harian</h3>
-                            <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
-                                Permanen • Hari Kerja
-                            </span>
-                        </div>
-                        <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">Presensi harian kerja dinas (Senin–Jumat) dengan akumulasi rentang hari & ketidakhadiran pemagang/staf.</p>
-                    </div>
-                    <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shrink-0">
-                        Pemagang & Personel
-                    </span>
+            <!-- ── CARD 2: PRESENSI MASUK HARIAN ─────────────────────────────── -->
+            <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+                <div class="pb-2.5 sm:pb-3 border-b border-white/10">
+                    <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">Presensi Masuk Harian</h3>
+                    <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">Presensi harian kerja dinas (Senin–Jumat) dengan akumulasi rentang hari & ketidakhadiran pemagang/staf.</p>
                 </div>
 
-                <!-- Meta Details -->
-                <div class="rounded-xl sm:rounded-2xl p-2 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                <!-- Meta Details (Bersih: Jadwal & Jam Presensi) -->
+                <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
                     <div class="flex justify-between">
                         <span class="text-slate-400">Jadwal Harian:</span>
                         <span class="text-white font-medium">Senin s/d Jumat (Hari Kerja Dinas)</span>
@@ -184,84 +216,158 @@ html.light .rekap-status-inactive:hover {
                         <span class="text-slate-400">Jam Presensi:</span>
                         <span class="text-cyan-400 font-mono font-semibold">08:00 – 09:00 WIB</span>
                     </div>
-                    <div class="flex justify-between items-center pt-0.5">
-                        <span class="text-slate-400">Presensi Hari Ini:</span>
-                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
-                            {{ $harianHadirToday }} Hadir Hari Ini ({{ \Carbon\Carbon::parse($todayStr)->translatedFormat('d M Y') }})
-                        </span>
-                    </div>
                 </div>
 
                 <!-- Action Button: Buka Presensi Harian -->
-                <a href="{{ route('admin.rekap', ['sesi' => 'harian']) }}" class="w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-sky-400 hover:bg-sky-300 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20 active:scale-[0.99]">
+                <a href="{{ route('admin.rekap', ['sesi' => 'harian']) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Buka Presensi Harian</span>
                 </a>
             </div>
 
-            <!-- ── CARD 3 DAN SETERUSNYA: HARI PENTING / ACARA KHUSUS ──────────── -->
-            @foreach($sortedEvents as $event)
-            @php
-                $evDateStr = $event->tanggal->toDateString();
-                $isToday = ($evDateStr === $todayStr);
-                $isPast  = ($evDateStr < $todayStr);
-            @endphp
-            <div class="rounded-2xl sm:rounded-3xl border {{ $isToday ? 'border-cyan-400/60 ring-2 ring-cyan-500/20' : 'border-white/10' }} p-3 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+            <!-- ── CARD 3: HARI PENTING MENDATANG PALING DEKAT ───────────────── -->
+            @if($nextEvent)
+            <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
                 <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">{{ $event->nama_acara }}</h3>
-                            @if($isToday)
-                                <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 shrink-0">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                                    Hari Ini
-                                </span>
-                            @elseif($isPast)
-                                <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/30 shrink-0">
-                                    Selesai (Riwayat)
-                                </span>
-                            @else
-                                <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shrink-0">
-                                    Mendatang
-                                </span>
-                            @endif
-                        </div>
-                        @if($event->keterangan)
-                            <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $event->keterangan }}</p>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">{{ $nextEvent->nama_acara }}</h3>
+                        @if($nextEvent->keterangan)
+                            <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $nextEvent->keterangan }}</p>
                         @endif
                     </div>
-                    <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }} shrink-0">
-                        {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua Peserta' }}
+                    <!-- Badge Coming Hijau Sesuai Arahan -->
+                    <span class="badge-coming inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Coming
                     </span>
                 </div>
 
-                <!-- Meta Details -->
-                <div class="rounded-xl sm:rounded-2xl p-2 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                <!-- Meta Details (Bersih: Tanggal & Jam Presensi) -->
+                <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
                     <div class="flex justify-between">
                         <span class="text-slate-400">Tanggal Upacara:</span>
-                        <span class="text-white font-medium">{{ $event->tanggal->translatedFormat('l, d F Y') }}</span>
+                        <span class="text-white font-medium">{{ $nextEvent->tanggal->translatedFormat('l, d F Y') }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Jam Presensi:</span>
-                        <span class="text-cyan-400 font-mono font-semibold">{{ substr($event->jam_mulai, 0, 5) }} – {{ substr($event->jam_selesai, 0, 5) }} WIB</span>
-                    </div>
-                    <div class="flex justify-between items-center pt-0.5">
-                        <span class="text-slate-400">Kehadiran Tercatat:</span>
-                        <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
-                            {{ $event->attendances_count }} Hadir
-                        </span>
+                        <span class="text-cyan-400 font-mono font-semibold">{{ substr($nextEvent->jam_mulai, 0, 5) }} – {{ substr($nextEvent->jam_selesai, 0, 5) }} WIB</span>
                     </div>
                 </div>
 
                 <!-- Action Button: Buka Presensi Acara -->
-                <a href="{{ route('admin.rekap', ['sesi' => 'acara', 'id' => $event->id]) }}" class="w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/20 active:scale-[0.99]">
+                <a href="{{ route('admin.rekap', ['sesi' => 'acara', 'id' => $nextEvent->id]) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Buka Presensi Acara</span>
                 </a>
             </div>
-            @endforeach
+            @endif
 
         </div>
+
+        <!-- ── SECTION BAWAH: REKAP YANG SUDAH LEWAT (HAS PASSED) ───────────── -->
+        @if($pastEvents && $pastEvents->isNotEmpty())
+        <div class="pt-3 sm:pt-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <div class="min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-white truncate">Rekap Agenda yang Telah Lewat</h3>
+                    <p class="text-[10px] sm:text-xs text-slate-400 truncate">Riwayat kehadiran upacara dan hari besar dinas</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-white/5 text-slate-400 border border-white/10 shrink-0">
+                    {{ $pastEvents->count() }} Kegiatan
+                </span>
+            </div>
+
+            <div class="space-y-3 sm:space-y-3.5">
+                @foreach($pastEvents as $pastEvent)
+                <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+                    <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">{{ $pastEvent->nama_acara }}</h3>
+                            @if($pastEvent->keterangan)
+                                <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $pastEvent->keterangan }}</p>
+                            @endif
+                        </div>
+                        <!-- Badge Has Passed Merah Sesuai Arahan -->
+                        <span class="badge-passed inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                            Has Passed
+                        </span>
+                    </div>
+
+                    <!-- Meta Details (Bersih: Tanggal & Jam Presensi) -->
+                    <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Tanggal Upacara:</span>
+                            <span class="text-white font-medium">{{ $pastEvent->tanggal->translatedFormat('l, d F Y') }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Jam Presensi:</span>
+                            <span class="text-cyan-400 font-mono font-semibold">{{ substr($pastEvent->jam_mulai, 0, 5) }} – {{ substr($pastEvent->jam_selesai, 0, 5) }} WIB</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button: Buka Presensi Acara -->
+                    <a href="{{ route('admin.rekap', ['sesi' => 'acara', 'id' => $pastEvent->id]) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span>Buka Presensi Acara</span>
+                    </a>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+        <!-- ── SECTION JIKA ADA AGENDA MENDATANG LAINNYA ─────────────────────── -->
+        @if(isset($otherUpcoming) && $otherUpcoming->isNotEmpty())
+        <div class="pt-3 sm:pt-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <div class="min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-white truncate">Agenda Mendatang Lainnya</h3>
+                    <p class="text-[10px] sm:text-xs text-slate-400 truncate">Jadwal upacara & hari penting berikutnya</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                    {{ $otherUpcoming->count() }} Agenda
+                </span>
+            </div>
+
+            <div class="space-y-3 sm:space-y-3.5">
+                @foreach($otherUpcoming as $otherEv)
+                <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+                    <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">{{ $otherEv->nama_acara }}</h3>
+                            @if($otherEv->keterangan)
+                                <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">{{ $otherEv->keterangan }}</p>
+                            @endif
+                        </div>
+                        <span class="badge-coming inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Coming
+                        </span>
+                    </div>
+
+                    <!-- Meta Details -->
+                    <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Tanggal Upacara:</span>
+                            <span class="text-white font-medium">{{ $otherEv->tanggal->translatedFormat('l, d F Y') }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Jam Presensi:</span>
+                            <span class="text-cyan-400 font-mono font-semibold">{{ substr($otherEv->jam_mulai, 0, 5) }} – {{ substr($otherEv->jam_selesai, 0, 5) }} WIB</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <a href="{{ route('admin.rekap', ['sesi' => 'acara', 'id' => $otherEv->id]) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span>Buka Presensi Acara</span>
+                    </a>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
     @endif
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}
@@ -276,12 +382,7 @@ html.light .rekap-status-inactive:hover {
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     </a>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Presensi Apel Pagi Gabungan</h1>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 shrink-0">
-                                Rutin Setiap Senin
-                            </span>
-                        </div>
+                        <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Presensi Apel Pagi Gabungan</h1>
                     </div>
                 </div>
 
@@ -388,7 +489,7 @@ html.light .rekap-status-inactive:hover {
             </div>
         </div>
 
-        <!-- Participant Cards List (Format mirip Acara pada screenshot) -->
+        <!-- Participant Cards List -->
         <div class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
             @if($apelUsers->isEmpty())
                 <div class="text-center py-12 sm:py-16 text-slate-500">
@@ -477,12 +578,7 @@ html.light .rekap-status-inactive:hover {
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     </a>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Presensi Masuk Harian</h1>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/30 shrink-0">
-                                Rutin Hari Kerja
-                            </span>
-                        </div>
+                        <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Presensi Masuk Harian</h1>
                     </div>
                 </div>
 
@@ -713,7 +809,7 @@ html.light .rekap-status-inactive:hover {
     {{-- CASE 4: DETAIL SESI 3: PRESENSI HARI PENTING / ACARA (?sesi=acara)   --}}
     {{-- ════════════════════════════════════════════════════════════════════ --}}
     @if($sesi === 'acara')
-        <!-- Hero Header Card with Back Button (Persis Format Hari Penting Show) -->
+        <!-- Hero Header Card with Back Button -->
         <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3 sm:p-5 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
             <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
                 <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -721,12 +817,7 @@ html.light .rekap-status-inactive:hover {
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     </a>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">{{ $hariPenting->nama_acara }}</h1>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 {{ $hariPenting->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }}">
-                                {{ $hariPenting->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua Peserta' }}
-                            </span>
-                        </div>
+                        <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">{{ $hariPenting->nama_acara }}</h1>
                     </div>
                 </div>
             </div>
@@ -823,7 +914,7 @@ html.light .rekap-status-inactive:hover {
             </div>
         </div>
 
-        <!-- Participants List (Card View persis screenshot) -->
+        <!-- Participants List -->
         <div class="rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
             @if($users->isEmpty())
                 <div class="text-center py-12 sm:py-16 text-slate-500">

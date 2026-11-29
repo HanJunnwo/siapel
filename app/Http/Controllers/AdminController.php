@@ -82,19 +82,6 @@ class AdminController extends Controller
         // 1. OVERVIEW DAFTAR KARTU SESI REKAP (KETIKA TANPA ?sesi=...)
         // ══════════════════════════════════════════════════════════════
         if (!$sesi) {
-            // Card 1: Apel Pagi Gabungan (Permanen #1)
-            $latestApelDate = Attendance::where('jenis', 'apel')->orderBy('tanggal', 'desc')->value('tanggal');
-            $recentMonday = $now->isMonday() ? $now->toDateString() : $now->previous(Carbon::MONDAY)->toDateString();
-            $apelDate = $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday;
-            $apelHadirCount = Attendance::where('jenis', 'apel')->whereDate('tanggal', $apelDate)->count();
-            $apelTargetCount = User::where('role', '!=', 'admin')->count();
-
-            // Card 2: Presensi Harian (Permanen #2)
-            $harianHadirToday = Attendance::where('jenis', 'harian')->whereDate('tanggal', $todayStr)->count();
-            $totalPemagang = User::where('tipe_user', 'pemagang')->count();
-            $totalPersonel = User::where('role', '!=', 'admin')->count();
-
-            // Card 3 dan Seterusnya: Hari Penting / Upacara Kedinasan
             $eventsQuery = ImportantDay::withCount('attendances');
             if ($request->filled('search')) {
                 $s = $request->search;
@@ -105,20 +92,18 @@ class AdminController extends Controller
             }
             $allEvents = $eventsQuery->get();
 
-            // Urutan Cerdas:
-            // 1. Hari Ini ($ev->tanggal == $todayStr) -> Posisi teratas di antara acara
-            // 2. Mendatang ($ev->tanggal > $todayStr) -> Urut tanggal terdekat (asc)
-            // 3. Sudah Berlalu ($ev->tanggal < $todayStr) -> Turun ke bawah sebagai history (desc)
             $todayEvents    = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() === $todayStr)->values();
             $upcomingEvents = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() > $todayStr)->sortBy('tanggal')->values();
             $pastEvents     = $allEvents->filter(fn($ev) => $ev->tanggal->toDateString() < $todayStr)->sortByDesc('tanggal')->values();
 
-            $sortedEvents = $todayEvents->concat($upcomingEvents)->concat($pastEvents);
+            // Card 3: 1 acara mendatang paling dekat (hari ini atau terdekat)
+            $activeUpcoming = $todayEvents->concat($upcomingEvents);
+            $nextEvent      = $activeUpcoming->first();
+            $otherUpcoming  = $activeUpcoming->slice(1)->values();
 
             return view('admin.rekap', compact(
-                'sesi', 'apelDate', 'apelHadirCount', 'apelTargetCount',
-                'harianHadirToday', 'totalPemagang', 'totalPersonel',
-                'sortedEvents', 'todayStr', 'currentTime'
+                'sesi', 'todayStr', 'currentTime',
+                'nextEvent', 'pastEvents', 'otherUpcoming'
             ));
         }
 

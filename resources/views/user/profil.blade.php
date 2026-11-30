@@ -108,6 +108,30 @@
             color: #0369a1 !important;
         }
 
+        /* ── UNIFIED HEADER BACK BUTTON ──────────────────────────── */
+        .header-back-btn {
+            background: #111827;
+            border: 1px solid #1f2937;
+            color: #94a3b8;
+            transition: all 0.2s ease;
+        }
+        .header-back-btn:hover {
+            background: #1e293b;
+            color: #ffffff;
+            border-color: #334155;
+        }
+        html.light .header-back-btn {
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #334155 !important;
+            box-shadow: none !important;
+        }
+        html.light .header-back-btn:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+
         /* Bottom Nav */
         .bottom-nav {
             background: rgba(13, 17, 23, .95);
@@ -243,8 +267,10 @@
 
     <!-- Header Navigation -->
     <div class="flex items-center gap-2.5 sm:gap-3 pb-3 sm:pb-4 border-b border-gray-800">
-        <a href="{{ route('user.dashboard') }}" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 flex items-center justify-center hover:bg-white/20 transition flex-shrink-0" title="Kembali ke Beranda">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <a href="{{ route('user.dashboard') }}"
+           class="header-back-btn w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition flex-shrink-0"
+           title="Kembali ke Beranda">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div class="min-w-0">
             <h1 class="text-base sm:text-xl font-bold text-white leading-tight">Pengaturan & Profil</h1>

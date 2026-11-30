@@ -99,6 +99,13 @@
         html.light .kpi-val-emerald { color: #16a34a !important; }
         html.light .kpi-val-rose { color: #dc2626 !important; }
         html.light .kpi-val-neutral { color: #0f172a !important; }
+        /* Progress bar track: replace dark bg with light gray */
+        html.light .kpi-progress-track { background: #e2e8f0 !important; }
+        /* Override inline style on progress track in light mode */
+        html.light .kpi-progress-track[style*="background:#1e293b"],
+        html.light .kpi-progress-track[style*="background: #1e293b"] {
+            background: #e2e8f0 !important;
+        }
 
         /* ── BADGES & DATE BOXES ─────────────────────────────────── */
         .badge-session-apel {
@@ -243,6 +250,91 @@
             border: 1.5px solid #cbd5e1 !important;
             color: #475569 !important;
             font-weight: 800 !important;
+        }
+
+        /* ── STATUS BADGES (RIGHT SIDE) LIGHT MODE ───────────────── */
+        /* "Hadir" badge — vibrant green */
+        html.light .log-row-card .bg-emerald-500\/20 {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border-color: #86efac !important;
+        }
+        html.light .log-row-card .text-emerald-300 { color: #15803d !important; }
+        html.light .log-row-card .text-emerald-400 { color: #16a34a !important; }
+        /* "Belum" badge — vibrant blue */
+        html.light .log-row-card .bg-cyan-500\/10 {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border-color: #7dd3fc !important;
+        }
+        html.light .log-row-card .text-cyan-300 { color: #0369a1 !important; }
+        html.light .log-row-card .text-cyan-400 { color: #0284c7 !important; }
+        /* "Alpa" badge — vibrant red */
+        html.light .log-row-card .bg-rose-500\/20 {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            border-color: #fca5a5 !important;
+        }
+        html.light .log-row-card .text-rose-300 { color: #b91c1c !important; }
+        html.light .log-row-card .text-rose-400 { color: #dc2626 !important; }
+        /* "Libur" badge */
+        html.light .log-row-card .bg-amber-500\/10 {
+            background: #fef3c7 !important;
+            color: #b45309 !important;
+            border-color: #fcd34d !important;
+        }
+        html.light .log-row-card .text-amber-300 { color: #b45309 !important; }
+        html.light .log-row-card .text-amber-400 { color: #d97706 !important; }
+        /* "Tidak Ada Agenda" badge */
+        html.light .log-row-card .bg-slate-800 {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.light .log-row-card .text-slate-300 { color: #334155 !important; }
+        html.light .log-row-card .text-slate-400 { color: #475569 !important; }
+        /* Row content text */
+        html.light .log-row-card .text-slate-500 { color: #64748b !important; }
+
+        /* ── STATUS ICON BOXES (LEFT SIDE) LIGHT MODE ────────────── */
+        /* Hadir icon box */
+        html.light .border-emerald-400\/50 {
+            border-color: #86efac !important;
+        }
+        html.light .bg-emerald-950\/40 {
+            background: #f0fdf4 !important;
+        }
+        /* Alpa icon box */
+        html.light .border-rose-500\/40 {
+            border-color: #fca5a5 !important;
+        }
+        html.light .bg-rose-950\/40 {
+            background: #fff1f2 !important;
+        }
+        /* Belum icon box */
+        html.light .border-cyan-500\/40 {
+            border-color: #7dd3fc !important;
+        }
+        html.light .bg-cyan-950\/30 {
+            background: #f0f9ff !important;
+        }
+        /* Libur icon box */
+        html.light .border-amber-500\/40 {
+            border-color: #fcd34d !important;
+        }
+        html.light .bg-amber-950\/40 {
+            background: #fffbeb !important;
+        }
+        /* Neutral icon box */
+        html.light .border-slate-700 { border-color: #cbd5e1 !important; }
+        html.light .bg-slate-900 { background: #f8fafc !important; }
+        html.light .text-slate-400 { color: #64748b !important; }
+
+        /* Period card indicator tag in light mode */
+        html.light .period-card span[style*="#111827"] {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #475569 !important;
         }
 
         /* ── PAGINATION CONTROLS (CRISP IN BOTH MODES) ───────────── */
@@ -443,7 +535,7 @@
                     @endif
                 </div>
             </div>
-            <div class="w-full h-1 rounded-full bg-gray-800 overflow-hidden mt-2 sm:mt-3" style="background:#1e293b;">
+            <div class="kpi-progress-track w-full h-1 rounded-full bg-gray-800 overflow-hidden mt-2 sm:mt-3">
                 <div class="h-full rounded-full transition-all duration-300"
                      style="width: {{ min(100, $analytics['rate']) }}%; background: #06b6d4;"></div>
             </div>
@@ -585,15 +677,10 @@
                 @endif
 
                 <div class="min-w-0 flex-1">
-                    <!-- Row 1: Tanggal + Hari Ini (Selalu Berdampingan) -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                        <h3 class="text-xs sm:text-sm font-bold text-white leading-tight truncate">
-                            {{ $dateCarbon->translatedFormat('l, d F Y') }}
-                        </h3>
-                        @if($dateCarbon->isToday())
-                            <span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 shrink-0 whitespace-nowrap leading-none tracking-wide">HARI INI</span>
-                        @endif
-                    </div>
+                    <!-- Row 1: Tanggal -->
+                    <h3 class="text-xs sm:text-sm font-bold text-white leading-tight truncate">
+                        {{ $dateCarbon->translatedFormat('l, d F Y') }}
+                    </h3>
 
                     <!-- Row 2: Badge Sesi (Baris Tersendiri) -->
                     @if(!empty($item['session_title']))

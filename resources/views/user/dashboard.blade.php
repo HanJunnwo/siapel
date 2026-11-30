@@ -94,6 +94,24 @@
         html.light .border-gray-800 { border-color: #e2e8f0 !important; }
         html.light header.border-b { border-bottom-color: #e2e8f0 !important; }
 
+        /* ── SESSION CARDS LIGHT MODE ─────────────────────────────── */
+        /* "Terkunci" text — clearly readable dark gray in light mode */
+        html.light .text-gray-500.flex-shrink-0 { color: #475569 !important; font-weight: 600 !important; }
+        /* "Hadir" badge inside session card */
+        html.light .bg-green-500\/20.text-green-400 {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border-color: #86efac !important;
+        }
+        /* User role pill in page header */
+        html.light .user-role-pill {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border: 1px solid #bae6fd !important;
+        }
+        /* Status indicator dot for locked sessions */
+        html.light .bg-gray-600 { background: #cbd5e1 !important; }
+
         /* ── STATUS PILLS IN LIGHT MODE ──────────────────────────── */
         .status-pill-hadir {
             background: rgba(16, 185, 129, 0.12);
@@ -359,7 +377,7 @@
                         @endphp
                         {{ $salam }}, {{ explode(' ', $user->name)[0] }}
                     </h1>
-                    <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
+                    <span class="user-role-pill text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-semibold"
                           style="background:#0c1f33;color:#38bdf8;border:1px solid #0ea5e940;">
                         {{ $user->tipe_user_label }}
                     </span>

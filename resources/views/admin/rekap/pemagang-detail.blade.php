@@ -374,15 +374,10 @@
 
                 <!-- Middle Content -->
                 <div class="min-w-0 flex-1">
-                    <!-- Row 1: Tanggal + Hari Ini (Selalu Berdampingan) -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                        <h3 class="text-xs sm:text-sm font-bold text-white leading-tight truncate">
-                            {{ $dateCarbon->translatedFormat('l, d F Y') }}
-                        </h3>
-                        @if($dateCarbon->isToday())
-                            <span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 shrink-0 whitespace-nowrap leading-none tracking-wide">HARI INI</span>
-                        @endif
-                    </div>
+                    <!-- Row 1: Tanggal -->
+                    <h3 class="text-xs sm:text-sm font-bold text-white leading-tight truncate">
+                        {{ $dateCarbon->translatedFormat('l, d F Y') }}
+                    </h3>
 
                     <!-- Row 2: Badge Sesi (Baris Tersendiri) -->
                     @if(!empty($item['session_title']))

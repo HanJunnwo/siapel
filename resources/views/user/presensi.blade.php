@@ -234,6 +234,57 @@
             color: #b45309 !important;
         }
 
+        /* ── SESSION CARDS IN LIGHT MODE ───────────────────────── */
+        /* "Terkunci" text — make it visible dark slate instead of faded gray-600 */
+        html.light .text-gray-600 { color: #64748b !important; }
+
+        /* Session card row (Belum / Terkunci state) in light */
+        html.light [style*="background:rgba(6,182,212,.08)"] {
+            background: rgba(6, 182, 212, 0.08) !important;
+            border-color: rgba(6, 182, 212, 0.35) !important;
+        }
+
+        /* "Terkunci" badge text – make readable */
+        html.light span.text-gray-600 { color: #475569 !important; font-weight: 600 !important; }
+
+        /* Session card icon bg (inactive/locked clock) */
+        html.light [style*="background:rgba(55,65,81,.3)"] {
+            background: #f1f5f9 !important;
+        }
+
+        /* Attendance status badge (Tercatat) in today feed */
+        html.light .attendance-status-badge {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border: 1px solid #86efac !important;
+        }
+
+        /* "Perbarui Data Wajah" link button in light */
+        html.light a[class*="text-amber-700"],
+        html.light a[class*="bg-amber-50"] {
+            background: #fffbeb !important;
+            border-color: #fcd34d !important;
+            color: #92400e !important;
+            font-weight: 700 !important;
+        }
+        html.light a[class*="text-amber-700"]:hover,
+        html.light a[class*="bg-amber-50"]:hover {
+            background: #fef3c7 !important;
+        }
+
+        /* Biometric photo ring */
+        html.light .ring-teal-500\/40 { --tw-ring-color: rgba(20, 184, 166, 0.5) !important; }
+
+        /* "Lihat Agenda →" link in light */
+        html.light a.text-cyan-400 { color: #0284c7 !important; }
+        html.light a.text-cyan-400:hover { color: #0369a1 !important; }
+
+        /* Today's attendance card rows */
+        html.light [style*="background:#14532d"] {
+            background: #dcfce7 !important;
+            color: #15803d !important;
+        }
+
         /* Toast Notifications in Light Mode - High Contrast & Thick Border */
         html.light #toast.success {
             background: #ecfdf5 !important;

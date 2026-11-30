@@ -91,6 +91,22 @@
         html.light input::placeholder {
             color: #94a3b8 !important;
         }
+        /* Date picker wrapper — white bg with clean border */
+        html.light .auth-date-wrapper {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            border-width: 1.5px !important;
+        }
+        html.light .auth-date-wrapper:hover {
+            border-color: #94a3b8 !important;
+        }
+        html.light .auth-date-input {
+            color: #0f172a !important;
+            color-scheme: light !important;
+        }
+        html.light .auth-date-icon {
+            color: #0369a1 !important;
+        }
 
         /* Bottom Nav */
         .bottom-nav {

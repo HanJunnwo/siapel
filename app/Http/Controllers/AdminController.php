@@ -425,80 +425,28 @@ class AdminController extends Controller
     public function rekapUserDetail($id)
     {
         $user = User::findOrFail($id);
-        $today = Carbon::today('Asia/Jakarta');
+        $analytics = app(\App\Http\Controllers\UserController::class)->calculateAttendanceMetrics($user);
 
-        // Periode penugasan / magang
-        if ($user->hasContractPeriod() && $user->tanggal_mulai_magang) {
-            $start = Carbon::parse($user->tanggal_mulai_magang, 'Asia/Jakarta')->startOfDay();
-            $end = $user->tanggal_selesai_magang 
-                ? Carbon::parse($user->tanggal_selesai_magang, 'Asia/Jakarta')->endOfDay() 
-                : $today->copy()->endOfDay();
-        } else {
-            $start = $user->created_at 
-                ? Carbon::parse($user->created_at, 'Asia/Jakarta')->startOfDay() 
-                : $today->copy()->subDays(30)->startOfDay();
-            $end = $today->copy()->endOfDay();
-        }
-
-        // Hitung total hari kerja masa magang (Senin s/d Jumat) yang sudah dipotong Sabtu & Minggu
-        $totalWorkdaysContract = 0;
-        if ($start->lte($end)) {
-            $contractPeriod = CarbonPeriod::create($start, $end);
-            foreach ($contractPeriod as $d) {
-                if ($d->isWeekday() && !HolidayService::isHoliday($d)) {
-                    $totalWorkdaysContract++;
-                }
-            }
-        }
-
-        // Hari kerja efektif berjalan sampai hari ini
-        $effectiveEnd = $today->copy()->endOfDay();
-        if ($effectiveEnd->gt($end)) {
-            $effectiveEnd = $end->copy();
-        }
-
-        // Data presensi user dalam periode
-        $atts = Attendance::where('user_id', $user->id)
-            ->whereBetween('tanggal', [$start->toDateString(), $effectiveEnd->toDateString()])
-            ->whereIn('jenis', ['harian', 'apel'])
-            ->get()
-            ->keyBy(fn($a) => Carbon::parse($a->tanggal)->toDateString());
-
-        $workdaysElapsed = 0;
         $history = [];
-
-        if ($start->lte($effectiveEnd)) {
-            $period = CarbonPeriod::create($start, $effectiveEnd);
-            foreach ($period as $d) {
-                if ($d->isWeekday()) {
-                    $isHoliday = HolidayService::isHoliday($d);
-                    $dStr = $d->toDateString();
-                    $att = $atts->get($dStr);
-
-                    if ($isHoliday && !$att) {
-                        continue;
-                    }
-
-                    $workdaysElapsed++;
-                    $history[] = [
-                        'date'           => $dStr,
-                        'date_formatted' => $d->locale('id')->translatedFormat('d M Y'),
-                        'day_name'       => $d->locale('id')->translatedFormat('l'),
-                        'is_hadir'       => ($att !== null),
-                        'jam'            => $att && $att->checked_in_at ? Carbon::parse($att->checked_in_at)->format('H:i') . ' WIB' : null,
-                        'radius'         => $att && $att->jarak_meter ? number_format($att->jarak_meter, 0) . 'm' : null,
-                        'foto'           => $att && $att->foto_path ? asset('storage/' . $att->foto_path) : null,
-                    ];
-                }
-            }
+        foreach ($analytics['dailyLogs'] as $item) {
+            $att = $item['attendances']->first();
+            $history[] = [
+                'date'           => $item['date_str'],
+                'date_formatted' => $item['carbon']->locale('id')->translatedFormat('d M Y'),
+                'day_name'       => $item['carbon']->locale('id')->translatedFormat('l'),
+                'session_title'  => $item['session_title'],
+                'session_type'   => $item['session_type'],
+                'session_desc'   => $item['session_desc'],
+                'status'         => $item['status'],
+                'is_hadir'       => ($item['status'] === 'hadir'),
+                'is_alpa'        => ($item['status'] === 'tidak_hadir'),
+                'is_ongoing'     => ($item['status'] === 'belum_absen'),
+                'is_libur'       => ($item['status'] === 'libur'),
+                'jam'            => $att && $att->checked_in_at ? Carbon::parse($att->checked_in_at)->format('H:i') . ' WIB' : null,
+                'radius'         => $att && $att->jarak_meter ? number_format($att->jarak_meter, 0) . 'm' : null,
+                'foto'           => $att && $att->foto_path ? asset('storage/' . $att->foto_path) : null,
+            ];
         }
-
-        // Urutkan riwayat terbaru ke terlama (descending)
-        $history = array_reverse($history);
-
-        $hadirCount = collect($history)->where('is_hadir', true)->count();
-        $alpaCount = max(0, $workdaysElapsed - $hadirCount);
-        $rate = $workdaysElapsed > 0 ? round(($hadirCount / $workdaysElapsed) * 100, 1) : ($hadirCount > 0 ? 100 : 0);
 
         return response()->json([
             'success' => true,
@@ -511,16 +459,16 @@ class AdminController extends Controller
                 'bidang'                    => $user->bidang ?? 'Dinas Kominfo Provsu',
                 'asal_sekolah'              => $user->asal_sekolah ?? $user->instansi_asal,
                 'photo'                     => $user->face_photo_path ? asset('storage/' . $user->face_photo_path) : null,
-                'tanggal_mulai_formatted'   => $start->locale('id')->translatedFormat('d M Y'),
-                'tanggal_selesai_formatted' => $end->locale('id')->translatedFormat('d M Y'),
-                'periode_label'             => $start->locale('id')->translatedFormat('d M Y') . ' — ' . $end->locale('id')->translatedFormat('d M Y'),
+                'tanggal_mulai_formatted'   => $analytics['fullStart']->locale('id')->translatedFormat('d M Y'),
+                'tanggal_selesai_formatted' => $analytics['fullEnd']->locale('id')->translatedFormat('d M Y'),
+                'periode_label'             => $analytics['fullStart']->locale('id')->translatedFormat('d M Y') . ' — ' . $analytics['fullEnd']->locale('id')->translatedFormat('d M Y'),
             ],
             'stats' => [
-                'total_hari_kerja_magang'   => $totalWorkdaysContract,
-                'hari_kerja_berjalan'       => $workdaysElapsed,
-                'hadir'                     => $hadirCount,
-                'alpa'                      => $alpaCount,
-                'rate'                      => min(100, $rate),
+                'total_hari_kerja_magang'   => $analytics['totalWorkdaysContract'],
+                'hari_kerja_berjalan'       => $analytics['totalHariKerja'],
+                'hadir'                     => $analytics['totalHadir'],
+                'alpa'                      => $analytics['totalAlpa'],
+                'rate'                      => $analytics['rate'],
             ],
             'history' => $history,
         ]);

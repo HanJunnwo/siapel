@@ -101,6 +101,42 @@
         html.light .kpi-val-neutral { color: #0f172a !important; }
 
         /* ── BADGES & DATE BOXES ─────────────────────────────────── */
+        .badge-session-apel {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+        html.light .badge-session-apel {
+            background: #f3e8ff !important;
+            color: #7e22ce !important;
+            border: 1px solid #d8b4fe !important;
+            font-weight: 700 !important;
+        }
+
+        .badge-session-harian {
+            background: rgba(20, 184, 166, 0.15);
+            color: #2dd4bf;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+        }
+        html.light .badge-session-harian {
+            background: #ccfbf1 !important;
+            color: #0f766e !important;
+            border: 1px solid #5eead4 !important;
+            font-weight: 700 !important;
+        }
+
+        .badge-session-hari-penting {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        html.light .badge-session-hari-penting {
+            background: #fef3c7 !important;
+            color: #b45309 !important;
+            border: 1px solid #fcd34d !important;
+            font-weight: 700 !important;
+        }
+
         .badge-sisa-magang {
             background: rgba(16, 185, 129, 0.15);
             color: #34d399;
@@ -421,7 +457,7 @@
                     <span class="text-xl sm:text-3xl font-black text-emerald-400 kpi-val-emerald leading-none">
                         {{ $analytics['totalHadir'] }}
                     </span>
-                    <span class="text-[11px] sm:text-xs font-semibold text-gray-400">Hari</span>
+                    <span class="text-[11px] sm:text-xs font-semibold text-gray-400">Sesi</span>
                 </div>
             </div>
             <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">Presensi tercatat</p>
@@ -435,10 +471,10 @@
                     <span class="text-xl sm:text-3xl font-black text-rose-400 kpi-val-rose leading-none">
                         {{ $analytics['totalAlpa'] }}
                     </span>
-                    <span class="text-[11px] sm:text-xs font-semibold text-gray-400">Hari</span>
+                    <span class="text-[11px] sm:text-xs font-semibold text-gray-400">Sesi</span>
                 </div>
             </div>
-            <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">Tanpa presensi</p>
+            <p class="text-[9px] sm:text-[10px] text-gray-500 mt-2 sm:mt-3 font-medium">Tanpa presensi (Alpa)</p>
         </div>
 
         <!-- KPI 4: Hari Kerja Efektif / Agenda -->
@@ -510,71 +546,10 @@
             $firstAtt     = $isHadir ? $item['attendances']->first() : null;
         @endphp
 
-        <div class="log-row-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition {{ $isAlpa ? 'is-alpa' : '' }}">
+        <div class="log-row-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 sm:gap-3.5 transition {{ $isAlpa ? 'is-alpa' : '' }}">
 
-            <!-- Left: Date & Status Indicator -->
-            <div class="flex items-start gap-2.5 sm:gap-3.5">
-                <!-- Date Square Box -->
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold leading-tight {{ $isHadir ? 'date-box-hadir' : ($isLibur ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : ($isBelumAbsen ? 'date-box-ongoing' : ($isTidakAda ? 'date-box-neutral' : 'date-box-alpa'))) }}">
-                    <span class="text-xs sm:text-sm">{{ $dateCarbon->format('d') }}</span>
-                    <span class="text-[9px] sm:text-[10px] uppercase font-semibold">{{ $dateCarbon->translatedFormat('M') }}</span>
-                </div>
-
-                <div>
-                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <h3 class="text-xs sm:text-sm font-bold text-white">
-                            {{ $dateCarbon->translatedFormat('l, d F Y') }}
-                        </h3>
-                        @if($dateCarbon->isToday())
-                            <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 sm:px-2 sm:py-0.5 rounded-full bg-cyan-500 text-white">HARI INI</span>
-                        @endif
-                    </div>
-
-                    @if($isHadir)
-                        <div class="mt-0.5 sm:mt-1 flex items-center gap-1.5 sm:gap-2 flex-wrap text-[11px] sm:text-xs">
-                            <span class="font-semibold text-cyan-400">
-                                @switch($firstAtt->jenis)
-                                    @case('apel') Apel Pagi @break
-                                    @case('harian') Absen Masuk @break
-                                    @case('hari_penting') {{ $firstAtt->importantDay?->nama_acara ?? 'Hari Penting' }} @break
-                                    @default {{ ucfirst($firstAtt->jenis) }}
-                                @endswitch
-                            </span>
-                            <span class="text-gray-400">·</span>
-                            <span class="text-gray-300 font-mono font-medium">
-                                {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB
-                            </span>
-                            @if($firstAtt->jarak_meter)
-                                <span class="text-gray-400">·</span>
-                                <span class="text-teal-400 font-semibold">Jarak: {{ $firstAtt->jarak_meter }} m</span>
-                            @endif
-                        </div>
-                    @elseif($isLibur)
-                        <p class="text-[11px] sm:text-xs text-amber-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
-                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            <span>Libur Nasional: {{ $item['holiday_name'] ?? 'Hari Libur Resmi' }}</span>
-                        </p>
-                    @elseif($isBelumAbsen)
-                        <p class="text-[11px] sm:text-xs text-cyan-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
-                            <svg class="w-3 h-3 flex-shrink-0 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span>Belum presensi · Sesi aktif {{ $item['session_desc'] ?? 'hari ini' }}</span>
-                        </p>
-                    @elseif($isTidakAda)
-                        <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5 sm:mt-1 flex items-center gap-1 font-medium">
-                            <svg class="w-3 h-3 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
-                            <span>Tidak ada agenda apel atau upacara pada hari ini</span>
-                        </p>
-                    @else
-                        <p class="text-[11px] sm:text-xs text-rose-500 mt-0.5 sm:mt-1 flex items-center gap-1 font-semibold">
-                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                            <span>Tidak ada presensi (Alpa) · Melewati batas waktu</span>
-                        </p>
-                    @endif
-                </div>
-            </div>
-
-            <!-- Right: Thumbnail & Status Badge -->
-            <div class="flex items-center gap-2 sm:gap-3 self-end sm:self-center">
+            <!-- Left: Foto Presensi / Status Box & Information -->
+            <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                 @if($isHadir)
                     @php
                         $itemPhoto = $firstAtt->foto_path ? asset('storage/' . $firstAtt->foto_path) : (auth()->user()->face_photo_path ? asset('storage/' . auth()->user()->face_photo_path) : null);
@@ -582,39 +557,128 @@
                     @if($itemPhoto)
                         <button type="button"
                                 @click="previewPhoto = '{{ $itemPhoto }}'; previewTitle = '{{ $dateCarbon->translatedFormat('l, d F Y') }} · {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB'"
-                                class="relative group w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-cyan-500/40 hover:scale-105 transition shadow-sm"
+                                class="w-12 h-12 rounded-2xl overflow-hidden border border-emerald-400/50 hover:scale-105 transition-all block relative shrink-0 ring-1 ring-emerald-500/20 shadow-md cursor-pointer"
                                 title="Klik untuk melihat foto presensi">
                             <img src="{{ $itemPhoto }}" class="w-full h-full object-cover" alt="Foto Presensi" onerror="this.style.display='none'">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-                            </div>
                         </button>
+                    @else
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/40 bg-emerald-950/40 text-emerald-400 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
                     @endif
+                @elseif($isLibur)
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-amber-500/40 bg-amber-950/40 text-amber-400 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                @elseif($isBelumAbsen)
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-cyan-500/40 bg-cyan-950/30 text-cyan-400 shadow-sm">
+                        <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                @elseif($isTidakAda)
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-slate-700 bg-slate-900 text-slate-400 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                    </div>
+                @else
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-rose-500/40 bg-rose-950/40 text-rose-400 shadow-sm">
+                        <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </div>
                 @endif
 
+                <div class="min-w-0 flex-1">
+                    <!-- Row 1: Tanggal + Hari Ini (Selalu Berdampingan) -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-white leading-tight truncate">
+                            {{ $dateCarbon->translatedFormat('l, d F Y') }}
+                        </h3>
+                        @if($dateCarbon->isToday())
+                            <span class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 shrink-0 whitespace-nowrap leading-none tracking-wide">HARI INI</span>
+                        @endif
+                    </div>
+
+                    <!-- Row 2: Badge Sesi (Baris Tersendiri) -->
+                    @if(!empty($item['session_title']))
+                        @php
+                            $sessionBadgeStyle = match($item['session_type'] ?? 'default') {
+                                'apel'         => 'badge-session-apel',
+                                'harian'       => 'badge-session-harian',
+                                'hari_penting' => 'badge-session-hari-penting',
+                                'libur'        => 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+                                default        => 'bg-slate-800 text-slate-300 border border-slate-700',
+                            };
+                        @endphp
+                        <div class="mt-1">
+                            <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md {{ $sessionBadgeStyle }}">
+                                {{ $item['session_title'] }}
+                            </span>
+                        </div>
+                    @endif
+
+                    <!-- Row 3: Rincian Presensi / Jam / Status (1 Baris Ringkas & Konsisten) -->
+                    @if($isHadir)
+                        <div class="mt-1 flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] text-slate-300 min-w-0 truncate">
+                            <span class="font-semibold text-cyan-400 shrink-0">
+                                @switch($firstAtt->jenis)
+                                    @case('apel') Apel Pagi @break
+                                    @case('harian') Absen Masuk @break
+                                    @case('hari_penting') {{ $firstAtt->importantDay?->nama_acara ?? 'Hari Penting' }} @break
+                                    @default {{ ucfirst($firstAtt->jenis) }}
+                                @endswitch
+                            </span>
+                            <span class="text-slate-500 shrink-0">&bull;</span>
+                            <span class="font-mono font-medium shrink-0">
+                                {{ \Carbon\Carbon::parse($firstAtt->checked_in_at)->setTimezone('Asia/Jakarta')->format('H:i') }} WIB
+                            </span>
+                            @if($firstAtt->jarak_meter)
+                                <span class="text-slate-500 shrink-0">&bull;</span>
+                                <span class="text-teal-400 font-semibold font-mono truncate">Jarak: {{ number_format($firstAtt->jarak_meter, 2) }} m</span>
+                            @endif
+                        </div>
+                    @elseif($isLibur)
+                        <p class="mt-1 text-[10px] sm:text-[11px] text-amber-400 flex items-center gap-1 font-semibold truncate">
+                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span class="truncate">Libur: {{ $item['holiday_name'] ?? 'Hari Libur Resmi' }}</span>
+                        </p>
+                    @elseif($isBelumAbsen)
+                        <p class="mt-1 text-[10px] sm:text-[11px] text-cyan-400 flex items-center gap-1 font-medium truncate">
+                            <svg class="w-3 h-3 flex-shrink-0 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="truncate">{{ $item['session_desc'] ?? 'Belum presensi' }}</span>
+                        </p>
+                    @elseif($isTidakAda)
+                        <p class="mt-1 text-[10px] sm:text-[11px] text-gray-400 flex items-center gap-1 font-medium truncate">
+                            <svg class="w-3 h-3 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                            <span class="truncate">{{ $item['session_desc'] ?? 'Tidak ada agenda' }}</span>
+                        </p>
+                    @else
+                        <p class="mt-1 text-[10px] sm:text-[11px] text-rose-400 flex items-center gap-1 font-medium truncate">
+                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span class="truncate">{{ $item['session_desc'] ?? 'Tidak ada presensi (Alpa) · Melewati batas waktu' }}</span>
+                        </p>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Right: Status Badge (Persis Desain Detail Admin) -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @if($isHadir)
-                    <span class="badge-status-hadir text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm shrink-0">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                         <span>Hadir</span>
                     </span>
                 @elseif($isLibur)
-                    <span class="text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>Libur</span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 shrink-0">
+                        Libur
                     </span>
                 @elseif($isBelumAbsen)
-                    <span class="badge-status-ongoing text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Belum Absen</span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shrink-0">
+                        Belum
                     </span>
                 @elseif($isTidakAda)
-                    <span class="badge-status-neutral text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
-                        <span>Tidak Ada Agenda</span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+                        Tidak Ada Agenda
                     </span>
                 @else
-                    <span class="badge-status-alpa text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl font-bold flex items-center gap-1">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm shrink-0">
+                        <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         <span>Alpa</span>
                     </span>
                 @endif

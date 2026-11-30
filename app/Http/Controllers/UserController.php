@@ -248,6 +248,7 @@ class UserController extends Controller
         $workingDays = [];
         $dailyLogs   = [];
         $totalAlpa   = 0;
+        $totalHadir  = 0;
 
         if ($rangeStart->lte($effectiveEnd)) {
             $period = CarbonPeriod::create($rangeStart, $effectiveEnd);
@@ -260,92 +261,221 @@ class UserController extends Controller
 
                 $holiday   = \App\Services\HolidayService::getHoliday($dStr);
                 $isHoliday = !empty($holiday);
-                $hasAtt    = isset($attendances[$dStr]);
 
-                // Cek apakah tanggal ini memiliki sesi absensi wajib bagi peran user
-                $hasRequiredSession = false;
-                $sessionDeadline    = null;
-                $sessionDesc        = null;
+                // Ambil semua absensi user pada tanggal ini
+                $dayAttendances = $attendances->get($dStr, collect());
+                $sessionsToday  = [];
 
-                if (!$isHoliday) {
-                    if ($user->isPemagang()) {
-                        // Pemagang: Sesi harian Senin - Jumat
-                        if ($isWeekday) {
-                            $hasRequiredSession = true;
-                            $sessionDeadline    = $jamHarianSelesai;
-                            $sessionDesc        = 'Absen Masuk Harian (s/d ' . $jamHarianSelesai . ' WIB)';
+                // 1. Cek Hari Libur Resmi
+                if ($isHoliday && ($isWeekday || $isMonday)) {
+                    if ($dayAttendances->isNotEmpty()) {
+                        foreach ($dayAttendances as $att) {
+                            $sessionsToday[] = [
+                                'type'         => $att->jenis,
+                                'title'        => match($att->jenis) {
+                                    'apel'         => 'Apel Pagi Gabungan',
+                                    'harian'       => 'Presensi Masuk Harian',
+                                    'hari_penting' => 'Hari Penting: ' . ($att->importantDay?->nama_acara ?? 'Upacara / Acara'),
+                                    default        => ucfirst($att->jenis),
+                                },
+                                'desc'         => 'Presensi tercatat pada hari libur',
+                                'deadline'     => null,
+                                'att'          => $att,
+                                'is_holiday'   => true,
+                                'holiday_name' => $holiday->nama,
+                            ];
                         }
-                    } elseif ($user->isAhliBidang() || $user->isPegawai()) {
-                        // Ahli Bidang & Pegawai ASN: Hanya Upacara (Hari Penting) dan Apel Pagi
-                        if ($isMonday) {
-                            $hasRequiredSession = true;
-                            $sessionDeadline    = $apelSelesai;
-                            $sessionDesc        = 'Apel Pagi Gabungan (s/d ' . $apelSelesai . ' WIB)';
+                    } else {
+                        $sessionsToday[] = [
+                            'type'         => 'libur',
+                            'title'        => 'Libur Resmi',
+                            'desc'         => 'Libur Nasional: ' . $holiday->nama,
+                            'deadline'     => null,
+                            'att'          => null,
+                            'is_holiday'   => true,
+                            'holiday_name' => $holiday->nama,
+                        ];
+                    }
+                } else {
+                    // BUKAN HARI LIBUR RESMI
+                    // Sesi A: Apel Pagi Gabungan (Setiap Hari Senin)
+                    // Wajib untuk SEMUA peran (Pemagang, Pegawai ASN, dan Ahli Bidang)
+                    if ($isMonday) {
+                        $isEligibleApel = true;
+                        if ($user->hasContractPeriod()) {
+                            if ($user->tanggal_mulai_magang && $date->lt(Carbon::parse($user->tanggal_mulai_magang)->startOfDay())) {
+                                $isEligibleApel = false;
+                            }
+                            if ($user->tanggal_selesai_magang && $date->gt(Carbon::parse($user->tanggal_selesai_magang)->endOfDay())) {
+                                $isEligibleApel = false;
+                            }
                         }
 
-                        // Cek apakah ada Hari Penting / Upacara pada hari ini yang berlaku untuk user
-                        if (isset($importantDaysInRange[$dStr])) {
-                            $eventsForUser = $importantDaysInRange[$dStr]->filter(function ($hp) use ($user) {
-                                if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
-                                    return false;
-                                }
-                                return true;
-                            });
+                        if ($isEligibleApel) {
+                            $attApel = $dayAttendances->firstWhere('jenis', 'apel');
+                            $sessionsToday[] = [
+                                'type'         => 'apel',
+                                'title'        => 'Apel Pagi Gabungan',
+                                'desc'         => 'Apel Pagi Gabungan Diskominfo Provsu',
+                                'deadline'     => $apelSelesai,
+                                'att'          => $attApel,
+                                'is_holiday'   => false,
+                                'holiday_name' => null,
+                            ];
+                        }
+                    }
 
-                            if ($eventsForUser->isNotEmpty()) {
-                                $hasRequiredSession = true;
-                                $latestHpEnd = $eventsForUser->max('jam_selesai');
-                                $hpDeadline  = substr($latestHpEnd, 0, 5);
-                                if (!$sessionDeadline || $hpDeadline > $sessionDeadline) {
-                                    $sessionDeadline = $hpDeadline;
+                    // Sesi B: Hari Penting (Acara / Upacara)
+                    if (isset($importantDaysInRange[$dStr])) {
+                        foreach ($importantDaysInRange[$dStr] as $hp) {
+                            if ($hp->target_user === 'pegawai_saja' && !$user->isPegawai()) {
+                                continue;
+                            }
+                            $isEligibleHp = true;
+                            if ($user->hasContractPeriod()) {
+                                if ($user->tanggal_mulai_magang && $date->lt(Carbon::parse($user->tanggal_mulai_magang)->startOfDay())) {
+                                    $isEligibleHp = false;
                                 }
-                                $firstHp     = $eventsForUser->first();
-                                $sessionDesc = 'Upacara / Hari Penting: ' . $firstHp->nama_acara . ' (s/d ' . $sessionDeadline . ' WIB)';
+                                if ($user->tanggal_selesai_magang && $date->gt(Carbon::parse($user->tanggal_selesai_magang)->endOfDay())) {
+                                    $isEligibleHp = false;
+                                }
+                            }
+
+                            if ($isEligibleHp) {
+                                $hpDeadline = substr($hp->jam_selesai, 0, 5);
+                                $attHp = $dayAttendances->first(function ($a) use ($hp) {
+                                    return $a->jenis === 'hari_penting' && (int)$a->important_day_id === (int)$hp->id;
+                                }) ?? $dayAttendances->firstWhere('jenis', 'hari_penting');
+
+                                $sessionsToday[] = [
+                                    'type'         => 'hari_penting',
+                                    'title'        => 'Hari Penting: ' . $hp->nama_acara,
+                                    'desc'         => $hp->nama_acara,
+                                    'deadline'     => $hpDeadline,
+                                    'att'          => $attHp,
+                                    'is_holiday'   => false,
+                                    'holiday_name' => null,
+                                ];
                             }
                         }
                     }
+
+                    // Sesi C: Presensi Masuk Harian (Senin - Jumat)
+                    // KHUSUS Pemagang
+                    if ($user->isPemagang() && $isWeekday) {
+                        $isEligibleHarian = true;
+                        if ($user->tanggal_mulai_magang && $date->lt(Carbon::parse($user->tanggal_mulai_magang)->startOfDay())) {
+                            $isEligibleHarian = false;
+                        }
+                        if ($user->tanggal_selesai_magang && $date->gt(Carbon::parse($user->tanggal_selesai_magang)->endOfDay())) {
+                            $isEligibleHarian = false;
+                        }
+
+                        if ($isEligibleHarian) {
+                            $attHarian = $dayAttendances->firstWhere('jenis', 'harian');
+                            $sessionsToday[] = [
+                                'type'         => 'harian',
+                                'title'        => 'Presensi Masuk Harian',
+                                'desc'         => 'Absen Masuk Harian Pemagang',
+                                'deadline'     => $jamHarianSelesai,
+                                'att'          => $attHarian,
+                                'is_holiday'   => false,
+                                'holiday_name' => null,
+                            ];
+                        }
+                    }
+
+                    // Sesi D: Attendance ad-hoc yang belum masuk di sessionsToday
+                    foreach ($dayAttendances as $att) {
+                        $alreadyIncluded = false;
+                        foreach ($sessionsToday as $st) {
+                            if (isset($st['att']) && $st['att'] && $st['att']->id === $att->id) {
+                                $alreadyIncluded = true;
+                                break;
+                            }
+                        }
+                        if (!$alreadyIncluded) {
+                            $sessionsToday[] = [
+                                'type'         => $att->jenis,
+                                'title'        => match($att->jenis) {
+                                    'apel'         => 'Apel Pagi Gabungan',
+                                    'harian'       => 'Presensi Masuk Harian',
+                                    'hari_penting' => 'Hari Penting: ' . ($att->importantDay?->nama_acara ?? 'Upacara / Acara'),
+                                    default        => ucfirst($att->jenis),
+                                },
+                                'desc'         => 'Presensi Tambahan',
+                                'deadline'     => null,
+                                'att'          => $att,
+                                'is_holiday'   => false,
+                                'holiday_name' => null,
+                            ];
+                        }
+                    }
                 }
 
-                // Tentukan status log harian
-                if ($hasAtt) {
-                    $status = 'hadir';
-                    $workingDays[] = $dStr;
-                } elseif ($isHoliday) {
-                    $status = 'libur';
-                } elseif ($hasRequiredSession) {
-                    $workingDays[] = $dStr;
-                    if ($isToday) {
-                        // HARI INI: Hanya Alpa jika user belum absen DAN jam sesi telah terlewati
-                        if ($currentTime > $sessionDeadline) {
+                // Jika hari ini tidak ada agenda sama sekali
+                if ($isToday && empty($sessionsToday)) {
+                    $sessionsToday[] = [
+                        'type'         => 'tidak_ada_jadwal',
+                        'title'        => 'Tidak Ada Agenda',
+                        'desc'         => 'Tidak ada agenda apel atau upacara pada hari ini',
+                        'deadline'     => null,
+                        'att'          => null,
+                        'is_holiday'   => false,
+                        'holiday_name' => null,
+                    ];
+                }
+
+                // Evaluasi status setiap sesi
+                foreach ($sessionsToday as $s) {
+                    $att      = $s['att'] ?? null;
+                    $deadline = $s['deadline'] ?? null;
+                    $sType    = $s['type'];
+                    $sTitle   = $s['title'];
+
+                    if ($att) {
+                        $status = 'hadir';
+                        $totalHadir++;
+                        $workingDays[] = $dStr;
+                        $sessionDesc = $s['desc'] ?? $sTitle;
+                    } elseif ($sType === 'libur') {
+                        $status = 'libur';
+                        $sessionDesc = 'Libur Nasional: ' . ($s['holiday_name'] ?? 'Hari Libur Resmi');
+                    } elseif ($sType === 'tidak_ada_jadwal') {
+                        $status = 'tidak_ada_jadwal';
+                        $sessionDesc = 'Tidak ada agenda apel atau upacara pada hari ini';
+                    } else {
+                        // Sesi wajib tapi tidak ada presensi
+                        $workingDays[] = $dStr;
+                        if ($isToday) {
+                            if ($deadline && $currentTime > $deadline) {
+                                $status = 'tidak_hadir';
+                                $totalAlpa++;
+                                $sessionDesc = 'Tidak ada presensi (Alpa) · Lewat batas waktu';
+                            } else {
+                                $status = 'belum_absen';
+                                $sessionDesc = 'Belum presensi' . ($deadline ? ' · Batas s/d ' . $deadline . ' WIB' : ' · Sesi aktif');
+                            }
+                        } else {
                             $status = 'tidak_hadir';
                             $totalAlpa++;
-                        } else {
-                            // Masih dalam batas waktu sesi berjalan -> Belum Absen (Bukan Alpa)
-                            $status = 'belum_absen';
+                            $sessionDesc = 'Tidak ada presensi (Alpa) · Melewati batas waktu';
                         }
-                    } else {
-                        // Hari kerja masa lalu yang terlewat tanpa presensi -> Alpa
-                        $status = 'tidak_hadir';
-                        $totalAlpa++;
                     }
-                } else {
-                    // Tanggal di mana tidak ada jadwal / sesi wajib untuk peran user
-                    $status = 'tidak_ada_jadwal';
-                }
 
-                // Simpan ke log jika: tanggal hari ini, atau ada sesi wajib, atau ada absensi, atau hari libur
-                if ($isToday || $hasRequiredSession || $hasAtt || ($isHoliday && $user->isPemagang() && $isWeekday)) {
                     $dailyLogs[] = [
                         'date_str'         => $dStr,
                         'carbon'           => $d,
                         'is_today'         => $isToday,
                         'is_weekday'       => $isWeekday,
-                        'is_holiday'       => $isHoliday,
-                        'holiday_name'     => $holiday ? $holiday->nama : null,
-                        'status'           => $status,
+                        'is_holiday'       => ($sType === 'libur' || $isHoliday),
+                        'holiday_name'     => $s['holiday_name'] ?? ($holiday ? $holiday->nama : null),
+                        'session_type'     => $sType,
+                        'session_title'    => $sTitle,
                         'session_desc'     => $sessionDesc,
-                        'session_deadline' => $sessionDeadline,
-                        'attendances'      => $hasAtt ? $attendances[$dStr] : collect(),
+                        'session_deadline' => $deadline,
+                        'status'           => $status,
+                        'attendances'      => $att ? collect([$att]) : collect(),
                     ];
                 }
             }
@@ -353,11 +483,24 @@ class UserController extends Controller
 
         // Urutkan tanggal terbaru di atas
         usort($dailyLogs, function ($a, $b) {
-            return strcmp($b['date_str'], $a['date_str']);
+            $c = strcmp($b['date_str'], $a['date_str']);
+            if ($c !== 0) return $c;
+            $order = ['apel' => 1, 'hari_penting' => 2, 'harian' => 3, 'libur' => 4, 'tidak_ada_jadwal' => 5];
+            $oa = $order[$a['session_type']] ?? 99;
+            $ob = $order[$b['session_type']] ?? 99;
+            return $oa <=> $ob;
         });
 
-        $totalHariKerja = count(array_unique($workingDays));
-        $totalHadir     = count($attendances);
+        $workdaysElapsed = 0;
+        if ($fullStart->lte($effectiveEnd)) {
+            foreach (CarbonPeriod::create($fullStart, $effectiveEnd) as $d) {
+                if ($d->isWeekday()) {
+                    $workdaysElapsed++;
+                }
+            }
+        }
+        $totalHariKerja = $user->isPemagang() ? $workdaysElapsed : count(array_unique($workingDays));
+
         $evaluatedDays  = $totalHadir + $totalAlpa;
         $rate           = $evaluatedDays > 0 ? min(100, round(($totalHadir / $evaluatedDays) * 100, 1)) : 0;
         $sisaHariMagang = $user->sisaHariMagang();

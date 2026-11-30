@@ -807,11 +807,11 @@
                     @else
                     <div class="flex gap-2 sm:gap-3 mb-3.5 sm:mb-4">
                         <div class="chip"
-                             :class="inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400'"
-                             :style="inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)'">
+                             :class="latitude === null ? 'border-gray-700 text-gray-400' : (inRadius ? 'step-in-radius border-green-500/40 text-green-400' : 'step-out-radius border-red-500/40 text-red-400')"
+                             :style="latitude === null ? 'background:rgba(55,65,81,.2)' : (inRadius ? 'background:rgba(34,197,94,.08)' : 'background:rgba(239,68,68,.08)')">
                             <div class="chip-num"
-                                 :style="inRadius ? 'background:rgba(34,197,94,.2);color:#4ade80' : 'background:rgba(239,68,68,.2);color:#f87171'">1</div>
-                            <span class="truncate" x-text="isLocating ? 'Cek lokasi...' : (inRadius ? 'Dalam radius' : 'Di luar radius')"></span>
+                                 :style="latitude === null ? 'background:rgba(55,65,81,.5);color:#9ca3af' : (inRadius ? 'background:rgba(34,197,94,.2);color:#4ade80' : 'background:rgba(239,68,68,.2);color:#f87171')">1</div>
+                            <span class="truncate" x-text="latitude === null ? (isRequestingPermissions ? 'Izin GPS...' : 'Cek lokasi...') : (inRadius ? 'Dalam radius' : 'Di luar radius')"></span>
                         </div>
                         <div class="chip"
                              :class="inRadius ? 'step-face-active border-cyan-500/40 text-cyan-400' : 'step-face-disabled border-gray-700 text-gray-500'"
@@ -824,7 +824,7 @@
                     @endif
 
                     <!-- Warning Box jika di luar radius -->
-                    <div x-show="!inRadius && distance !== '--'" x-cloak
+                    <div x-show="!inRadius && distance !== '--' && latitude !== null" x-cloak
                          class="mb-3.5 sm:mb-4 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-start gap-2.5 sm:gap-3"
                          style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 flex-shrink-0" style="color:#f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -841,8 +841,8 @@
                         <div class="p-3 sm:p-4">
                             <div class="flex items-start gap-2.5 sm:gap-3">
                                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                                     :style="inRadius ? 'background:rgba(20,184,166,.15)' : 'background:rgba(239,68,68,.12)'">
-                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" :class="inRadius ? 'text-teal-400' : 'text-red-400'"
+                                     :style="latitude === null ? 'background:rgba(6,182,212,.12)' : (inRadius ? 'background:rgba(20,184,166,.15)' : 'background:rgba(239,68,68,.12)')">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" :class="latitude === null ? 'text-cyan-400' : (inRadius ? 'text-teal-400' : 'text-red-400')"
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -851,18 +851,9 @@
                                 <div class="flex-1 min-w-0">
                                     <p class="font-bold text-xs sm:text-sm text-white">Dinas Kominfo Provinsi Sumatera Utara</p>
                                     <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
-                                        <span x-text="distance === '--' ? 'Mengambil koordinat GPS...' : distance + ' m dari titik kantor'"></span>
-                                        <span x-show="accuracy !== '--'" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
+                                        <span x-text="gpsPermissionDenied ? 'Izin akses GPS belum aktif di browser' : (latitude === null ? 'Menghubungkan GPS kantor...' : distance + ' m dari titik kantor')"></span>
+                                        <span x-show="accuracy !== '--' && latitude !== null" x-cloak class="ml-1">· akurasi ±<span x-text="accuracy"></span> m</span>
                                     </p>
-                                    <div class="mt-2">
-                                        <span class="location-status-badge text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-semibold inline-flex items-center gap-1 sm:gap-1.5"
-                                              :class="inRadius ? 'in-radius' : 'out-radius'"
-                                              :style="isLocating ? 'background:rgba(55,65,81,.5);color:#9ca3af;border:1px solid rgba(55,65,81,.5)' :
-                                                                    (inRadius ? 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)'
-                                                                              : 'background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)')"
-                                              x-text="isLocating ? 'Memperbarui...' : (inRadius ? 'Dalam radius kantor' : 'Di luar radius kantor')">
-                                        </span>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -871,28 +862,30 @@
                         <div class="relative" style="border-top:1px solid rgba(255,255,255,.05);">
                             <div id="userGeoMap" style="height:200px;width:100%;background:#0b1120;"></div>
 
-                            <!-- Status Overlay Badge -->
+                            <!-- Status Badge saat GPS sedang dicari -->
+                            <div class="map-status-pill absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
+                                 style="background:rgba(6,182,212,.2);border:1px solid rgba(6,182,212,.5);color:#22d3ee;"
+                                 x-show="latitude === null" x-cloak>
+                                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                                <span>Mendeteksi Lokasi GPS...</span>
+                            </div>
+
+                            <!-- Status Badge saat koordinat GPS terkunci -->
                             <div class="map-status-pill absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold backdrop-blur-md"
                                  :class="inRadius ? 'in-radius' : 'out-radius'"
                                  :style="inRadius
                                      ? 'background:rgba(20,184,166,.2);border:1px solid rgba(20,184,166,.5);color:#34d399;'
                                      : 'background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#f87171;'"
-                                 x-show="distance !== '--'" x-cloak>
+                                 x-show="latitude !== null" x-cloak>
                                 <span x-text="inRadius ? 'Dalam Radius' : 'Di Luar Radius'"></span>
                                 <span class="opacity-70" x-text="distance + 'm'"></span>
                             </div>
 
-                            <!-- Loading spinner overlay saat belum ada posisi user -->
-                            <div x-show="latitude === null" x-cloak
-                                 class="absolute inset-0 z-10 flex items-center justify-center"
-                                 style="background:rgba(11,17,32,.85);">
-                                <div class="text-center">
-                                    <svg class="w-7 h-7 text-cyan-400 animate-spin mx-auto mb-1" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                    </svg>
-                                    <p class="text-[11px] text-gray-400">Mendeteksi lokasi GPS…</p>
-                                </div>
+                            <!-- Notifikasi jika izin GPS diblokir di browser -->
+                            <div x-show="gpsPermissionDenied" x-cloak
+                                 class="absolute top-2 left-2 right-2 z-20 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-[11px] font-medium backdrop-blur-md bg-red-500/20 border border-red-500/40 text-red-300">
+                                <span>Izin lokasi diblokir browser. Aktifkan di ikon gembok URL browser.</span>
+                                <button @click="startFastGpsLock(true)" class="underline font-bold text-white flex-shrink-0 cursor-pointer">Coba Lagi</button>
                             </div>
                         </div>
 
@@ -955,9 +948,9 @@
                                 class="btn-main-action w-full rounded-xl sm:rounded-2xl py-3 sm:py-4 flex items-center justify-center gap-2.5 sm:gap-3 font-bold text-white text-xs sm:text-base transition-all"
                                 :class="{
                                     'is-submitting': isSubmitting,
-                                    'is-locating': !isSubmitting && isLocating,
-                                    'is-out-radius': !isSubmitting && !isLocating && !inRadius,
-                                    'is-in-radius': !isSubmitting && !isLocating && inRadius
+                                    'is-locating': !isSubmitting && (isLocating || latitude === null),
+                                    'is-out-radius': !isSubmitting && !isLocating && latitude !== null && !inRadius,
+                                    'is-in-radius': !isSubmitting && !isLocating && latitude !== null && inRadius
                                 }">
                             
                             <!-- State 1: Submitting Spinner -->
@@ -970,18 +963,28 @@
                                 </div>
                             </template>
 
-                            <!-- State 2: Locating GPS -->
-                            <template x-if="!isSubmitting && isLocating">
+                            <!-- State 2: Belum Mendapat Koordinat (Otomatis Mendeteksi GPS) -->
+                            <template x-if="!isSubmitting && latitude === null">
                                 <div class="flex items-center gap-2 sm:gap-3">
                                     <svg class="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                     </svg>
-                                    <span>Mendeteksi Lokasi GPS...</span>
+                                    <span x-text="gpsPermissionDenied ? 'Izin Lokasi Belum Aktif' : 'Mendeteksi Lokasi GPS...'"></span>
                                 </div>
                             </template>
 
-                            <!-- State 3: Out of Radius (Vibrant Rose-Crimson Warning Action) -->
-                            <template x-if="!isSubmitting && !isLocating && !inRadius">
+                            <!-- State 3: Sedang Memperbarui Posisi GPS -->
+                            <template x-if="!isSubmitting && latitude !== null && isLocating">
+                                <div class="flex items-center gap-2 sm:gap-3">
+                                    <svg class="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Memperbarui Lokasi GPS...</span>
+                                </div>
+                            </template>
+
+                            <!-- State 4: Out of Radius (Vibrant Rose-Crimson Warning Action) -->
+                            <template x-if="!isSubmitting && latitude !== null && !isLocating && !inRadius">
                                 <div class="flex items-center justify-center gap-2">
                                     <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -993,8 +996,8 @@
                                 </div>
                             </template>
 
-                            <!-- State 4: In Radius (Cyan-Teal Success Action) -->
-                            <template x-if="!isSubmitting && !isLocating && inRadius">
+                            <!-- State 5: In Radius (Cyan-Teal Success Action) -->
+                            <template x-if="!isSubmitting && latitude !== null && !isLocating && inRadius">
                                 <div class="flex items-center gap-2.5 sm:gap-3">
                                     <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
@@ -1216,10 +1219,10 @@
         <div class="flex flex-col items-center gap-1" style="margin-top:-6px;">
             <div class="nav-center-btn"
                  @click="@if(!auth()->user()->hasFaceRegistered()) openFaceRegistrationEarly() @elseif($isMagangBelumMulai) openFaceRegistrationEarly() @else (canAbsen && !sudahAbsenBerhasil) ? handleMainActionClick() : showToast('Tidak ada sesi absensi yang aktif saat ini.', 'info') @endif"
-                 :class="!inRadius && {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} ? 'is-out-radius' : ''"
+                 :class="!inRadius && {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} && latitude !== null ? 'is-out-radius' : ''"
                  :style="({{ !auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} || (canAbsen && !sudahAbsenBerhasil)) ? 'cursor:pointer' : 'cursor:not-allowed;opacity:.6;'">
-                <!-- Smiling Face ID Icon when inRadius or registering face -->
-                <svg x-show="inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }}" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Smiling Face ID Icon when inRadius or registering face or waiting GPS -->
+                <svg x-show="inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} || latitude === null" class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
                     <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
                     <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
@@ -1228,16 +1231,16 @@
                     <line x1="15" y1="10" x2="15.01" y2="10" stroke-width="3"/>
                     <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
                 </svg>
-                <!-- Location Warning Icon when !inRadius and already registered face -->
-                <svg x-show="!inRadius && {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }}" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- Location Warning Icon when !inRadius and already registered face and latitude !== null -->
+                <svg x-show="!inRadius && {{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} && latitude !== null" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6"/>
                 </svg>
             </div>
             <span class="text-xs font-bold"
-                  :class="inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} ? 'text-cyan-400' : 'text-rose-500'"
-                  x-text="!faceRegistered ? 'Daftar' : (sudahAbsenBerhasil || !canAbsen ? 'Selesai' : (inRadius ? 'Absen' : 'Di Luar'))"></span>
+                  :class="(inRadius || !{{ auth()->user()->hasFaceRegistered() ? 'true' : 'false' }} || latitude === null) ? 'text-cyan-400' : 'text-rose-500'"
+                  x-text="!faceRegistered ? 'Daftar' : (sudahAbsenBerhasil || !canAbsen ? 'Selesai' : (latitude === null ? 'GPS' : (inRadius ? 'Absen' : 'Di Luar')))"></span>
         </div>
 
         <!-- Riwayat -->
@@ -1271,6 +1274,11 @@ function absenPage() {
         offLat: {{ $settings['kantor_lat'] ?? 3.5952 }},
         offLng: {{ $settings['kantor_lng'] ?? 98.6722 }},
         maxR:   {{ $settings['radius_maksimal'] ?? 50 }},
+
+        // ── Permissions State ──────────────────────────────────────
+        gpsPermissionDenied:      false,
+        cameraPermissionGranted:  false,
+        isRequestingPermissions:  false,
 
         // ── Leaflet Mini Map ───────────────────────────────────────
         geoMap:         null,
@@ -1370,12 +1378,47 @@ function absenPage() {
                     this.isLocating = false;
                     setTimeout(() => {
                         this.updateGeoMapUserPosition(this.latitude, this.longitude);
-                    }, 150);
+                    }, 50);
                 }
             } catch(e) {}
 
-            // 2. Kunci GPS super cepat & auto-track posisi real-time tanpa refresh
-            this.startFastGpsLock();
+            // 2. OTOMATIS LANGSUNG NYALAKAN GPS (tanpa tombol manual)
+            this.startFastGpsLock(true);
+
+            // 3. OTOMATIS LANGSUNG NYALAKAN & MINTA IZIN KAMERA DI AWAL
+            this.autoPrimeCamera();
+
+            // 4. Monitor status izin via Permissions API (otomatis bereaksi saat user mengizinkan di browser)
+            if (navigator.permissions && navigator.permissions.query) {
+                try {
+                    const geoStatus = await navigator.permissions.query({ name: 'geolocation' });
+                    if (geoStatus.state === 'denied') {
+                        this.gpsPermissionDenied = true;
+                        this.isLocating = false;
+                    }
+                    geoStatus.onchange = () => {
+                        if (geoStatus.state === 'granted') {
+                            this.gpsPermissionDenied = false;
+                            this.startFastGpsLock(true);
+                        } else if (geoStatus.state === 'denied') {
+                            this.gpsPermissionDenied = true;
+                            this.isLocating = false;
+                        }
+                    };
+                } catch(e) {}
+
+                try {
+                    const camStatus = await navigator.permissions.query({ name: 'camera' });
+                    if (camStatus.state === 'granted') {
+                        this.cameraPermissionGranted = true;
+                    }
+                    camStatus.onchange = () => {
+                        if (camStatus.state === 'granted') {
+                            this.cameraPermissionGranted = true;
+                        }
+                    };
+                } catch(e) {}
+            }
 
             // Clear watch saat tinggalkan halaman
             window.addEventListener('beforeunload', () => {
@@ -1395,10 +1438,32 @@ function absenPage() {
             }
         },
 
+        // ── Otomatis Prime Kamera di Awal ─────────────────────────
+        async autoPrimeCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+            try {
+                // Meminta izin kamera secara otomatis saat membuka halaman
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
+                    audio: false
+                });
+                // Matikan stream seketika agar kamera tidak memakan baterai / lampu indikator tidak menyala terus
+                stream.getTracks().forEach(t => t.stop());
+                this.cameraPermissionGranted = true;
+            } catch(e) {
+                console.log('Camera auto-prime info:', e.name || e.message);
+            }
+        },
+
         // ── Init Leaflet Mini Map ──────────────────────────────────
         initGeoMap() {
             const mapEl = document.getElementById('userGeoMap');
             if (!mapEl || this.geoMap) return;
+
+            if (typeof L === 'undefined') {
+                setTimeout(() => this.initGeoMap(), 100);
+                return;
+            }
 
             this.geoMap = L.map('userGeoMap', {
                 center: [this.offLat, this.offLng],
@@ -1410,7 +1475,9 @@ function absenPage() {
                 attributionControl: false
             });
 
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            // Tile OpenStreetMap dengan subdomains a, b, c agar tidak throttle / blank
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                subdomains: ['a', 'b', 'c'],
                 maxZoom: 19,
                 attribution: ''
             }).addTo(this.geoMap);
@@ -1453,11 +1520,29 @@ function absenPage() {
             // Auto-fit zoom agar seluruh lingkaran terlihat
             this.geoMap.fitBounds(this.geoOfficeCircle.getBounds(), { padding: [20, 20], maxZoom: 18 });
 
-            setTimeout(() => { if (this.geoMap) this.geoMap.invalidateSize(); }, 300);
+            // Invalidate size bertahap agar tiles langsung digambar browser tanpa jeda/blank
+            [50, 150, 300, 600, 1200].forEach(delay => {
+                setTimeout(() => {
+                    if (this.geoMap) this.geoMap.invalidateSize(true);
+                }, delay);
+            });
+
+            // ResizeObserver untuk memastikan jika layout bergeser/terbentuk, tiles otomatis re-render
+            try {
+                if (window.ResizeObserver) {
+                    const ro = new ResizeObserver(() => {
+                        if (this.geoMap) this.geoMap.invalidateSize();
+                    });
+                    ro.observe(mapEl);
+                }
+            } catch(e) {}
         },
 
         // ── Update User Marker di Mini Map setelah GPS diperoleh ───
         updateGeoMapUserPosition(lat, lng) {
+            if (!this.geoMap) {
+                this.initGeoMap();
+            }
             if (!this.geoMap) return;
 
             const userIcon = L.divIcon({
@@ -1484,9 +1569,17 @@ function absenPage() {
                     .addTo(this.geoMap);
             }
 
+            // Invalidate size seketika
+            this.geoMap.invalidateSize(true);
+
             // Fit peta agar SEMUA terlihat: office + user + geofence circle
             const group = L.featureGroup([this.geoOfficeMarker, this.geoUserMarker, this.geoOfficeCircle]);
             this.geoMap.fitBounds(group.getBounds(), { padding: [30, 30], maxZoom: 17 });
+
+            // Invalidate size sekali lagi agar tiles Leaflet 100% termuat
+            setTimeout(() => {
+                if (this.geoMap) this.geoMap.invalidateSize(true);
+            }, 100);
         },
 
         startClock() {
@@ -1500,26 +1593,55 @@ function absenPage() {
             tick(); setInterval(tick, 1000);
         },
 
-        // ── Fast GPS Geolocation & Auto Watch ──────────────────────
-        startFastGpsLock() {
+        // ── Fast GPS Geolocation & Real-time Auto Tracking ────────
+        startFastGpsLock(fromGesture = false) {
             if (!navigator.geolocation) {
                 this.isLocating = false;
                 this.showToast('Browser Anda tidak mendukung geolokasi GPS.', 'error');
                 return;
             }
 
-            // Quick Fix 1: Low-latency assisted network fix (100-400ms)
+            this.isLocating = true;
+
+            // Prioritas 1: Kunci koordinat akurat dengan batas waktu 25 detik
+            // agar dialog izin sistem browser tidak hang/timeout sebelum user menekan "Allow / Izinkan"
             navigator.geolocation.getCurrentPosition(
                 pos => {
-                    this.applyGpsPosition(pos, false);
+                    this.gpsPermissionDenied = false;
+                    this.applyGpsPosition(pos, true);
+                    this.setupContinuousWatch();
                 },
                 err => {
-                    // Fail silently, watchPosition below handles acquisition
+                    if (err.code === 1) { // PERMISSION_DENIED
+                        this.gpsPermissionDenied = true;
+                        this.isLocating = false;
+                        if (fromGesture) {
+                            this.showToast('Izin lokasi GPS ditolak. Silakan izinkan akses lokasi pada browser Anda.', 'error');
+                        }
+                    } else {
+                        // Sinyal GPS lemah / timeout: coba fallback bantuan jaringan low-accuracy
+                        navigator.geolocation.getCurrentPosition(
+                            posLow => {
+                                this.gpsPermissionDenied = false;
+                                this.applyGpsPosition(posLow, false);
+                                this.setupContinuousWatch();
+                            },
+                            errLow => {
+                                this.isLocating = false;
+                                this.setupContinuousWatch();
+                            },
+                            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+                        );
+                    }
                 },
-                { enableHighAccuracy: false, timeout: 3500, maximumAge: 60000 }
+                { enableHighAccuracy: true, timeout: 25000, maximumAge: 5000 }
             );
+        },
 
-            // Active Track 2: Continuous real-time GPS tracking (tanpa perlu refresh halaman)
+        // Active Track: Pembaruan kontinu posisi GPS secara real-time
+        setupContinuousWatch() {
+            if (!navigator.geolocation) return;
+
             if (this.watchGeoId !== null) {
                 navigator.geolocation.clearWatch(this.watchGeoId);
                 this.watchGeoId = null;
@@ -1527,21 +1649,46 @@ function absenPage() {
 
             this.watchGeoId = navigator.geolocation.watchPosition(
                 pos => {
+                    this.gpsPermissionDenied = false;
                     this.applyGpsPosition(pos, true);
                 },
                 err => {
-                    this.isLocating = false;
-                    if (!this.latitude) {
-                        const msgs = {
-                            1: 'Izin lokasi GPS ditolak. Silakan aktifkan izin lokasi di browser Anda.',
-                            2: 'Sinyal lokasi GPS sedang tidak stabil. Mencoba kembali...',
-                            3: 'Waktu deteksi GPS habis. Silakan tekan tombol Perbarui Lokasi GPS.',
-                        };
-                        this.showToast(msgs[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
+                    if (err.code === 1) {
+                        this.gpsPermissionDenied = true;
+                        this.isLocating = false;
                     }
                 },
-                { enableHighAccuracy: true, timeout: 12000, maximumAge: 2000 }
+                { enableHighAccuracy: true, timeout: 20000, maximumAge: 2000 }
             );
+        },
+
+        // Aktivasi Izin Instan dari Interaksi User (GPS + Pre-flight Kamera)
+        async requestPermissionsWithUserGesture() {
+            this.isRequestingPermissions = true;
+            this.isLocating = true;
+            this.gpsPermissionDenied = false;
+
+            // 1. Picu dialog izin GPS melalui gesture langsung
+            this.startFastGpsLock(true);
+
+            // 2. Pre-flight izin kamera agar browser menyimpan izin sebelum liveness dibuka
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !this.cameraPermissionGranted) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user' },
+                        audio: false
+                    });
+                    // Matikan track kamera seketika agar indikator lampu kamera tidak menyala terus
+                    stream.getTracks().forEach(t => t.stop());
+                    this.cameraPermissionGranted = true;
+                } catch(e) {
+                    console.log('Camera preflight note:', e.name || e.message);
+                }
+            }
+
+            setTimeout(() => {
+                this.isRequestingPermissions = false;
+            }, 3000);
         },
 
         applyGpsPosition(pos, isHighAccuracy) {
@@ -1552,6 +1699,7 @@ function absenPage() {
             this.distance  = Math.round(d);
             this.inRadius  = d <= this.maxR;
             this.isLocating = false;
+            this.gpsPermissionDenied = false;
 
             // Simpan posisi terakhir ke sessionStorage agar navigasi berikutnya langsung instan
             try {
@@ -1567,7 +1715,7 @@ function absenPage() {
 
         refreshLocation() {
             this.isLocating = true;
-            this.startFastGpsLock();
+            this.startFastGpsLock(true);
             this.showToast('Memperbarui koordinat GPS secara otomatis...', 'info');
         },
 
@@ -1586,8 +1734,13 @@ function absenPage() {
                 this.showToast('Tidak ada jadwal sesi absensi yang aktif saat ini.', 'error');
                 return;
             }
+            if (!this.latitude) {
+                this.startFastGpsLock(true);
+                this.showToast('Sedang mendeteksi koordinat GPS kantor. Mohon tunggu...', 'info');
+                return;
+            }
             if (this.isLocating) {
-                this.showToast('Sedang mendeteksi sinyal GPS kantor. Mohon tunggu...', 'info');
+                this.showToast('Sedang memperbarui koordinat GPS kantor. Mohon tunggu...', 'info');
                 return;
             }
             if (!this.inRadius) {
@@ -1689,6 +1842,7 @@ function absenPage() {
                     video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
                     audio: false,
                 });
+                this.cameraPermissionGranted = true;
                 this.livenessStream = stream;
                 const v = document.getElementById('liveness-video');
                 if (v) {
@@ -1698,7 +1852,10 @@ function absenPage() {
                 }
             } catch(e) {
                 this.showLiveness = false;
-                this.showToast('Kamera tidak dapat diakses. Mohon beri izin akses kamera di browser Anda.', 'error');
+                const msg = (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError')
+                    ? 'Izin kamera ditolak. Silakan izinkan akses kamera di ikon gembok browser Anda.'
+                    : 'Kamera tidak dapat diakses. Pastikan tidak sedang digunakan aplikasi lain.';
+                this.showToast(msg, 'error');
             }
         },
 

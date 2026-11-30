@@ -6,10 +6,31 @@
 
 @push('styles')
 <style>
+    .period-card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+    }
+    html.light .period-card {
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1 !important;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .badge-sisa-magang {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    html.light .badge-sisa-magang {
+        background: #dcfce7 !important;
+        color: #15803d !important;
+        border: 1px solid #86efac !important;
+        font-weight: 700 !important;
+    }
+
     .kpi-card {
-        background: rgba(15, 23, 42, 0.65);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(24px);
+        background: #0f172a;
+        border: 1px solid #1e293b;
     }
     html.light .kpi-card {
         background: #ffffff !important;
@@ -121,85 +142,95 @@
     html.light .kpi-val-cyan { color: #0284c7 !important; }
     html.light .kpi-val-emerald { color: #16a34a !important; }
     html.light .kpi-val-rose { color: #dc2626 !important; }
+    html.light .kpi-val-neutral { color: #0f172a !important; }
 </style>
 @endpush
 
 @section('content')
 <div class="space-y-4 sm:space-y-6" x-data="{ modalOpen: false, modalImg: '', modalName: '', modalDetails: '' }">
 
-    <!-- ── 1. NAVIGATION & PEMAGANG HERO CARD ───────────────────────────── -->
-    <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
-        <!-- Top Row: Back button & identity -->
-        <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
-            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                <a href="{{ route('admin.rekap', ['sesi' => 'harian']) }}"
-                   class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition shrink-0"
-                   title="Kembali ke Rekap Presensi Harian">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </a>
-
-                <!-- Foto Profil Pemagang -->
-                @if($pemagang->face_photo_path)
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-white/10 shrink-0">
-                        <img src="{{ asset('storage/' . $pemagang->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto">
-                    </div>
-                @else
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-sm shrink-0 border border-white/10">
-                        {{ strtoupper(substr($pemagang->name, 0, 1)) }}
-                    </div>
-                @endif
-
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-sm sm:text-lg font-bold text-white leading-tight truncate">{{ $pemagang->name }}</h1>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
-                            Peserta Magang
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-2 mt-0.5 text-[10px] sm:text-xs text-slate-400 font-mono flex-wrap">
-                        <span>NIM: <strong class="text-slate-300 font-bold">{{ $pemagang->nim_nisn ?? '-' }}</strong></span>
-                        <span>&bull;</span>
-                        <span class="truncate">{{ $pemagang->asal_sekolah ?? 'Universitas / Sekolah Mitra' }}</span>
-                        <span>&bull;</span>
-                        <span class="truncate">{{ $pemagang->bidang ? 'Bidang ' . $pemagang->bidang : 'Dinas Kominfo Sumut' }}</span>
-                    </div>
+    <!-- ── 1. NAVIGATION & USER HEADER ─────────────────────────────────── -->
+    <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <a href="{{ route('admin.rekap', ['sesi' => 'harian']) }}"
+               class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white transition shrink-0"
+               title="Kembali ke Rekap Presensi Harian">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            @if($pemagang->face_photo_path)
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 shrink-0">
+                    <img src="{{ asset('storage/' . $pemagang->face_photo_path) }}" class="w-full h-full object-cover" alt="Foto">
                 </div>
+            @else
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-sm shrink-0 border border-white/10">
+                    {{ strtoupper(substr($pemagang->name, 0, 1)) }}
+                </div>
+            @endif
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">{{ $pemagang->name }}</h1>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                    {{ $pemagang->asal_sekolah ?? $pemagang->instansi_asal ?? 'Universitas / Sekolah Mitra' }}
+                </p>
             </div>
-
-            <!-- Status Sisa Hari Magang Badge -->
-            <div class="shrink-0 hidden sm:block">
-                @if($pemagang->isMagangBelumMulai())
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Magang Belum Mulai
-                    </span>
-                @elseif($pemagang->isMagangSelesai())
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                        Masa Magang Selesai
-                    </span>
-                @elseif($analytics['sisaHariMagang'] !== null)
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                        Sisa {{ $analytics['sisaHariMagang'] }} Hari Lagi
-                    </span>
-                @endif
-            </div>
-        </div>
-
-        <!-- Periode & Total Hari Kerja (Dipotong Sabtu & Minggu) -->
-        <div class="pt-2.5 flex items-center justify-between text-[11px] sm:text-xs text-slate-300 flex-wrap gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-slate-400">Periode Magang:</span>
-                <span class="font-bold text-white font-mono">
-                    {{ $analytics['fullStart']->locale('id')->translatedFormat('d M Y') }} — {{ $analytics['fullEnd']->locale('id')->translatedFormat('d M Y') }}
-                </span>
-            </div>
-            <span class="inline-flex items-center gap-1 font-mono text-cyan-300 font-bold bg-cyan-500/10 px-2.5 py-0.5 rounded-lg border border-cyan-500/30">
-                <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span>Total {{ $analytics['totalWorkdaysContract'] }} Hari Kerja Magang (Senin – Jumat)</span>
-            </span>
         </div>
     </div>
 
-    <!-- ── 2. 4 KPI METRIC CARDS (PERSIS PANEL USER / RIWAYAT) ─────────── -->
+    <!-- ── 2. PERIODE MAGANG CARD (PERSIS GAMBAR 2) ──────────────────────── -->
+    <div class="period-card rounded-xl sm:rounded-2xl p-4 sm:p-5 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <!-- Row 1: Label Periode + Sisa Hari Badge -->
+                <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                    <span class="text-[10px] sm:text-[11px] font-bold text-cyan-400 uppercase tracking-wider">
+                        Periode Magang
+                    </span>
+                    @if($pemagang->hasContractPeriod())
+                        @if($pemagang->isMagangBelumMulai())
+                            <span class="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Mulai {{ Carbon\Carbon::today('Asia/Jakarta')->diffInDays($pemagang->tanggal_mulai_magang) }} Hari Lagi
+                            </span>
+                        @elseif($pemagang->isMagangSelesai())
+                            <span class="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                Masa Magang Selesai
+                            </span>
+                        @elseif($analytics['sisaHariMagang'] !== null)
+                            <span class="badge-sisa-magang text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-bold">
+                                Sisa {{ $analytics['sisaHariMagang'] }} Hari Lagi
+                            </span>
+                        @endif
+                    @endif
+                </div>
+
+                <!-- Row 2: Rentang Tanggal Besar -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <span class="text-lg sm:text-2xl font-black text-white">
+                        {{ $analytics['fullStart']->locale('id')->translatedFormat('d M Y') }}
+                    </span>
+                    <span class="text-sm text-slate-400 font-bold">—</span>
+                    <span class="text-lg sm:text-2xl font-black text-white">
+                        {{ $analytics['fullEnd']->locale('id')->translatedFormat('d M Y') }}
+                    </span>
+                </div>
+
+                <!-- Row 3: Subtitle Asal Sekolah & Bidang -->
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-1">
+                    {{ $pemagang->asal_sekolah ?? 'Universitas / Sekolah Mitra' }}
+                    @if($pemagang->bidang)
+                        · <span class="text-slate-300 font-medium">Bidang {{ preg_replace('/^bidang\s+/i', '', $pemagang->bidang) }}</span>
+                    @endif
+                </p>
+
+                <!-- Row 4: Tag Hari Kerja Berjalan -->
+                <div class="mt-3">
+                    <span class="inline-block text-[10px] sm:text-xs px-2.5 py-1 rounded-lg font-bold bg-slate-800/80 border border-slate-700/80 text-slate-300">
+                        {{ $analytics['totalHariKerja'] }} Hari Kerja Berjalan
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 3. 4 KPI METRIC CARDS (PERSIS GAMBAR 2) ─────────────────────── -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <!-- KPI 1: Tingkat Hadir (%) -->
         <div class="kpi-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
@@ -214,9 +245,9 @@
                     @endif
                 </div>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2.5 sm:mt-3">
-                <div class="h-full rounded-full transition-all duration-300 bg-cyan-400"
-                     style="width: {{ min(100, $analytics['rate']) }}%;"></div>
+            <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden mt-2.5 sm:mt-3" style="background:#1e293b;">
+                <div class="h-full rounded-full transition-all duration-300"
+                     style="width: {{ min(100, $analytics['rate']) }}%; background: #06b6d4;"></div>
             </div>
         </div>
 
@@ -234,10 +265,10 @@
             <p class="text-[9px] sm:text-[10px] text-slate-500 mt-2 sm:mt-3 font-medium">Presensi tercatat</p>
         </div>
 
-        <!-- KPI 3: Tidak Hadir / Alpa -->
+        <!-- KPI 3: Tidak Hadir -->
         <div class="kpi-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
             <div>
-                <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 sm:mb-2">Tidak Hadir (Alpa)</p>
+                <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 sm:mb-2">Tidak Hadir</p>
                 <div class="flex items-baseline gap-1">
                     <span class="text-xl sm:text-3xl font-black text-rose-400 kpi-val-rose leading-none">
                         {{ $analytics['totalAlpa'] }}
@@ -245,21 +276,21 @@
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Sesi</span>
                 </div>
             </div>
-            <p class="text-[9px] sm:text-[10px] text-slate-500 mt-2 sm:mt-3 font-medium">Tanpa keterangan presensi</p>
+            <p class="text-[9px] sm:text-[10px] text-slate-500 mt-2 sm:mt-3 font-medium">Tanpa presensi (Alpa)</p>
         </div>
 
-        <!-- KPI 4: Hari Kerja Berjalan -->
+        <!-- KPI 4: Hari Kerja -->
         <div class="kpi-card rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
             <div>
-                <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 sm:mb-2">Hari Kerja Berjalan</p>
+                <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 sm:mb-2">Hari Kerja</p>
                 <div class="flex items-baseline gap-1">
-                    <span class="text-xl sm:text-3xl font-black text-white leading-none">
+                    <span class="text-xl sm:text-3xl font-black text-white kpi-val-neutral leading-none">
                         {{ $analytics['totalHariKerja'] }}
                     </span>
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Hari</span>
                 </div>
             </div>
-            <p class="text-[9px] sm:text-[10px] text-slate-500 mt-2 sm:mt-3 font-medium">Senin s/d Jumat terhitung s/d hari ini</p>
+            <p class="text-[9px] sm:text-[10px] text-slate-500 mt-2 sm:mt-3 font-medium">Senin – Jumat</p>
         </div>
     </div>
 

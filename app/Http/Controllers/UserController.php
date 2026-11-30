@@ -178,7 +178,7 @@ class UserController extends Controller
     /**
      * Helper: Menghitung metrik kehadiran, hari kerja efektif, hadir, alpa, dan daily log
      */
-    private function calculateAttendanceMetrics($user, $filterYear = null, $filterMonth = null)
+    public function calculateAttendanceMetrics($user, $filterYear = null, $filterMonth = null)
     {
         $today       = Carbon::today('Asia/Jakarta');
         $now         = Carbon::now('Asia/Jakarta');
@@ -362,18 +362,28 @@ class UserController extends Controller
         $rate           = $evaluatedDays > 0 ? min(100, round(($totalHadir / $evaluatedDays) * 100, 1)) : 0;
         $sisaHariMagang = $user->sisaHariMagang();
 
+        $totalWorkdaysContract = 0;
+        if ($fullStart->lte($fullEnd)) {
+            foreach (\Carbon\CarbonPeriod::create($fullStart, $fullEnd) as $d) {
+                if ($d->isWeekday()) {
+                    $totalWorkdaysContract++;
+                }
+            }
+        }
+
         return [
-            'fullStart'       => $fullStart,
-            'fullEnd'         => $fullEnd,
-            'rangeStart'      => $rangeStart,
-            'rangeEnd'        => $rangeEnd,
-            'filterMonths'    => $filterMonths,
-            'totalHariKerja'  => $totalHariKerja,
-            'totalHadir'      => $totalHadir,
-            'totalAlpa'       => $totalAlpa,
-            'rate'            => $rate,
-            'sisaHariMagang'  => $sisaHariMagang,
-            'dailyLogs'       => $dailyLogs,
+            'fullStart'             => $fullStart,
+            'fullEnd'               => $fullEnd,
+            'rangeStart'            => $rangeStart,
+            'rangeEnd'              => $rangeEnd,
+            'filterMonths'          => $filterMonths,
+            'totalHariKerja'        => $totalHariKerja,
+            'totalWorkdaysContract' => $totalWorkdaysContract,
+            'totalHadir'            => $totalHadir,
+            'totalAlpa'             => $totalAlpa,
+            'rate'                  => $rate,
+            'sisaHariMagang'        => $sisaHariMagang,
+            'dailyLogs'             => $dailyLogs,
         ];
     }
 

@@ -7,7 +7,9 @@ use App\Models\AppSetting;
 use App\Models\Attendance;
 use App\Models\ImportantDay;
 use App\Models\User;
+use App\Services\HolidayService;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -224,142 +226,61 @@ class AdminController extends Controller
         // 3. DETAIL SESI 2: PRESENSI MASUK HARIAN (?sesi=harian)
         // ══════════════════════════════════════════════════════════════
         if ($sesi === 'harian') {
-            $mode = $request->get('mode', 'ringkasan'); // 'ringkasan' (akumulasi rentang) | 'log'
-            
-            // Rentang tanggal default: 30 hari terakhir s/d hari ini
-            $tanggalDariStr = $request->get('tanggal_dari', $now->copy()->subDays(29)->toDateString());
-            $tanggalSampaiStr = $request->get('tanggal_sampai', $todayStr);
+            $selectedDate = $request->get('tanggal', $todayStr);
 
-            $dateStart = Carbon::parse($tanggalDariStr, 'Asia/Jakarta')->startOfDay();
-            $dateEnd   = Carbon::parse($tanggalSampaiStr, 'Asia/Jakarta')->endOfDay();
-            if ($dateStart->gt($dateEnd)) {
-                $temp = $dateStart;
-                $dateStart = $dateEnd->copy()->startOfDay();
-                $dateEnd = $temp->copy()->endOfDay();
-                $tanggalDariStr = $dateStart->toDateString();
-                $tanggalSampaiStr = $dateEnd->toDateString();
-            }
+            // Subquery kehadiran presensi harian untuk tanggal hari ini
+            $attSubquery = function ($q) use ($selectedDate) {
+                $q->where('jenis', 'harian')
+                  ->whereDate('tanggal', $selectedDate);
+            };
 
-            $rangeDays = $dateStart->diffInDays($dateEnd) + 1;
-            $rangeWeekdays = $this->countWeekdays($dateStart, $dateEnd);
-
-            if ($mode === 'ringkasan') {
-                $userQuery = User::where('role', '!=', 'admin');
-
-                if ($request->filled('tipe_user')) {
-                    $userQuery->where('tipe_user', $request->tipe_user);
-                }
-
-                if ($request->filled('search')) {
-                    $search = $request->search;
-                    $userQuery->where(function ($q) use ($search) {
-                        $q->where('name', 'like', "%{$search}%")
-                          ->orWhere('nip', 'like', "%{$search}%")
-                          ->orWhere('nim_nisn', 'like', "%{$search}%")
-                          ->orWhere('nomor_kontrak', 'like', "%{$search}%")
-                          ->orWhere('posisi_ahli', 'like', "%{$search}%")
-                          ->orWhere('bidang', 'like', "%{$search}%")
-                          ->orWhere('asal_sekolah', 'like', "%{$search}%")
-                          ->orWhere('instansi_asal', 'like', "%{$search}%");
-                    });
-                }
-
-                $userQuery->orderBy('name', 'asc');
-                $personelList = $userQuery->paginate(20)->withQueryString();
-
-                $personelList->getCollection()->transform(function ($u) use ($dateStart, $dateEnd, $todayStr, $tanggalDariStr, $tanggalSampaiStr) {
-                    $userStart = $dateStart->copy();
-                    $userEnd   = $dateEnd->copy();
-
-                    if ($u->hasContractPeriod()) {
-                        if ($u->tanggal_mulai_magang) {
-                            $mStart = Carbon::parse($u->tanggal_mulai_magang, 'Asia/Jakarta')->startOfDay();
-                            if ($mStart->gt($userStart)) $userStart = $mStart;
-                        }
-                        if ($u->tanggal_selesai_magang) {
-                            $mEnd = Carbon::parse($u->tanggal_selesai_magang, 'Asia/Jakarta')->endOfDay();
-                            if ($mEnd->lt($userEnd)) $userEnd = $mEnd;
-                        }
-                    }
-
-                    $effectiveEnd = $userEnd->copy();
-                    $todayCarbon = Carbon::parse($todayStr, 'Asia/Jakarta')->endOfDay();
-                    if ($effectiveEnd->gt($todayCarbon)) {
-                        $effectiveEnd = $todayCarbon;
-                    }
-
-                    $hariKerja = $this->countWeekdays($userStart, $effectiveEnd);
-
-                    $hadir = Attendance::where('user_id', $u->id)
-                        ->whereBetween('tanggal', [$tanggalDariStr, $tanggalSampaiStr])
-                        ->whereIn('jenis', ['harian', 'apel'])
-                        ->distinct('tanggal')
-                        ->count('tanggal');
-
-                    $alpa = max(0, $hariKerja - $hadir);
-                    $persen = $hariKerja > 0 ? round(($hadir / $hariKerja) * 100, 1) : ($hadir > 0 ? 100 : 0);
-
-                    $u->stat_hari_kerja = $hariKerja;
-                    $u->stat_hadir      = $hadir;
-                    $u->stat_alpa       = $alpa;
-                    $u->stat_persen     = min(100, $persen);
-
-                    return $u;
+            // Query dasar target: KHUSUS PEMAGANG (ASN dan Ahli Bidang dikecualikan)
+            $basePemagangQuery = User::where('role', '!=', 'admin')
+                ->where('tipe_user', 'pemagang')
+                ->where(function ($d) use ($selectedDate) {
+                    $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $selectedDate);
                 });
 
-                // Modal detail log per user jika dipilih
-                $selectedDetailUser = null;
-                $userDailyHistory = collect();
-                if ($request->filled('detail_user_id')) {
-                    $selectedDetailUser = User::find($request->detail_user_id);
-                    if ($selectedDetailUser) {
-                        $userDailyHistory = Attendance::where('user_id', $selectedDetailUser->id)
-                            ->whereBetween('tanggal', [$tanggalDariStr, $tanggalSampaiStr])
-                            ->orderBy('tanggal', 'desc')
-                            ->orderBy('checked_in_at', 'desc')
-                            ->get();
-                    }
-                }
+            // Metrik statistik kehadiran hari itu (Symmetrical 4 Metrics)
+            $totalTarget = (clone $basePemagangQuery)->count();
+            $totalHadir  = (clone $basePemagangQuery)->whereHas('attendances', $attSubquery)->count();
+            $totalBelum  = max(0, $totalTarget - $totalHadir);
+            $rate        = $totalTarget > 0 ? round(($totalHadir / $totalTarget) * 100, 1) : 0;
 
-                $totalPersonelCount = User::where('role', '!=', 'admin')->count();
+            $harianStats = [
+                'totalTarget' => $totalTarget,
+                'totalHadir'  => $totalHadir,
+                'totalBelum'  => $totalBelum,
+                'rate'        => $rate,
+            ];
 
-                return view('admin.rekap', compact(
-                    'sesi', 'mode', 'tanggalDariStr', 'tanggalSampaiStr',
-                    'rangeDays', 'rangeWeekdays', 'personelList', 'totalPersonelCount',
-                    'selectedDetailUser', 'userDailyHistory'
-                ));
+            // Query peserta dengan eager loading presensi
+            $pemagangQuery = (clone $basePemagangQuery)->with(['attendances' => $attSubquery]);
 
-            } else {
-                // Mode Log Rincian
-                $query = Attendance::with(['user'])
-                    ->whereDate('tanggal', '>=', $tanggalDariStr)
-                    ->whereDate('tanggal', '<=', $tanggalSampaiStr)
-                    ->orderBy('tanggal', 'desc')
-                    ->orderBy('checked_in_at', 'desc');
-
-                if ($request->filled('tipe_user')) {
-                    $query->whereHas('user', fn($q) => $q->where('tipe_user', $request->tipe_user));
-                }
-
-                if ($request->filled('search')) {
-                    $search = $request->search;
-                    $query->whereHas('user', function ($q) use ($search) {
-                        $q->where('name', 'like', "%{$search}%")
-                          ->orWhere('nip', 'like', "%{$search}%")
-                          ->orWhere('nim_nisn', 'like', "%{$search}%")
-                          ->orWhere('nomor_kontrak', 'like', "%{$search}%")
-                          ->orWhere('posisi_ahli', 'like', "%{$search}%")
-                          ->orWhere('bidang', 'like', "%{$search}%");
-                    });
-                }
-
-                $attendances = $query->paginate(20)->withQueryString();
-
-                return view('admin.rekap', compact(
-                    'sesi', 'mode', 'tanggalDariStr', 'tanggalSampaiStr',
-                    'rangeDays', 'rangeWeekdays', 'attendances'
-                ));
+            // Filter status: Semua vs Hadir vs Belum Absen
+            if ($request->status === 'hadir') {
+                $pemagangQuery->whereHas('attendances', $attSubquery);
+            } elseif ($request->status === 'belum') {
+                $pemagangQuery->whereDoesntHave('attendances', $attSubquery);
             }
+
+            // Filter pencarian
+            if ($request->filled('search')) {
+                $search = trim($request->search);
+                $pemagangQuery->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('nim_nisn', 'like', "%{$search}%")
+                      ->orWhere('bidang', 'like', "%{$search}%")
+                      ->orWhere('asal_sekolah', 'like', "%{$search}%");
+                });
+            }
+
+            $pemagangQuery->orderBy('name', 'asc');
+            $harianUsers = $pemagangQuery->paginate(20)->withQueryString();
+
+            return view('admin.rekap', compact(
+                'sesi', 'selectedDate', 'harianStats', 'harianUsers', 'todayStr', 'now'
+            ));
         }
 
         // ══════════════════════════════════════════════════════════════
@@ -450,6 +371,159 @@ class AdminController extends Controller
         $export = new AttendanceExport($filters);
 
         return $export->toCsvResponse($filename);
+    }
+
+    /**
+     * Halaman Rincian Presensi Pemagang (Dedicated Page)
+     */
+    public function pemagangDetail(Request $request, $id)
+    {
+        $pemagang = User::where('role', '!=', 'admin')
+            ->where('tipe_user', 'pemagang')
+            ->findOrFail($id);
+
+        $filterMonth = null;
+        $filterYear  = null;
+
+        if ($request->filled('periode')) {
+            $parts = explode('-', $request->periode);
+            if (count($parts) === 2) {
+                $filterYear  = (int) $parts[0];
+                $filterMonth = (int) $parts[1];
+            }
+        } elseif ($request->filled('bulan') && $request->filled('tahun')) {
+            $filterMonth = (int) $request->bulan;
+            $filterYear  = (int) $request->tahun;
+        }
+
+        $analytics = app(\App\Http\Controllers\UserController::class)->calculateAttendanceMetrics($pemagang, $filterYear, $filterMonth);
+
+        // Paginate daily logs (15 hari per page untuk performa optimal di mobile)
+        $perPage     = 15;
+        $currentPage = (int) $request->get('page', 1);
+        $totalLogs   = count($analytics['dailyLogs']);
+        $offset      = ($currentPage - 1) * $perPage;
+        $pagedLogs   = array_slice($analytics['dailyLogs'], $offset, $perPage);
+        $dailyLogs   = new \Illuminate\Pagination\LengthAwarePaginator(
+            $pagedLogs,
+            $totalLogs,
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        $selectedPeriode = ($filterYear && $filterMonth) ? sprintf('%04d-%02d', $filterYear, $filterMonth) : '';
+
+        return view('admin.rekap.pemagang-detail', compact(
+            'pemagang', 'analytics', 'dailyLogs', 'filterMonth', 'filterYear', 'selectedPeriode'
+        ));
+    }
+
+    /**
+     * Detail Presensi Harian Personel (AJAX / JSON Modal)
+     */
+    public function rekapUserDetail($id)
+    {
+        $user = User::findOrFail($id);
+        $today = Carbon::today('Asia/Jakarta');
+
+        // Periode penugasan / magang
+        if ($user->hasContractPeriod() && $user->tanggal_mulai_magang) {
+            $start = Carbon::parse($user->tanggal_mulai_magang, 'Asia/Jakarta')->startOfDay();
+            $end = $user->tanggal_selesai_magang 
+                ? Carbon::parse($user->tanggal_selesai_magang, 'Asia/Jakarta')->endOfDay() 
+                : $today->copy()->endOfDay();
+        } else {
+            $start = $user->created_at 
+                ? Carbon::parse($user->created_at, 'Asia/Jakarta')->startOfDay() 
+                : $today->copy()->subDays(30)->startOfDay();
+            $end = $today->copy()->endOfDay();
+        }
+
+        // Hitung total hari kerja masa magang (Senin s/d Jumat) yang sudah dipotong Sabtu & Minggu
+        $totalWorkdaysContract = 0;
+        if ($start->lte($end)) {
+            $contractPeriod = CarbonPeriod::create($start, $end);
+            foreach ($contractPeriod as $d) {
+                if ($d->isWeekday() && !HolidayService::isHoliday($d)) {
+                    $totalWorkdaysContract++;
+                }
+            }
+        }
+
+        // Hari kerja efektif berjalan sampai hari ini
+        $effectiveEnd = $today->copy()->endOfDay();
+        if ($effectiveEnd->gt($end)) {
+            $effectiveEnd = $end->copy();
+        }
+
+        // Data presensi user dalam periode
+        $atts = Attendance::where('user_id', $user->id)
+            ->whereBetween('tanggal', [$start->toDateString(), $effectiveEnd->toDateString()])
+            ->whereIn('jenis', ['harian', 'apel'])
+            ->get()
+            ->keyBy(fn($a) => Carbon::parse($a->tanggal)->toDateString());
+
+        $workdaysElapsed = 0;
+        $history = [];
+
+        if ($start->lte($effectiveEnd)) {
+            $period = CarbonPeriod::create($start, $effectiveEnd);
+            foreach ($period as $d) {
+                if ($d->isWeekday()) {
+                    $isHoliday = HolidayService::isHoliday($d);
+                    $dStr = $d->toDateString();
+                    $att = $atts->get($dStr);
+
+                    if ($isHoliday && !$att) {
+                        continue;
+                    }
+
+                    $workdaysElapsed++;
+                    $history[] = [
+                        'date'           => $dStr,
+                        'date_formatted' => $d->locale('id')->translatedFormat('d M Y'),
+                        'day_name'       => $d->locale('id')->translatedFormat('l'),
+                        'is_hadir'       => ($att !== null),
+                        'jam'            => $att && $att->checked_in_at ? Carbon::parse($att->checked_in_at)->format('H:i') . ' WIB' : null,
+                        'radius'         => $att && $att->jarak_meter ? number_format($att->jarak_meter, 0) . 'm' : null,
+                        'foto'           => $att && $att->foto_path ? asset('storage/' . $att->foto_path) : null,
+                    ];
+                }
+            }
+        }
+
+        // Urutkan riwayat terbaru ke terlama (descending)
+        $history = array_reverse($history);
+
+        $hadirCount = collect($history)->where('is_hadir', true)->count();
+        $alpaCount = max(0, $workdaysElapsed - $hadirCount);
+        $rate = $workdaysElapsed > 0 ? round(($hadirCount / $workdaysElapsed) * 100, 1) : ($hadirCount > 0 ? 100 : 0);
+
+        return response()->json([
+            'success' => true,
+            'user' => [
+                'id'                        => $user->id,
+                'name'                      => $user->name,
+                'tipe_user'                 => $user->tipe_user,
+                'tipe_user_label'           => $user->tipe_user_label,
+                'identifier'                => $user->identifier,
+                'bidang'                    => $user->bidang ?? 'Dinas Kominfo Provsu',
+                'asal_sekolah'              => $user->asal_sekolah ?? $user->instansi_asal,
+                'photo'                     => $user->face_photo_path ? asset('storage/' . $user->face_photo_path) : null,
+                'tanggal_mulai_formatted'   => $start->locale('id')->translatedFormat('d M Y'),
+                'tanggal_selesai_formatted' => $end->locale('id')->translatedFormat('d M Y'),
+                'periode_label'             => $start->locale('id')->translatedFormat('d M Y') . ' — ' . $end->locale('id')->translatedFormat('d M Y'),
+            ],
+            'stats' => [
+                'total_hari_kerja_magang'   => $totalWorkdaysContract,
+                'hari_kerja_berjalan'       => $workdaysElapsed,
+                'hadir'                     => $hadirCount,
+                'alpa'                      => $alpaCount,
+                'rate'                      => min(100, $rate),
+            ],
+            'history' => $history,
+        ]);
     }
 
     /**

@@ -46,6 +46,8 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
 Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard',          [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/rekap',              [AdminController::class, 'rekap'])->name('rekap');
+    Route::get('/rekap/pemagang/{id}', [AdminController::class, 'pemagangDetail'])->name('rekap.pemagang-detail');
+    Route::get('/rekap/user-detail/{id}', [AdminController::class, 'rekapUserDetail'])->name('rekap.user-detail');
     Route::get('/rekap/export',       [AdminController::class, 'exportRekap'])->name('rekap.export');
     Route::delete('/rekap/{id}',      [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
 

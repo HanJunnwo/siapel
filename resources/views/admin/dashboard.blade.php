@@ -257,7 +257,7 @@
                                 <p class="text-[10px] sm:text-[11px] text-cyan-400 font-mono mt-0.5">{{ $ev->tanggal->format('d M Y') }} · {{ substr($ev->jam_mulai,0,5) }}-{{ substr($ev->jam_selesai,0,5) }}</p>
                             </div>
                             <span class="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-semibold {{ $ev->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300' : 'bg-cyan-400/20 text-cyan-300' }} flex-shrink-0">
-                                {{ $ev->target_user === 'pegawai_saja' ? 'ASN' : 'Semua' }}
+                                {{ $ev->target_user === 'pegawai_saja' ? 'ASN' : 'Seluruh SDM' }}
                             </span>
                         </a>
                         @endforeach

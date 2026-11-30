@@ -102,7 +102,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span>Target Peserta:</span>
-                        <span class="text-emerald-400 font-medium">Seluruh Personel Dinas</span>
+                        <span class="text-emerald-400 font-medium">Seluruh SDM Dinas</span>
                     </div>
                 </div>
             </div>
@@ -162,7 +162,7 @@
                     <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-semibold {{ $day->target_user === 'pegawai_saja' ? 'badge-target-pegawai' : 'badge-target-semua' }}"
                           style="background:{{ $day->target_user === 'pegawai_saja' ? '#1e293b' : '#064e3b' }};
                                  color:{{ $day->target_user === 'pegawai_saja' ? '#93c5fd' : '#6ee7b7' }};">
-                        {{ $day->target_user === 'pegawai_saja' ? 'Pegawai ASN Saja' : 'Semua Personel' }}
+                        {{ $day->target_user === 'pegawai_saja' ? 'Pegawai ASN Saja' : 'Seluruh SDM' }}
                     </span>
                     @if(\Carbon\Carbon::parse($day->tanggal)->isToday())
                         <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Hari Ini</span>

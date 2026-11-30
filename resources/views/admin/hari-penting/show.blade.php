@@ -18,7 +18,7 @@
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm sm:text-lg font-bold text-white leading-tight truncate">{{ $hariPenting->nama_acara }}</h1>
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold shrink-0 whitespace-nowrap {{ $hariPenting->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }}">
-                            {{ $hariPenting->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua' }}
+                            {{ $hariPenting->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Seluruh SDM' }}
                         </span>
                     </div>
                 </div>

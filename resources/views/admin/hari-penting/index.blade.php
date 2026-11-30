@@ -49,7 +49,7 @@ html.light input[type="text"] {
             <div class="flex gap-1.5 sm:shrink-0">
                 <select name="target_user" class="flex-1 sm:w-48 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all [color-scheme:dark]">
                     <option value="">Semua Target</option>
-                    <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Semua (ASN & Magang)</option>
+                    <option value="semua" {{ request('target_user') === 'semua' ? 'selected' : '' }}>Seluruh SDM (ASN & Magang)</option>
                     <option value="pegawai_saja" {{ request('target_user') === 'pegawai_saja' ? 'selected' : '' }}>Khusus ASN</option>
                 </select>
                 <button type="submit" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all shrink-0">
@@ -87,7 +87,7 @@ html.light input[type="text"] {
                             @endif
                         </div>
                         <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }} flex-shrink-0">
-                            {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua' }}
+                            {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Seluruh SDM' }}
                         </span>
                     </div>
 
@@ -160,7 +160,7 @@ html.light input[type="text"] {
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $event->target_user === 'pegawai_saja' ? 'bg-purple-400/20 text-purple-300 border border-purple-400/30' : 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/30' }}">
-                                    {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Semua Peserta' }}
+                                    {{ $event->target_user === 'pegawai_saja' ? 'Khusus ASN' : 'Seluruh SDM' }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">

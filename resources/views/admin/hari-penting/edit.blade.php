@@ -51,7 +51,7 @@
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Target Peserta</label>
                 <select name="target_user" required class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all [color-scheme:dark]">
-                    <option value="semua" {{ old('target_user', $hariPenting->target_user) === 'semua' ? 'selected' : '' }}>Semua (Pegawai ASN & Pemagang)</option>
+                    <option value="semua" {{ old('target_user', $hariPenting->target_user) === 'semua' ? 'selected' : '' }}>Seluruh SDM (ASN, Pemagang & Tenaga Ahli)</option>
                     <option value="pegawai_saja" {{ old('target_user', $hariPenting->target_user) === 'pegawai_saja' ? 'selected' : '' }}>Khusus Pegawai ASN Saja</option>
                 </select>
             </div>

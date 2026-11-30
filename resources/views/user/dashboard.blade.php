@@ -677,7 +677,7 @@
                         <p class="text-[10px] sm:text-[11px] text-gray-400">{{ \Carbon\Carbon::parse($agenda->tanggal)->locale('id')->translatedFormat('d M Y') }} · {{ substr($agenda->jam_mulai,0,5) }} WIB</p>
                     </div>
                     <span class="text-[9px] px-1.5 py-0.5 rounded font-semibold flex-shrink-0 {{ $agenda->target_user === 'pegawai_saja' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300' }}">
-                        {{ $agenda->target_user === 'pegawai_saja' ? 'ASN' : 'Semua' }}
+                        {{ $agenda->target_user === 'pegawai_saja' ? 'ASN' : 'Seluruh SDM' }}
                     </span>
                 </div>
                 @empty

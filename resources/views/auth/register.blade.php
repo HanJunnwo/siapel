@@ -203,8 +203,13 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang / UPT Penempatan</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Masukkan bidang penempatan" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
+                                 <select name="bidang" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <option value="" disabled {{ old('bidang') ? '' : 'selected' }} class="text-slate-400 dark:bg-slate-800">Pilih bidang penempatan</option>
+                                    <option value="Bidang Sekretariat" {{ old('bidang') == 'Bidang Sekretariat' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Sekretariat</option>
+                                    <option value="Bidang IKP" {{ old('bidang') == 'Bidang IKP' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang IKP</option>
+                                    <option value="Bidang Statistik" {{ old('bidang') == 'Bidang Statistik' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Statistik</option>
+                                    <option value="Bidang Persandian" {{ old('bidang') == 'Bidang Persandian' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Persandian </option>
+                                </select>
                         </div>
 
                         <div x-data="{ show: false }">

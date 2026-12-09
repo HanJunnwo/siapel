@@ -2,6 +2,46 @@
 
 @section('title', 'Daftar Akun - Siapel Kominfo Sumut')
 
+@push('styles')
+<style>
+    .auth-date-input {
+        min-height: 20px;
+    }
+    .auth-date-input.date-is-empty::-webkit-datetime-edit,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit-fields-wrapper,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit-text,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit-month-field,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit-day-field,
+    html.light .auth-date-input.date-is-empty::-webkit-datetime-edit-year-field,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit-fields-wrapper,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit-text,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit-month-field,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit-day-field,
+    html.dark .auth-date-input.date-is-empty::-webkit-datetime-edit-year-field {
+        color: transparent !important;
+    }
+    .auth-date-placeholder {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        z-index: 1;
+    }
+    @media (min-width: 640px) {
+        .auth-date-placeholder {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="min-h-screen flex items-center justify-center p-4 py-8 relative overflow-hidden" x-data="{
     theme: localStorage.getItem('siapel_theme') || '{{ \App\Models\AppSetting::get('tema_sistem', 'dark') }}',
@@ -62,26 +102,21 @@
         <div class="space-y-4">
             <!-- Modern Category Selector (3 Pilihan: ASN, Pemagang, Ahli Bidang) -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 text-center">Pilih Kategori Personel</label>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 text-center">Pilih Kategori SDM</label>
                 <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
                     <!-- ASN Option -->
                     <button
                         type="button"
                         @click="setType('pegawai')"
                         :class="type === 'pegawai' ? 'is-active ring-2 ring-sky-500 dark:ring-cyan-400' : ''"
-                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex flex-col justify-between"
+                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex items-start justify-between gap-1.5"
                     >
-                        <div class="flex items-center justify-between mb-1.5">
-                            <div class="type-icon-box w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:bg-cyan-400/20 dark:text-cyan-400 flex items-center justify-center transition-colors">
-                                <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            </div>
-                            <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center" :class="type === 'pegawai' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
-                                <div x-show="type === 'pegawai'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
-                            </div>
-                        </div>
-                        <div>
+                        <div class="min-w-0">
                             <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">ASN</span>
                             <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">PNS / PPPK</span>
+                        </div>
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center flex-shrink-0 mt-0.5" :class="type === 'pegawai' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
+                            <div x-show="type === 'pegawai'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
                         </div>
                     </button>
 
@@ -90,19 +125,14 @@
                         type="button"
                         @click="setType('pemagang')"
                         :class="type === 'pemagang' ? 'is-active ring-2 ring-sky-500 dark:ring-cyan-400' : ''"
-                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex flex-col justify-between"
+                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex items-start justify-between gap-1.5"
                     >
-                        <div class="flex items-center justify-between mb-1.5">
-                            <div class="type-icon-box w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-teal-500/10 text-teal-600 dark:bg-teal-400/20 dark:text-teal-400 flex items-center justify-center transition-colors">
-                                <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                            </div>
-                            <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center" :class="type === 'pemagang' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
-                                <div x-show="type === 'pemagang'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
-                            </div>
-                        </div>
-                        <div>
+                        <div class="min-w-0">
                             <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">Pemagang</span>
                             <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Siswa / PKL</span>
+                        </div>
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center flex-shrink-0 mt-0.5" :class="type === 'pemagang' ? 'border-sky-500 bg-sky-500 dark:border-cyan-400 dark:bg-cyan-400' : ''">
+                            <div x-show="type === 'pemagang'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
                         </div>
                     </button>
 
@@ -111,19 +141,14 @@
                         type="button"
                         @click="setType('ahli_bidang')"
                         :class="type === 'ahli_bidang' ? 'is-active ring-2 ring-indigo-500 dark:ring-indigo-400' : ''"
-                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex flex-col justify-between"
+                        class="auth-type-btn p-2.5 sm:p-3 rounded-2xl border transition-all text-left flex items-start justify-between gap-1.5"
                     >
-                        <div class="flex items-center justify-between mb-1.5">
-                            <div class="type-icon-box w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-400 flex items-center justify-center transition-colors">
-                                <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            </div>
-                            <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center" :class="type === 'ahli_bidang' ? 'border-indigo-500 bg-indigo-500 dark:border-indigo-400 dark:bg-indigo-400' : ''">
-                                <div x-show="type === 'ahli_bidang'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
-                            </div>
-                        </div>
-                        <div>
+                        <div class="min-w-0">
                             <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">Ahli Bidang</span>
                             <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Tenaga Ahli</span>
+                        </div>
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center flex-shrink-0 mt-0.5" :class="type === 'ahli_bidang' ? 'border-indigo-500 bg-indigo-500 dark:border-indigo-400 dark:bg-indigo-400' : ''">
+                            <div x-show="type === 'ahli_bidang'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
                         </div>
                     </button>
                 </div>
@@ -193,10 +218,14 @@
                             </div>
                         </div>
 
-                        <div>
+                        <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="password_confirmation" placeholder="Ulangi password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
+                                <input :type="show ? 'text' : 'password'" name="password_confirmation" placeholder="Ulangi password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
+                                    <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
                             </div>
                         </div>
 
@@ -266,10 +295,11 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
-                            <div>
+                            <div x-data="{ val: '{{ old('tanggal_mulai_magang') }}' }">
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Mulai</label>
                                 <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                                    <input type="date" name="tanggal_mulai_magang" value="{{ old('tanggal_mulai_magang') }}" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <span x-show="!val" class="auth-date-placeholder">dd/mm/yyyy</span>
+                                    <input type="date" name="tanggal_mulai_magang" x-model="val" :class="!val ? 'date-is-empty' : ''" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
                                     <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -277,10 +307,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            <div x-data="{ val: '{{ old('tanggal_selesai_magang') }}' }">
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Selesai</label>
                                 <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
-                                    <input type="date" name="tanggal_selesai_magang" value="{{ old('tanggal_selesai_magang') }}" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <span x-show="!val" class="auth-date-placeholder">dd/mm/yyyy</span>
+                                    <input type="date" name="tanggal_selesai_magang" x-model="val" :class="!val ? 'date-is-empty' : ''" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
                                     <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -301,10 +332,14 @@
                             </div>
                         </div>
 
-                        <div>
+                        <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="password_confirmation" placeholder="Ulangi password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
+                                <input :type="show ? 'text' : 'password'" name="password_confirmation" placeholder="Ulangi password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
+                                    <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
                             </div>
                         </div>
 
@@ -323,8 +358,7 @@
             <div x-show="type === 'ahli_bidang'" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0">
                 <div class="auth-card p-5 sm:p-6 space-y-4">
                     <div class="pb-3 border-b border-slate-200 dark:border-white/10">
-                        <h3 class="font-bold text-slate-900 dark:text-white text-sm">Formulir Registrasi Tenaga Ahli Bidang</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Khusus Tenaga Ahli / Ahli Bidang Kedinasan</p>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm">Formulir Registrasi Ahli Bidang</h3>
                     </div>
 
                     <form method="POST" action="{{ route('register.ahli-bidang') }}" class="space-y-3.5">
@@ -332,84 +366,93 @@
                         <input type="hidden" name="tipe_user" value="ahli_bidang">
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap & Gelar</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="name" value="{{ old('name') }}" placeholder="Masukkan nama lengkap beserta gelar" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="text" name="name" value="{{ old('name') }}" placeholder="Masukkan nama lengkap" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor Kontrak / SPK / ID Ahli</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">No. Kontrak / ID Ahli</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="nomor_kontrak" value="{{ old('nomor_kontrak') }}" placeholder="Contoh: TA-2026-001 atau NIK" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
+                                <input type="text" name="nomor_kontrak" value="{{ old('nomor_kontrak') }}" placeholder="Masukkan nomor kontrak / ID" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Posisi / Keahlian Khusus</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Posisi / Keahlian</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="posisi_ahli" value="{{ old('posisi_ahli') }}" placeholder="Contoh: Tenaga Ahli Programmer / Jaringan / Multimedia" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="text" name="posisi_ahli" value="{{ old('posisi_ahli') }}" placeholder="Contoh: Programmer / Jaringan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang Penempatan Dinas</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang Penempatan</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Bidang Aptika / Bidang IKP / Bidang TIK" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Masukkan bidang penempatan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Instansi Asal / Perusahaan / Pendidikan</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="instansi_asal" value="{{ old('instansi_asal') }}" placeholder="Masukkan nama instansi / lembaga asal" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                            <div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div x-data="{ val: '{{ old('tanggal_mulai_kontrak') }}' }">
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mulai Kontrak</label>
-                                <div class="auth-input-group rounded-xl px-3 py-2.5">
-                                    <input type="date" name="tanggal_mulai_kontrak" value="{{ old('tanggal_mulai_kontrak') }}" required class="w-full bg-transparent text-xs text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                                    <span x-show="!val" class="auth-date-placeholder">dd/mm/yyyy</span>
+                                    <input type="date" name="tanggal_mulai_kontrak" x-model="val" :class="!val ? 'date-is-empty' : ''" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
-                            <div>
+                            <div x-data="{ val: '{{ old('tanggal_selesai_kontrak') }}' }">
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Selesai Kontrak</label>
-                                <div class="auth-input-group rounded-xl px-3 py-2.5">
-                                    <input type="date" name="tanggal_selesai_kontrak" value="{{ old('tanggal_selesai_kontrak') }}" required class="w-full bg-transparent text-xs text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <div class="auth-input-group auth-date-wrapper rounded-xl px-3 py-2.5 flex items-center justify-between relative overflow-hidden" onclick="try{ this.querySelector('input').showPicker(); }catch(e){ this.querySelector('input').focus(); }">
+                                    <span x-show="!val" class="auth-date-placeholder">dd/mm/yyyy</span>
+                                    <input type="date" name="tanggal_selesai_kontrak" x-model="val" :class="!val ? 'date-is-empty' : ''" required class="auth-date-input flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <div class="auth-date-icon pointer-events-none ml-2 flex-shrink-0 text-sky-600 dark:text-cyan-400">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Aktif (opsional)</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email (opsional)</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email aktif" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
                         <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
-                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Minimal 6 karakter" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center">
+                                <input :type="show ? 'text' : 'password'" name="password" placeholder="Masukkan password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
                                     <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    <svg x-show="show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                    <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-data="{ show: false }">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
+                            <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
+                                <input :type="show ? 'text' : 'password'" name="password_confirmation" placeholder="Ulangi password" required class="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <button type="button" @click="show = !show" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 p-1 flex-shrink-0 flex items-center justify-center" title="Tampilkan / Sembunyikan Password">
+                                    <svg x-show="!show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Konfirmasi Password</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Akses Registrasi</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="password_confirmation" placeholder="Ulangi password" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Akses Registrasi Tenaga Ahli</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="kode_akses" placeholder="Masukkan kode akses registrasi dinas" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
+                                <input type="password" name="kode_akses" placeholder="Masukkan kode akses" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
                             </div>
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diberikan oleh Administrator Diskominfo Sumut</p>
                         </div>

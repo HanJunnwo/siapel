@@ -22,6 +22,7 @@ Route::middleware(['guest', 'cleanup.interns'])->group(function () {
     Route::get('/login',               [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',              [AuthController::class, 'login']);
     Route::get('/register',            [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register/send-otp',  [AuthController::class, 'sendOtp'])->name('register.send-otp');
     Route::post('/register/pegawai',       [AuthController::class, 'registerPegawai'])->name('register.pegawai');
     Route::post('/register/pemagang',      [AuthController::class, 'registerPemagang'])->name('register.pemagang');
     Route::post('/register/ahli-bidang',   [AuthController::class, 'registerAhliBidang'])->name('register.ahli-bidang');

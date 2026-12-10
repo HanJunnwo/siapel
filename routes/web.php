@@ -50,6 +50,7 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::get('/rekap/pemagang/{id}', [AdminController::class, 'pemagangDetail'])->name('rekap.pemagang-detail');
     Route::get('/rekap/user-detail/{id}', [AdminController::class, 'rekapUserDetail'])->name('rekap.user-detail');
     Route::get('/rekap/export',       [AdminController::class, 'exportRekap'])->name('rekap.export');
+    Route::get('/rekap/apel/export',  [AdminController::class, 'exportApelRekap'])->name('rekap.apel.export');
     Route::delete('/rekap/{id}',      [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
 
     // Unified Personel Management (ASN, Pemagang, Ahli Bidang)

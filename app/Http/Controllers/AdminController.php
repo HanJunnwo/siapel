@@ -374,6 +374,183 @@ class AdminController extends Controller
     }
 
     /**
+     * Export Laporan Rekap Apel Pagi Gabungan (khusus 1 hari terpilih)
+     * Mendukung format: csv, excel (.xlsx), dan pdf (print-ready view).
+     * Opsi peran: semua peran, pegawai (ASN), pemagang, ahli_bidang.
+     */
+    public function exportApelRekap(Request $request)
+    {
+        $now = Carbon::now('Asia/Jakarta');
+        $latestApelDate = Attendance::where('jenis', 'apel')->orderBy('tanggal', 'desc')->value('tanggal');
+        $recentMonday = $now->isMonday() ? $now->toDateString() : $now->previous(Carbon::MONDAY)->toDateString();
+        $selectedApelDate = $request->get('tanggal_apel', $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday);
+
+        $tipeUser = $request->get('tipe_user', '');
+        $status   = $request->get('status', '');
+        $search   = $request->get('search', '');
+        $format   = strtolower($request->get('format', 'csv'));
+
+        $baseUserQuery = User::where('role', '!=', 'admin');
+        $baseUserQuery->where(function ($q) use ($selectedApelDate) {
+            $q->where('tipe_user', 'pegawai')
+              ->orWhereNull('tipe_user')
+              ->orWhere(function ($sub) use ($selectedApelDate) {
+                  $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
+                      ->where(function ($d) use ($selectedApelDate) {
+                          $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $selectedApelDate);
+                      });
+              });
+        });
+
+        $attSubquery = function ($q) use ($selectedApelDate) {
+            $q->where('jenis', 'apel')->whereDate('tanggal', $selectedApelDate);
+        };
+
+        $userListQuery = (clone $baseUserQuery)->with(['attendances' => $attSubquery]);
+
+        if ($tipeUser === 'pegawai') {
+            $userListQuery->where(function ($q) {
+                $q->where('tipe_user', 'pegawai')->orWhereNull('tipe_user');
+            });
+        } elseif (in_array($tipeUser, ['pemagang', 'ahli_bidang'], true)) {
+            $userListQuery->where('tipe_user', $tipeUser);
+        }
+
+        if ($status === 'hadir') {
+            $userListQuery->whereHas('attendances', $attSubquery);
+        } elseif ($status === 'belum') {
+            $userListQuery->whereDoesntHave('attendances', $attSubquery);
+        }
+
+        if (!empty($search)) {
+            $userListQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nip', 'like', "%{$search}%")
+                  ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                  ->orWhere('instansi_asal', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $userListQuery->orderBy('name', 'asc')->get();
+
+        // Tentukan kolom & isi berdasarkan opsi peran
+        if ($tipeUser === 'pegawai') {
+            $roleLabel = 'Pegawai ASN';
+            $headings  = ['No', 'Nama', 'Nomor Induk Pegawai (NIP)', 'Bidang / UPT Penempatan', 'Kehadiran', 'Jam Presensi'];
+        } elseif ($tipeUser === 'pemagang') {
+            $roleLabel = 'Pemagang';
+            $headings  = ['No', 'Nama', 'NIM / NISN', 'Asal Sekolah / Perguruan', 'Kehadiran', 'Jam Presensi'];
+        } elseif ($tipeUser === 'ahli_bidang') {
+            $roleLabel = 'Ahli Bidang';
+            $headings  = ['No', 'Nama', 'Ahli Bidang', 'Kehadiran', 'Jam Presensi'];
+        } else {
+            $roleLabel = 'Semua Peran';
+            $headings  = ['No', 'Nama', 'Peran', 'Identitas (NIP/NIM/Kontrak)', 'Bidang / Asal / Keahlian', 'Kehadiran', 'Jam Presensi'];
+        }
+
+        $rows = [];
+        $hadirCount = 0;
+        $tidakHadirCount = 0;
+
+        foreach ($users as $index => $user) {
+            $att = $user->attendances->first();
+            $isHadir = (bool) $att;
+            $kehadiran = $isHadir ? 'Hadir' : 'Tidak Hadir';
+            $jamPresensi = ($isHadir && $att->checked_in_at)
+                ? Carbon::parse($att->checked_in_at)->format('H:i') . ' WIB'
+                : '-';
+
+            if ($isHadir) {
+                $hadirCount++;
+            } else {
+                $tidakHadirCount++;
+            }
+
+            if ($tipeUser === 'pegawai') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->nip ?: '-',
+                    $user->bidang ?: 'Dinas Kominfo Provsu',
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } elseif ($tipeUser === 'pemagang') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->nim_nisn ?: '-',
+                    $user->asal_sekolah ?: ($user->instansi_asal ?: '-'),
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } elseif ($tipeUser === 'ahli_bidang') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->posisi_ahli ?: ($user->bidang ?: '-'),
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } else {
+                $roleText = $user->tipe_user_label ?? match ($user->tipe_user) {
+                    'pemagang'    => 'Pemagang',
+                    'ahli_bidang' => 'Ahli Bidang',
+                    default       => 'Pegawai ASN',
+                };
+                $identitas = match ($user->tipe_user) {
+                    'pemagang'    => $user->nim_nisn ?: '-',
+                    'ahli_bidang' => $user->nomor_kontrak ?: ($user->nim_nisn ?: '-'),
+                    default       => $user->nip ?: '-',
+                };
+                $asalBidang = match ($user->tipe_user) {
+                    'pemagang'    => $user->asal_sekolah ?: ($user->instansi_asal ?: '-'),
+                    'ahli_bidang' => $user->posisi_ahli ?: ($user->bidang ?: '-'),
+                    default       => $user->bidang ?: 'Dinas Kominfo Provsu',
+                };
+
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $roleText,
+                    $identitas,
+                    $asalBidang,
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            }
+        }
+
+        $dateFormatted = Carbon::parse($selectedApelDate)->locale('id')->translatedFormat('l, d F Y');
+        $slugRole = $tipeUser ?: 'semua-peran';
+        $baseFilename = 'rekap-apel-pagi-' . $selectedApelDate . '-' . $slugRole;
+
+        if ($format === 'pdf') {
+            return view('admin.rekap-apel-pdf', [
+                'dateFormatted'   => $dateFormatted,
+                'roleLabel'       => $roleLabel,
+                'headings'        => $headings,
+                'rows'            => $rows,
+                'totalCount'      => count($rows),
+                'hadirCount'      => $hadirCount,
+                'tidakHadirCount' => $tidakHadirCount,
+            ]);
+        }
+
+        $export = new \App\Exports\ApelRekapExport($headings, $rows, 'Apel Pagi ' . $selectedApelDate);
+
+        if ($format === 'excel' || $format === 'xlsx') {
+            return \Maatwebsite\Excel\Facades\Excel::download($export, $baseFilename . '.xlsx');
+        }
+
+        return \Maatwebsite\Excel\Facades\Excel::download($export, $baseFilename . '.csv', \Maatwebsite\Excel\Excel::CSV);
+    }
+
+    /**
      * Halaman Rincian Presensi Pemagang (Dedicated Page)
      */
     public function pemagangDetail(Request $request, $id)

@@ -482,7 +482,15 @@ html.light .rekap-status-inactive:hover {
             </form>
 
             <!-- Status Pills: Symmetrical 3 Columns -->
-            @php $apelStatusQuery = request()->except(['page', 'status']); @endphp
+            @php
+                $apelStatusQuery = request()->except(['page', 'status']);
+                $apelExportQuery = [
+                    'tanggal_apel' => $selectedApelDate,
+                    'tipe_user'    => request('tipe_user'),
+                    'status'       => request('status'),
+                    'search'       => request('search'),
+                ];
+            @endphp
             <div class="grid grid-cols-3 gap-1 sm:gap-1.5 pt-1 border-t border-white/5">
                 <a href="{{ route('admin.rekap', array_merge($apelStatusQuery, ['status' => ''])) }}"
                    class="rekap-status-btn py-1.5 px-1.5 sm:px-2 rounded-lg border text-center text-[10px] sm:text-xs font-bold transition select-none cursor-pointer truncate {{ !request('status') ? 'rekap-status-active-all' : 'rekap-status-inactive' }}">
@@ -496,6 +504,22 @@ html.light .rekap-status-inactive:hover {
                    class="rekap-status-btn py-1.5 px-1.5 sm:px-2 rounded-lg border text-center text-[10px] sm:text-xs font-bold transition select-none cursor-pointer truncate {{ request('status') === 'belum' ? 'rekap-status-active-belum' : 'rekap-status-inactive' }}">
                     Belum ({{ $apelStats['totalBelum'] }})
                 </a>
+            </div>
+
+            <!-- Export Laporan Hari Ini (CSV, Excel, PDF) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/5">
+                <span class="text-[10px] sm:text-xs text-slate-400 font-medium">Export Laporan ({{ \Carbon\Carbon::parse($selectedApelDate)->translatedFormat('d M Y') }}):</span>
+                <div class="flex items-center gap-1.5">
+                    <a href="{{ route('admin.rekap.apel.export', array_merge($apelExportQuery, ['format' => 'excel'])) }}"
+                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[10px] sm:text-xs font-semibold transition">
+                        Export Laporan CSV/Excel
+                    </a>
+                    <a href="{{ route('admin.rekap.apel.export', array_merge($apelExportQuery, ['format' => 'pdf'])) }}"
+                       target="_blank"
+                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[10px] sm:text-xs font-semibold transition">
+                        Export Laporan PDF
+                    </a>
+                </div>
             </div>
         </div>
 

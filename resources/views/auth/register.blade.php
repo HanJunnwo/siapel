@@ -417,23 +417,9 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">No. Kontrak / ID Ahli</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ahli Bidang</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="nomor_kontrak" value="{{ old('nomor_kontrak') }}" placeholder="Masukkan nomor kontrak / ID" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Posisi / Keahlian</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="posisi_ahli" value="{{ old('posisi_ahli') }}" placeholder="Contoh: Programmer / Jaringan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang Penempatan</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Masukkan bidang penempatan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Ahli IT / Jaringan / Hukum" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 

@@ -264,8 +264,6 @@ class AuthController extends Controller
     {
         $request->validate([
             'name'                     => 'required|string|max:255',
-            'nomor_kontrak'            => 'required|string|max:50|unique:users,nomor_kontrak',
-            'posisi_ahli'              => 'required|string|max:100',
             'instansi_asal'            => 'nullable|string|max:255',
             'bidang'                   => 'required|string|max:255',
             'tanggal_mulai_kontrak'    => 'required|date',
@@ -275,7 +273,6 @@ class AuthController extends Controller
             'otp'                      => 'required|string|size:6',
             'password'                 => 'required|string|min:6|confirmed',
         ], [
-            'nomor_kontrak.unique'          => 'Nomor Kontrak / ID Tenaga Ahli ini telah terdaftar dalam sistem.',
             'tanggal_selesai_kontrak.after' => 'Tanggal selesai kontrak harus setelah tanggal mulai kontrak.',
             'no_hp.required'                => 'Nomor HP wajib diisi.',
             'otp.required'                  => 'Kode OTP wajib diisi.',
@@ -295,9 +292,9 @@ class AuthController extends Controller
 
         $user = User::create([
             'name'                   => $request->name,
-            'nomor_kontrak'          => $request->nomor_kontrak,
-            'nim_nisn'               => $request->nomor_kontrak,
-            'posisi_ahli'            => $request->posisi_ahli,
+            'nomor_kontrak'          => null,
+            'nim_nisn'               => null,
+            'posisi_ahli'            => $request->bidang,
             'instansi_asal'          => $request->instansi_asal,
             'asal_sekolah'           => $request->instansi_asal,
             'bidang'                 => $request->bidang,

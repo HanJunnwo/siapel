@@ -224,7 +224,7 @@ html.light .rekap-status-inactive:hover {
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Jam Presensi:</span>
-                        <span class="text-cyan-400 font-mono font-semibold">08:00 – 09:00 WIB</span>
+                        <span class="text-cyan-400 font-mono font-semibold">{{ $jamHarianMulai ?? '08:00' }} – {{ $jamHarianSelesai ?? '09:00' }} WIB</span>
                     </div>
                 </div>
 
@@ -255,7 +255,7 @@ html.light .rekap-status-inactive:hover {
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Jam Presensi:</span>
-                        <span class="text-cyan-400 font-mono font-semibold">16:00 – 17:30 WIB</span>
+                        <span class="text-cyan-400 font-mono font-semibold">{{ $jamKeluarMulai ?? '16:00' }} – {{ $jamKeluarSelesai ?? '17:30' }} WIB</span>
                     </div>
                 </div>
 
@@ -664,7 +664,7 @@ html.light .rekap-status-inactive:hover {
                 </span>
                 <span class="inline-flex items-center gap-1 font-mono text-cyan-300 font-semibold bg-white/5 px-2 py-0.5 rounded-md border border-white/5">
                     <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ $sesi === 'harian_keluar' ? '16:00 – 17:30 WIB' : '08:00 – 09:00 WIB' }}</span>
+                    <span>{{ $sesi === 'harian_keluar' ? ($jamKeluarMulai ?? '16:00') . ' – ' . ($jamKeluarSelesai ?? '17:30') . ' WIB' : ($jamHarianMulai ?? '08:00') . ' – ' . ($jamHarianSelesai ?? '09:00') . ' WIB' }}</span>
                 </span>
             </div>
             <p class="text-[10px] sm:text-xs text-slate-400 mt-1.5 leading-relaxed">

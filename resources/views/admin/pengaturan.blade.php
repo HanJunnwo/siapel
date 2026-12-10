@@ -489,34 +489,70 @@
                     </div>
                 </div>
 
-                <!-- Harian Pemagang -->
-                <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] space-y-2.5 sm:space-y-3">
+                <!-- Harian Pemagang (Absen Masuk & Absen Keluar) -->
+                <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 bg-white/[0.02] space-y-3 sm:space-y-3.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-300">Absen Harian Pemagang</span>
                         <span class="text-[9px] sm:text-[10px] text-emerald-300 font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25">Senin - Jumat</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
-                            <div class="time-input-wrapper relative">
-                                <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
-                                <div class="time-picker-icon-btn">
-                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
-                                    </svg>
+
+                    <!-- Absen Masuk -->
+                    <div class="space-y-1.5">
+                        <span class="block text-[10px] sm:text-[11px] font-semibold text-emerald-300/90">Absen Masuk</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
+                                <div class="time-input-wrapper relative">
+                                    <input type="time" name="jam_absen_harian_mulai" value="{{ old('jam_absen_harian_mulai', $settings['jam_absen_harian_mulai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                    <div class="time-picker-icon-btn">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
+                                <div class="time-input-wrapper relative">
+                                    <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                    <div class="time-picker-icon-btn">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
-                            <div class="time-input-wrapper relative">
-                                <input type="time" name="jam_absen_harian_selesai" value="{{ old('jam_absen_harian_selesai', $settings['jam_absen_harian_selesai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
-                                <div class="time-picker-icon-btn">
-                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
-                                    </svg>
+                    </div>
+
+                    <!-- Absen Keluar -->
+                    <div class="space-y-1.5 pt-2 border-t border-white/5">
+                        <span class="block text-[10px] sm:text-[11px] font-semibold text-cyan-300/90">Absen Keluar</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Buka</label>
+                                <div class="time-input-wrapper relative">
+                                    <input type="time" name="jam_absen_keluar_mulai" value="{{ old('jam_absen_keluar_mulai', $settings['jam_absen_keluar_mulai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                    <div class="time-picker-icon-btn">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] sm:text-[11px] text-slate-300 font-medium mb-1">Jam Tutup</label>
+                                <div class="time-input-wrapper relative">
+                                    <input type="time" name="jam_absen_keluar_selesai" value="{{ old('jam_absen_keluar_selesai', $settings['jam_absen_keluar_selesai']) }}" required class="time-input-field w-full px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 sm:pr-9 rounded-lg sm:rounded-xl border border-white/10 bg-slate-900/70 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all cursor-pointer">
+                                    <div class="time-picker-icon-btn">
+                                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>

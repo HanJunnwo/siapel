@@ -103,9 +103,15 @@ class AdminController extends Controller
             $nextEvent      = $activeUpcoming->first();
             $otherUpcoming  = $activeUpcoming->slice(1)->values();
 
+            $jamHarianMulai   = AppSetting::get('jam_absen_harian_mulai', '08:00');
+            $jamHarianSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
+            $jamKeluarMulai   = AppSetting::get('jam_absen_keluar_mulai', '16:00');
+            $jamKeluarSelesai = AppSetting::get('jam_absen_keluar_selesai', '17:30');
+
             return view('admin.rekap', compact(
                 'sesi', 'todayStr', 'currentTime',
-                'nextEvent', 'pastEvents', 'otherUpcoming'
+                'nextEvent', 'pastEvents', 'otherUpcoming',
+                'jamHarianMulai', 'jamHarianSelesai', 'jamKeluarMulai', 'jamKeluarSelesai'
             ));
         }
 
@@ -279,8 +285,14 @@ class AdminController extends Controller
             $pemagangQuery->orderBy('name', 'asc');
             $harianUsers = $pemagangQuery->paginate(20)->withQueryString();
 
+            $jamHarianMulai   = AppSetting::get('jam_absen_harian_mulai', '08:00');
+            $jamHarianSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
+            $jamKeluarMulai   = AppSetting::get('jam_absen_keluar_mulai', '16:00');
+            $jamKeluarSelesai = AppSetting::get('jam_absen_keluar_selesai', '17:30');
+
             return view('admin.rekap', compact(
-                'sesi', 'selectedDate', 'harianStats', 'harianUsers', 'todayStr', 'now'
+                'sesi', 'selectedDate', 'harianStats', 'harianUsers', 'todayStr', 'now',
+                'jamHarianMulai', 'jamHarianSelesai', 'jamKeluarMulai', 'jamKeluarSelesai'
             ));
         }
 
@@ -961,6 +973,8 @@ class AdminController extends Controller
             'radius_maksimal'          => AppSetting::get('radius_maksimal', '50'),
             'jam_absen_harian_mulai'   => AppSetting::get('jam_absen_harian_mulai', '08:00'),
             'jam_absen_harian_selesai' => AppSetting::get('jam_absen_harian_selesai', '09:00'),
+            'jam_absen_keluar_mulai'   => AppSetting::get('jam_absen_keluar_mulai', '16:00'),
+            'jam_absen_keluar_selesai' => AppSetting::get('jam_absen_keluar_selesai', '17:30'),
             'apel_jam_mulai'           => AppSetting::get('apel_jam_mulai', '07:30'),
             'apel_jam_selesai'         => AppSetting::get('apel_jam_selesai', '08:00'),
             'kode_akses_pegawai'       => AppSetting::get('kode_akses_pegawai', 'KOMINFO2026'),
@@ -981,6 +995,8 @@ class AdminController extends Controller
             'radius_maksimal'          => 'required|integer|min:1|max:100000',
             'jam_absen_harian_mulai'   => 'required|date_format:H:i',
             'jam_absen_harian_selesai' => 'required|date_format:H:i|after:jam_absen_harian_mulai',
+            'jam_absen_keluar_mulai'   => 'required|date_format:H:i',
+            'jam_absen_keluar_selesai' => 'required|date_format:H:i|after:jam_absen_keluar_mulai',
             'apel_jam_mulai'           => 'required|date_format:H:i',
             'apel_jam_selesai'         => 'required|date_format:H:i|after:apel_jam_mulai',
             'kode_akses_pegawai'       => 'required|string|min:4',
@@ -988,6 +1004,7 @@ class AdminController extends Controller
         ], [
             'radius_maksimal.max'            => 'Batas radius maksimal tidak boleh melebihi 100.000 meter (100 km).',
             'jam_absen_harian_selesai.after' => 'Jam selesai harian harus lebih besar dari jam mulai.',
+            'jam_absen_keluar_selesai.after' => 'Jam selesai keluar harian harus lebih besar dari jam mulai.',
             'apel_jam_selesai.after'         => 'Jam selesai apel harus lebih besar dari jam mulai apel.',
         ]);
 
@@ -997,6 +1014,8 @@ class AdminController extends Controller
             'radius_maksimal',
             'jam_absen_harian_mulai',
             'jam_absen_harian_selesai',
+            'jam_absen_keluar_mulai',
+            'jam_absen_keluar_selesai',
             'apel_jam_mulai',
             'apel_jam_selesai',
             'kode_akses_pegawai',

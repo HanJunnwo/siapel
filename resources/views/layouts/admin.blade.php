@@ -360,11 +360,16 @@
 
         /* Mobile Bottom Nav (Strict Horizontal Layout & Dual Theme) */
         .admin-mobile-nav {
-            display: flex !important;
+            display: flex;
             flex-direction: row !important;
             align-items: center !important;
             justify-content: space-around !important;
             width: 100% !important;
+        }
+        @media (min-width: 1024px) {
+            .admin-mobile-nav {
+                display: none !important;
+            }
         }
         .admin-mobile-nav .admin-nav-item {
             flex: 1 1 0% !important;
@@ -488,7 +493,7 @@
 
     <!-- Sidebar (Desktop Mode - Always Visible on Left) -->
     <aside
-        class="hidden lg:flex lg:static lg:flex-shrink-0 h-full w-64 flex-col justify-between"
+        class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:flex-shrink-0 w-64 flex-col justify-between overflow-y-auto"
         style="background: rgba(9,13,22,0.98); border-right: 1px solid rgba(255,255,255,0.08);"
     >
         <div>
@@ -611,7 +616,7 @@
 </div>
 
 <!-- Mobile Bottom Navigation (Strict 5 items horizontal row with SDM in center) -->
-<nav class="admin-mobile-nav fixed bottom-0 left-0 right-0 z-30 lg:hidden border-t border-white/10" style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-around !important; background: rgba(9,13,22,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding-top: 6px; padding-bottom: max(10px, env(safe-area-inset-bottom));">
+<nav class="admin-mobile-nav fixed bottom-0 left-0 right-0 z-30 flex lg:hidden border-t border-white/10" style="flex-direction: row !important; align-items: center !important; justify-content: space-around !important; background: rgba(9,13,22,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding-top: 6px; padding-bottom: max(10px, env(safe-area-inset-bottom));">
     <!-- 1. Beranda -->
     <a href="{{ route('admin.dashboard') }}" class="admin-nav-item flex-1 flex flex-col items-center justify-center py-1 text-center transition-all {{ request()->routeIs('admin.dashboard') ? 'text-cyan-400 font-bold' : 'text-slate-400 hover:text-white' }}">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>

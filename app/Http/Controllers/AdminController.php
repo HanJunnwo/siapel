@@ -223,14 +223,15 @@ class AdminController extends Controller
         }
 
         // ══════════════════════════════════════════════════════════════
-        // 3. DETAIL SESI 2: PRESENSI MASUK HARIAN (?sesi=harian)
+        // 3. DETAIL SESI 2: PRESENSI MASUK / KELUAR HARIAN (?sesi=harian | ?sesi=harian_keluar)
         // ══════════════════════════════════════════════════════════════
-        if ($sesi === 'harian') {
+        if ($sesi === 'harian' || $sesi === 'harian_keluar') {
             $selectedDate = $request->get('tanggal', $todayStr);
+            $jenisHarian  = $sesi === 'harian_keluar' ? 'harian_keluar' : 'harian';
 
             // Subquery kehadiran presensi harian untuk tanggal hari ini
-            $attSubquery = function ($q) use ($selectedDate) {
-                $q->where('jenis', 'harian')
+            $attSubquery = function ($q) use ($selectedDate, $jenisHarian) {
+                $q->where('jenis', $jenisHarian)
                   ->whereDate('tanggal', $selectedDate);
             };
 

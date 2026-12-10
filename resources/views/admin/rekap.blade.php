@@ -235,6 +235,37 @@ html.light .rekap-status-inactive:hover {
                 </a>
             </div>
 
+            <!-- ── CARD 2B: PRESENSI KELUAR HARIAN ────────────────────────────── -->
+            <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
+                <div class="pb-2.5 sm:pb-3 border-b border-white/10">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-white text-xs sm:text-base leading-tight truncate">Presensi Keluar Harian</h3>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shrink-0">
+                            Khusus Pemagang
+                        </span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 mt-1 line-clamp-2">Presensi keluar harian kerja dinas (Senin–Jumat) khusus peserta magang Dinas Kominfo Provsu.</p>
+                </div>
+
+                <!-- Meta Details (Bersih: Jadwal & Jam Presensi) -->
+                <div class="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 bg-slate-900/60 border border-white/5 space-y-1.5 text-[10px] sm:text-xs my-2.5 sm:my-3">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Jadwal Harian:</span>
+                        <span class="text-white font-medium">Senin s/d Jumat (Hari Kerja Dinas)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Jam Presensi:</span>
+                        <span class="text-cyan-400 font-mono font-semibold">16:00 – 17:30 WIB</span>
+                    </div>
+                </div>
+
+                <!-- Action Button: Buka Presensi Keluar Harian -->
+                <a href="{{ route('admin.rekap', ['sesi' => 'harian_keluar']) }}" class="rekap-action-btn w-full py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span>Buka Presensi Keluar Harian</span>
+                </a>
+            </div>
+
             <!-- ── CARD 3: HARI PENTING MENDATANG PALING DEKAT ───────────────── -->
             @if($nextEvent)
             <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden transition hover:border-white/20" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
@@ -601,9 +632,9 @@ html.light .rekap-status-inactive:hover {
     @endif
 
     {{-- ════════════════════════════════════════════════════════════════════ --}}
-    {{-- CASE 3: DETAIL SESI 2: PRESENSI MASUK HARIAN (?sesi=harian)          --}}
+    {{-- CASE 3: DETAIL SESI 2: PRESENSI MASUK / KELUAR HARIAN (?sesi=harian | ?sesi=harian_keluar) --}}
     {{-- ════════════════════════════════════════════════════════════════════ --}}
-    @if($sesi === 'harian')
+    @if($sesi === 'harian' || $sesi === 'harian_keluar')
         <!-- Hero Header Card with Back Button (Desain Identik Rekap Apel / Acara) -->
         <div class="rounded-2xl sm:rounded-3xl border border-white/10 p-3.5 sm:p-5 shadow-xl relative overflow-hidden" style="background: rgba(15,23,42,0.65); backdrop-filter: blur(24px);">
             <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-white/10">
@@ -613,7 +644,7 @@ html.light .rekap-status-inactive:hover {
                     </a>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Presensi Masuk Harian</h1>
+                            <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">{{ $sesi === 'harian_keluar' ? 'Presensi Keluar Harian' : 'Presensi Masuk Harian' }}</h1>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shrink-0">
                                 Khusus Pemagang
                             </span>
@@ -633,7 +664,7 @@ html.light .rekap-status-inactive:hover {
                 </span>
                 <span class="inline-flex items-center gap-1 font-mono text-cyan-300 font-semibold bg-white/5 px-2 py-0.5 rounded-md border border-white/5">
                     <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>08:00 – 09:00 WIB</span>
+                    <span>{{ $sesi === 'harian_keluar' ? '16:00 – 17:30 WIB' : '08:00 – 09:00 WIB' }}</span>
                 </span>
             </div>
             <p class="text-[10px] sm:text-xs text-slate-400 mt-1.5 leading-relaxed">
@@ -668,7 +699,7 @@ html.light .rekap-status-inactive:hover {
         <!-- Search Controls & 3 Status Filter Tabs (Identik Gambar 2) -->
         <div class="rounded-xl sm:rounded-2xl border border-white/10 p-2 sm:p-3.5 no-print shadow-xl space-y-2" style="background: rgba(15,23,42,0.6); backdrop-filter: blur(24px);">
             <form method="GET" action="{{ route('admin.rekap') }}" class="space-y-2 sm:space-y-0 sm:flex sm:gap-2">
-                <input type="hidden" name="sesi" value="harian">
+                <input type="hidden" name="sesi" value="{{ $sesi }}">
 
                 <div class="relative flex-1">
                     <input type="text" name="search" value="{{ request('search') }}"
@@ -682,7 +713,7 @@ html.light .rekap-status-inactive:hover {
                         Cari
                     </button>
                     @if(request()->anyFilled(['search', 'status']))
-                        <a href="{{ route('admin.rekap', ['sesi' => 'harian']) }}" class="px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0" title="Reset">
+                        <a href="{{ route('admin.rekap', ['sesi' => $sesi]) }}" class="px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white text-xs flex items-center justify-center shrink-0" title="Reset">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </a>
                     @endif

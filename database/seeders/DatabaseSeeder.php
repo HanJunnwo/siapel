@@ -24,6 +24,56 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // ── 3 Akun Demo (ASN, Pemagang, Ahli Bidang) ───────────────────────────
+        User::updateOrCreate(
+            ['email' => 'asn.demo@kominfo.go.id'],
+            [
+                'name'      => 'Budi Santoso, S.Kom',
+                'nip'       => '199001012020121001',
+                'email'     => 'asn.demo@kominfo.go.id',
+                'no_hp'     => '081234567801',
+                'bidang'    => 'Bidang Aplikasi Informatika',
+                'password'  => Hash::make('password'),
+                'role'      => 'user',
+                'tipe_user' => 'pegawai',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'pemagang.demo@kominfo.go.id'],
+            [
+                'name'                   => 'Siti Rahma',
+                'nim_nisn'               => '2108107010001',
+                'asal_sekolah'           => 'Universitas Sumatera Utara',
+                'bidang'                 => 'Bidang Pengelolaan Informasi Publik',
+                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
+                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(3)->toDateString(),
+                'email'                  => 'pemagang.demo@kominfo.go.id',
+                'no_hp'                  => '081234567802',
+                'password'               => Hash::make('password'),
+                'role'                   => 'user',
+                'tipe_user'              => 'pemagang',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'ahli.demo@kominfo.go.id'],
+            [
+                'name'                   => 'Andi Wijaya, M.T',
+                'nomor_kontrak'          => 'KTR/KOMINFO/2026/01',
+                'posisi_ahli'            => 'Tenaga Ahli Keamanan Siber',
+                'instansi_asal'          => 'Independen / Konsultan IT',
+                'bidang'                 => 'Bidang Persandian dan Keamanan Informasi',
+                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
+                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(6)->toDateString(),
+                'email'                  => 'ahli.demo@kominfo.go.id',
+                'no_hp'                  => '081234567803',
+                'password'               => Hash::make('password'),
+                'role'                   => 'user',
+                'tipe_user'              => 'ahli_bidang',
+            ]
+        );
+
         // ── App Settings (Standar Operasional Diskominfo Provsu) ───────────────
         $settings = [
             'kantor_lat'               => '3.6016584',

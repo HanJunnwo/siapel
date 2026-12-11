@@ -224,7 +224,8 @@
         }
     </style>
 </head>
-<body class="text-white min-h-screen pb-24 sm:pb-32" x-data="userSettings()" x-init="init()">
+<body class="text-white min-h-screen pb-24 sm:pb-32 lg:pl-64" x-data="userSettings()" x-init="init()">
+    @include('user.partials.desktop-sidebar')
 
     <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
     <div id="siapel-page-loader" class="siapel-loader-overlay">

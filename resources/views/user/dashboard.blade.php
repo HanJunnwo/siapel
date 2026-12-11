@@ -327,7 +327,8 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-24 sm:pb-28">
+<body class="min-h-screen pb-24 sm:pb-28 lg:pl-64">
+    @include('user.partials.desktop-sidebar')
 
     <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
     <div id="siapel-page-loader" class="siapel-loader-overlay">

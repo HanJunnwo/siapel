@@ -548,7 +548,8 @@
         .pulse-green { animation: pulse-ring 1.5s infinite; }
     </style>
 </head>
-<body x-data="absenPage()" x-init="init()" class="text-white">
+<body x-data="absenPage()" x-init="init()" class="text-white lg:pl-64">
+    @include('user.partials.desktop-sidebar')
 
     <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
     <div id="siapel-page-loader" class="siapel-loader-overlay">

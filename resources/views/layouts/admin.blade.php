@@ -493,7 +493,7 @@
 
     <!-- Sidebar (Desktop Mode - Always Visible on Left) -->
     <aside
-        class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:flex-shrink-0 w-64 flex-col justify-between overflow-y-auto"
+        class="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 w-64 flex-col justify-between overflow-y-auto"
         style="background: rgba(9,13,22,0.98); border-right: 1px solid rgba(255,255,255,0.08);"
     >
         <div>
@@ -589,7 +589,7 @@
     </aside>
 
     <!-- Content Area -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden lg:pl-64">
 
         <!-- Top Header -->
         <header class="h-14 sm:h-16 border-b border-white/10 px-3.5 sm:px-6 flex items-center justify-between flex-shrink-0" style="background: rgba(9,13,22,0.85); backdrop-filter: blur(16px);">

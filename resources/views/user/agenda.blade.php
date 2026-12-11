@@ -82,7 +82,8 @@
         .nav-center-btn svg { width: 1.35rem; height: 1.35rem; }
     </style>
 </head>
-<body class="text-white min-h-screen pb-24 md:pb-12">
+<body class="text-white min-h-screen pb-24 md:pb-12 lg:pl-64">
+    @include('user.partials.desktop-sidebar')
 
 <div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
 

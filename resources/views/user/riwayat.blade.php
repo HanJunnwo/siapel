@@ -444,7 +444,8 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="min-h-screen pb-24 sm:pb-28" x-data="{ previewPhoto: null, previewTitle: '' }">
+<body class="min-h-screen pb-24 sm:pb-28 lg:pl-64" x-data="{ previewPhoto: null, previewTitle: '' }">
+    @include('user.partials.desktop-sidebar')
 
 <div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5">
 

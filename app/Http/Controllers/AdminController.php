@@ -103,9 +103,15 @@ class AdminController extends Controller
             $nextEvent      = $activeUpcoming->first();
             $otherUpcoming  = $activeUpcoming->slice(1)->values();
 
+            $jamHarianMulai   = AppSetting::get('jam_absen_harian_mulai', '08:00');
+            $jamHarianSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
+            $jamKeluarMulai   = AppSetting::get('jam_absen_keluar_mulai', '16:00');
+            $jamKeluarSelesai = AppSetting::get('jam_absen_keluar_selesai', '17:30');
+
             return view('admin.rekap', compact(
                 'sesi', 'todayStr', 'currentTime',
-                'nextEvent', 'pastEvents', 'otherUpcoming'
+                'nextEvent', 'pastEvents', 'otherUpcoming',
+                'jamHarianMulai', 'jamHarianSelesai', 'jamKeluarMulai', 'jamKeluarSelesai'
             ));
         }
 
@@ -223,14 +229,15 @@ class AdminController extends Controller
         }
 
         // ══════════════════════════════════════════════════════════════
-        // 3. DETAIL SESI 2: PRESENSI MASUK HARIAN (?sesi=harian)
+        // 3. DETAIL SESI 2: PRESENSI MASUK / KELUAR HARIAN (?sesi=harian | ?sesi=harian_keluar)
         // ══════════════════════════════════════════════════════════════
-        if ($sesi === 'harian') {
+        if ($sesi === 'harian' || $sesi === 'harian_keluar') {
             $selectedDate = $request->get('tanggal', $todayStr);
+            $jenisHarian  = $sesi === 'harian_keluar' ? 'harian_keluar' : 'harian';
 
             // Subquery kehadiran presensi harian untuk tanggal hari ini
-            $attSubquery = function ($q) use ($selectedDate) {
-                $q->where('jenis', 'harian')
+            $attSubquery = function ($q) use ($selectedDate, $jenisHarian) {
+                $q->where('jenis', $jenisHarian)
                   ->whereDate('tanggal', $selectedDate);
             };
 
@@ -278,8 +285,14 @@ class AdminController extends Controller
             $pemagangQuery->orderBy('name', 'asc');
             $harianUsers = $pemagangQuery->paginate(20)->withQueryString();
 
+            $jamHarianMulai   = AppSetting::get('jam_absen_harian_mulai', '08:00');
+            $jamHarianSelesai = AppSetting::get('jam_absen_harian_selesai', '09:00');
+            $jamKeluarMulai   = AppSetting::get('jam_absen_keluar_mulai', '16:00');
+            $jamKeluarSelesai = AppSetting::get('jam_absen_keluar_selesai', '17:30');
+
             return view('admin.rekap', compact(
-                'sesi', 'selectedDate', 'harianStats', 'harianUsers', 'todayStr', 'now'
+                'sesi', 'selectedDate', 'harianStats', 'harianUsers', 'todayStr', 'now',
+                'jamHarianMulai', 'jamHarianSelesai', 'jamKeluarMulai', 'jamKeluarSelesai'
             ));
         }
 
@@ -371,6 +384,183 @@ class AdminController extends Controller
         $export = new AttendanceExport($filters);
 
         return $export->toCsvResponse($filename);
+    }
+
+    /**
+     * Export Laporan Rekap Apel Pagi Gabungan (khusus 1 hari terpilih)
+     * Mendukung format: csv, excel (.xlsx), dan pdf (print-ready view).
+     * Opsi peran: semua peran, pegawai (ASN), pemagang, ahli_bidang.
+     */
+    public function exportApelRekap(Request $request)
+    {
+        $now = Carbon::now('Asia/Jakarta');
+        $latestApelDate = Attendance::where('jenis', 'apel')->orderBy('tanggal', 'desc')->value('tanggal');
+        $recentMonday = $now->isMonday() ? $now->toDateString() : $now->previous(Carbon::MONDAY)->toDateString();
+        $selectedApelDate = $request->get('tanggal_apel', $latestApelDate ? Carbon::parse($latestApelDate)->toDateString() : $recentMonday);
+
+        $tipeUser = $request->get('tipe_user', '');
+        $status   = $request->get('status', '');
+        $search   = $request->get('search', '');
+        $format   = strtolower($request->get('format', 'csv'));
+
+        $baseUserQuery = User::where('role', '!=', 'admin');
+        $baseUserQuery->where(function ($q) use ($selectedApelDate) {
+            $q->where('tipe_user', 'pegawai')
+              ->orWhereNull('tipe_user')
+              ->orWhere(function ($sub) use ($selectedApelDate) {
+                  $sub->whereIn('tipe_user', ['pemagang', 'ahli_bidang'])
+                      ->where(function ($d) use ($selectedApelDate) {
+                          $d->whereNull('tanggal_selesai_magang')->orWhere('tanggal_selesai_magang', '>=', $selectedApelDate);
+                      });
+              });
+        });
+
+        $attSubquery = function ($q) use ($selectedApelDate) {
+            $q->where('jenis', 'apel')->whereDate('tanggal', $selectedApelDate);
+        };
+
+        $userListQuery = (clone $baseUserQuery)->with(['attendances' => $attSubquery]);
+
+        if ($tipeUser === 'pegawai') {
+            $userListQuery->where(function ($q) {
+                $q->where('tipe_user', 'pegawai')->orWhereNull('tipe_user');
+            });
+        } elseif (in_array($tipeUser, ['pemagang', 'ahli_bidang'], true)) {
+            $userListQuery->where('tipe_user', $tipeUser);
+        }
+
+        if ($status === 'hadir') {
+            $userListQuery->whereHas('attendances', $attSubquery);
+        } elseif ($status === 'belum') {
+            $userListQuery->whereDoesntHave('attendances', $attSubquery);
+        }
+
+        if (!empty($search)) {
+            $userListQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nip', 'like', "%{$search}%")
+                  ->orWhere('nim_nisn', 'like', "%{$search}%")
+                  ->orWhere('nomor_kontrak', 'like', "%{$search}%")
+                  ->orWhere('posisi_ahli', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhere('asal_sekolah', 'like', "%{$search}%")
+                  ->orWhere('instansi_asal', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $userListQuery->orderBy('name', 'asc')->get();
+
+        // Tentukan kolom & isi berdasarkan opsi peran
+        if ($tipeUser === 'pegawai') {
+            $roleLabel = 'Pegawai ASN';
+            $headings  = ['No', 'Nama', 'Nomor Induk Pegawai (NIP)', 'Bidang / UPT Penempatan', 'Kehadiran', 'Jam Presensi'];
+        } elseif ($tipeUser === 'pemagang') {
+            $roleLabel = 'Pemagang';
+            $headings  = ['No', 'Nama', 'NIM / NISN', 'Asal Sekolah / Perguruan', 'Kehadiran', 'Jam Presensi'];
+        } elseif ($tipeUser === 'ahli_bidang') {
+            $roleLabel = 'Ahli Bidang';
+            $headings  = ['No', 'Nama', 'Ahli Bidang', 'Kehadiran', 'Jam Presensi'];
+        } else {
+            $roleLabel = 'Semua Peran';
+            $headings  = ['No', 'Nama', 'Peran', 'Identitas (NIP/NIM/Kontrak)', 'Bidang / Asal / Keahlian', 'Kehadiran', 'Jam Presensi'];
+        }
+
+        $rows = [];
+        $hadirCount = 0;
+        $tidakHadirCount = 0;
+
+        foreach ($users as $index => $user) {
+            $att = $user->attendances->first();
+            $isHadir = (bool) $att;
+            $kehadiran = $isHadir ? 'Hadir' : 'Tidak Hadir';
+            $jamPresensi = ($isHadir && $att->checked_in_at)
+                ? Carbon::parse($att->checked_in_at)->format('H:i') . ' WIB'
+                : '-';
+
+            if ($isHadir) {
+                $hadirCount++;
+            } else {
+                $tidakHadirCount++;
+            }
+
+            if ($tipeUser === 'pegawai') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->nip ?: '-',
+                    $user->bidang ?: 'Dinas Kominfo Provsu',
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } elseif ($tipeUser === 'pemagang') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->nim_nisn ?: '-',
+                    $user->asal_sekolah ?: ($user->instansi_asal ?: '-'),
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } elseif ($tipeUser === 'ahli_bidang') {
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $user->posisi_ahli ?: ($user->bidang ?: '-'),
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            } else {
+                $roleText = $user->tipe_user_label ?? match ($user->tipe_user) {
+                    'pemagang'    => 'Pemagang',
+                    'ahli_bidang' => 'Ahli Bidang',
+                    default       => 'Pegawai ASN',
+                };
+                $identitas = match ($user->tipe_user) {
+                    'pemagang'    => $user->nim_nisn ?: '-',
+                    'ahli_bidang' => $user->nomor_kontrak ?: ($user->nim_nisn ?: '-'),
+                    default       => $user->nip ?: '-',
+                };
+                $asalBidang = match ($user->tipe_user) {
+                    'pemagang'    => $user->asal_sekolah ?: ($user->instansi_asal ?: '-'),
+                    'ahli_bidang' => $user->posisi_ahli ?: ($user->bidang ?: '-'),
+                    default       => $user->bidang ?: 'Dinas Kominfo Provsu',
+                };
+
+                $rows[] = [
+                    $index + 1,
+                    $user->name,
+                    $roleText,
+                    $identitas,
+                    $asalBidang,
+                    $kehadiran,
+                    $jamPresensi,
+                ];
+            }
+        }
+
+        $dateFormatted = Carbon::parse($selectedApelDate)->locale('id')->translatedFormat('l, d F Y');
+        $slugRole = $tipeUser ?: 'semua-peran';
+        $baseFilename = 'rekap-apel-pagi-' . $selectedApelDate . '-' . $slugRole;
+
+        if ($format === 'pdf') {
+            return view('admin.rekap-apel-pdf', [
+                'dateFormatted'   => $dateFormatted,
+                'roleLabel'       => $roleLabel,
+                'headings'        => $headings,
+                'rows'            => $rows,
+                'totalCount'      => count($rows),
+                'hadirCount'      => $hadirCount,
+                'tidakHadirCount' => $tidakHadirCount,
+            ]);
+        }
+
+        $export = new \App\Exports\ApelRekapExport($headings, $rows, 'Apel Pagi ' . $selectedApelDate);
+
+        if ($format === 'excel' || $format === 'xlsx') {
+            return \Maatwebsite\Excel\Facades\Excel::download($export, $baseFilename . '.xlsx');
+        }
+
+        return \Maatwebsite\Excel\Facades\Excel::download($export, $baseFilename . '.csv', \Maatwebsite\Excel\Excel::CSV);
     }
 
     /**
@@ -783,8 +973,11 @@ class AdminController extends Controller
             'radius_maksimal'          => AppSetting::get('radius_maksimal', '50'),
             'jam_absen_harian_mulai'   => AppSetting::get('jam_absen_harian_mulai', '08:00'),
             'jam_absen_harian_selesai' => AppSetting::get('jam_absen_harian_selesai', '09:00'),
+            'jam_absen_keluar_mulai'   => AppSetting::get('jam_absen_keluar_mulai', '16:00'),
+            'jam_absen_keluar_selesai' => AppSetting::get('jam_absen_keluar_selesai', '17:30'),
             'apel_jam_mulai'           => AppSetting::get('apel_jam_mulai', '07:30'),
             'apel_jam_selesai'         => AppSetting::get('apel_jam_selesai', '08:00'),
+            'apel_tenggang_menit'      => AppSetting::get('apel_tenggang_menit', '15'),
             'kode_akses_pegawai'       => AppSetting::get('kode_akses_pegawai', 'KOMINFO2026'),
             'tema_sistem'              => AppSetting::get('tema_sistem', 'dark'),
         ];
@@ -803,13 +996,17 @@ class AdminController extends Controller
             'radius_maksimal'          => 'required|integer|min:1|max:100000',
             'jam_absen_harian_mulai'   => 'required|date_format:H:i',
             'jam_absen_harian_selesai' => 'required|date_format:H:i|after:jam_absen_harian_mulai',
+            'jam_absen_keluar_mulai'   => 'required|date_format:H:i',
+            'jam_absen_keluar_selesai' => 'required|date_format:H:i|after:jam_absen_keluar_mulai',
             'apel_jam_mulai'           => 'required|date_format:H:i',
             'apel_jam_selesai'         => 'required|date_format:H:i|after:apel_jam_mulai',
+            'apel_tenggang_menit'      => 'required|integer|min:0|max:120',
             'kode_akses_pegawai'       => 'required|string|min:4',
             'tema_sistem'              => 'nullable|in:dark,light',
         ], [
             'radius_maksimal.max'            => 'Batas radius maksimal tidak boleh melebihi 100.000 meter (100 km).',
             'jam_absen_harian_selesai.after' => 'Jam selesai harian harus lebih besar dari jam mulai.',
+            'jam_absen_keluar_selesai.after' => 'Jam selesai keluar harian harus lebih besar dari jam mulai.',
             'apel_jam_selesai.after'         => 'Jam selesai apel harus lebih besar dari jam mulai apel.',
         ]);
 
@@ -819,8 +1016,11 @@ class AdminController extends Controller
             'radius_maksimal',
             'jam_absen_harian_mulai',
             'jam_absen_harian_selesai',
+            'jam_absen_keluar_mulai',
+            'jam_absen_keluar_selesai',
             'apel_jam_mulai',
             'apel_jam_selesai',
+            'apel_tenggang_menit',
             'kode_akses_pegawai',
             'tema_sistem',
         ];

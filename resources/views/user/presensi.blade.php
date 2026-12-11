@@ -548,7 +548,8 @@
         .pulse-green { animation: pulse-ring 1.5s infinite; }
     </style>
 </head>
-<body x-data="absenPage()" x-init="init()" class="text-white">
+<body x-data="absenPage()" x-init="init()" class="text-white lg:pl-64">
+    @include('user.partials.desktop-sidebar')
 
     <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
     <div id="siapel-page-loader" class="siapel-loader-overlay">
@@ -1249,6 +1250,7 @@
                                     @switch($att->jenis)
                                         @case('apel') Apel Pagi @break
                                         @case('harian') Absen Masuk Harian @break
+                                        @case('harian_keluar') Absen Keluar Harian @break
                                         @case('hari_penting') {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }} @break
                                     @endswitch
                                 </p>
@@ -1273,7 +1275,7 @@
 {{-- ══════════════════════════════════════════════════════════
      BOTTOM NAVIGATION (Mobile Native App Bar)
 ══════════════════════════════════════════════════════════ --}}
-<nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+<nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50 lg:hidden">
     <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
         <!-- Beranda -->
         <a href="{{ route('user.dashboard') }}" class="nav-item text-gray-400 hover:text-gray-200">
@@ -1428,7 +1430,7 @@ function absenPage() {
         selectSchedule(jenis, hpId) {
             this.activeJenis = jenis;
             this.activeHpId = hpId || '';
-            const jenisName = (jenis === 'hari_penting') ? 'Hari Penting' : (jenis === 'apel' ? 'Apel Pagi' : 'Absen Harian');
+            const jenisName = (jenis === 'hari_penting') ? 'Hari Penting' : (jenis === 'apel' ? 'Apel Pagi' : (jenis === 'harian_keluar' ? 'Absen Keluar Harian' : 'Absen Harian'));
             this.showToast('Sesi absensi dipilih: ' + jenisName, 'info');
         },
 

@@ -22,6 +22,7 @@ Route::middleware(['guest', 'cleanup.interns'])->group(function () {
     Route::get('/login',               [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',              [AuthController::class, 'login']);
     Route::get('/register',            [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register/send-otp',  [AuthController::class, 'sendOtp'])->name('register.send-otp');
     Route::post('/register/pegawai',       [AuthController::class, 'registerPegawai'])->name('register.pegawai');
     Route::post('/register/pemagang',      [AuthController::class, 'registerPemagang'])->name('register.pemagang');
     Route::post('/register/ahli-bidang',   [AuthController::class, 'registerAhliBidang'])->name('register.ahli-bidang');
@@ -49,6 +50,7 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::get('/rekap/pemagang/{id}', [AdminController::class, 'pemagangDetail'])->name('rekap.pemagang-detail');
     Route::get('/rekap/user-detail/{id}', [AdminController::class, 'rekapUserDetail'])->name('rekap.user-detail');
     Route::get('/rekap/export',       [AdminController::class, 'exportRekap'])->name('rekap.export');
+    Route::get('/rekap/apel/export',  [AdminController::class, 'exportApelRekap'])->name('rekap.apel.export');
     Route::delete('/rekap/{id}',      [AdminController::class, 'deleteAttendance'])->name('rekap.delete');
 
     // Unified Personel Management (ASN, Pemagang, Ahli Bidang)

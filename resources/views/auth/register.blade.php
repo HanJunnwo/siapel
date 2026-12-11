@@ -194,16 +194,45 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Kedinasan (opsional)</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email (opsional)</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
                                 <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                            </div>
+                        </div>
+
+                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
+                                <div class="flex gap-2">
+                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
+                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
+                                    </div>
+                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
+                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
+                                        <span x-show="loading" x-cloak>Mengirim...</span>
+                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
+                                    </button>
+                                </div>
+                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
+                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
+                                </div>
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang / UPT Penempatan</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Masukkan bidang penempatan" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <select name="bidang" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 cursor-pointer">
+                                    <option value="" disabled {{ old('bidang') ? '' : 'selected' }} class="text-slate-400 dark:bg-slate-800">Pilih bidang penempatan</option>
+                                    <option value="Bidang Sekretariat" {{ old('bidang') == 'Bidang Sekretariat' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Sekretariat</option>
+                                    <option value="Bidang IKP" {{ old('bidang') == 'Bidang IKP' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang IKP</option>
+                                    <option value="Bidang Statistik" {{ old('bidang') == 'Bidang Statistik' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Statistik</option>
+                                    <option value="Bidang Persandian" {{ old('bidang') == 'Bidang Persandian' ? 'selected' : '' }} class="dark:bg-slate-800">Bidang Persandian </option>
+                                </select>
                             </div>
                         </div>
 
@@ -227,14 +256,6 @@
                                     <svg x-show="show" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
                                 </button>
                             </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Akses Registrasi</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="kode_akses" placeholder="Masukkan kode akses registrasi" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diberikan oleh Administrator Diskominfo Sumut</p>
                         </div>
 
                         <button
@@ -277,6 +298,29 @@
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
                                 <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                            </div>
+                        </div>
+
+                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
+                                <div class="flex gap-2">
+                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
+                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
+                                    </div>
+                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
+                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
+                                        <span x-show="loading" x-cloak>Mengirim...</span>
+                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
+                                    </button>
+                                </div>
+                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
+                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
+                                </div>
                             </div>
                         </div>
 
@@ -373,23 +417,9 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">No. Kontrak / ID Ahli</label>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ahli Bidang</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="nomor_kontrak" value="{{ old('nomor_kontrak') }}" placeholder="Masukkan nomor kontrak / ID" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Posisi / Keahlian</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="posisi_ahli" value="{{ old('posisi_ahli') }}" placeholder="Contoh: Programmer / Jaringan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang Penempatan</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Masukkan bidang penempatan" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
+                                <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: Ahli IT / Jaringan / Hukum" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
@@ -427,6 +457,29 @@
                             </div>
                         </div>
 
+                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
+                                <div class="flex gap-2">
+                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
+                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
+                                    </div>
+                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
+                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
+                                        <span x-show="loading" x-cloak>Mengirim...</span>
+                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
+                                    </button>
+                                </div>
+                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
+                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
+                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
+                                </div>
+                            </div>
+                        </div>
+
                         <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex items-center">
@@ -449,14 +502,6 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Akses Registrasi</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="password" name="kode_akses" placeholder="Masukkan kode akses" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diberikan oleh Administrator Diskominfo Sumut</p>
-                        </div>
-
                         <button
                             type="submit"
                             class="w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer mt-3"
@@ -468,6 +513,61 @@
                 </div>
             </div>
         </div>
+
+        <script>
+            function otpBox(initialPhone = '') {
+                return {
+                    phone: initialPhone,
+                    loading: false,
+                    countdown: 0,
+                    statusMsg: '',
+                    isError: false,
+                    timer: null,
+                    async sendOtp() {
+                        if (!this.phone || this.phone.trim().length < 9) {
+                            this.isError = true;
+                            this.statusMsg = 'Masukkan nomor HP yang valid terlebih dahulu.';
+                            return;
+                        }
+                        this.loading = true;
+                        this.statusMsg = '';
+                        this.isError = false;
+                        try {
+                            const res = await fetch('{{ route('register.send-otp') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({ no_hp: this.phone })
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                                this.isError = true;
+                                this.statusMsg = data.message || 'Gagal mengirim kode OTP.';
+                                return;
+                            }
+                            this.isError = false;
+                            this.statusMsg = data.dev_otp
+                                ? `${data.message} (OTP Dev: ${data.dev_otp})`
+                                : data.message;
+                            this.countdown = 60;
+                            clearInterval(this.timer);
+                            this.timer = setInterval(() => {
+                                if (this.countdown > 0) this.countdown--;
+                                else clearInterval(this.timer);
+                            }, 1000);
+                        } catch (e) {
+                            this.isError = true;
+                            this.statusMsg = 'Terjadi kesalahan jaringan saat mengirim OTP.';
+                        } finally {
+                            this.loading = false;
+                        }
+                    }
+                };
+            }
+        </script>
 
         <!-- Login Link -->
         <p class="text-center text-xs text-slate-500 dark:text-slate-400 mt-6 font-medium">

@@ -327,7 +327,8 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-24 sm:pb-28">
+<body class="min-h-screen pb-24 sm:pb-28 lg:pl-64">
+    @include('user.partials.desktop-sidebar')
 
     <!-- ── Brief Modern Loading Screen (Diskominfo Enterprise, Non-AI) ── -->
     <div id="siapel-page-loader" class="siapel-loader-overlay">
@@ -860,7 +861,7 @@
 {{-- ══════════════════════════════════════════════════════════
      BOTTOM NAVIGATION (Mobile Native App Bar)
 ══════════════════════════════════════════════════════════ --}}
-<nav id="user-bottom-nav" class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+<nav id="user-bottom-nav" class="bottom-nav fixed bottom-0 left-0 right-0 z-50 lg:hidden">
     <div class="max-w-md mx-auto flex items-center justify-around px-2 pt-2 pb-safe" style="padding-bottom:max(10px,env(safe-area-inset-bottom));">
         <!-- Beranda Active -->
         <a href="{{ route('user.dashboard') }}" class="nav-item active text-cyan-400">

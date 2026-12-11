@@ -487,6 +487,13 @@
                             </div>
                         </div>
                     </div>
+                    <div class="pt-2 border-t border-white/5">
+                        <label class="block text-[10px] sm:text-[11px] text-amber-300 font-medium mb-1">Waktu Tenggang / Toleransi Terlambat (Menit)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="apel_tenggang_menit" min="0" max="120" value="{{ old('apel_tenggang_menit', $settings['apel_tenggang_menit'] ?? 15) }}" required class="w-24 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl border border-amber-400/25 bg-slate-900/70 text-xs text-amber-300 font-mono focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all">
+                            <span class="text-[10px] sm:text-[11px] text-slate-400">menit setelah Jam Tutup (0 = tanpa tenggang)</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Harian Pemagang (Absen Masuk & Absen Keluar) -->

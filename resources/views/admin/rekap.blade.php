@@ -605,13 +605,29 @@ html.light .rekap-status-inactive:hover {
                             </div>
                         </div>
 
-                        <!-- Status Badge Kanan (Hadir vs Belum Absen) -->
+                        <!-- Status Badge Kanan (Hadir vs Terlambat vs Belum Absen) -->
                         <div class="text-right shrink-0">
                             @if($isHadir)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">
-                                    <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Hadir</span>
-                                </span>
+                                @php
+                                    $apelTutupStr = \App\Models\AppSetting::get('apel_jam_selesai', '08:00');
+                                    $isTerlambat = $att->checked_in_at && $att->checked_in_at->format('H:i') > $apelTutupStr;
+                                    $menitTerlambat = 0;
+                                    if ($isTerlambat) {
+                                        $tutupCarbon = \Carbon\Carbon::createFromFormat('H:i', $apelTutupStr, 'Asia/Jakarta')->setDateFrom($att->checked_in_at);
+                                        $menitTerlambat = max(1, (int) $tutupCarbon->diffInMinutes($att->checked_in_at));
+                                    }
+                                @endphp
+                                @if($isTerlambat)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                                        <svg class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span>Terlambat {{ $menitTerlambat }} menit</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">
+                                        <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span>Hadir</span>
+                                    </span>
+                                @endif
                                 <p class="text-[9px] sm:text-[10px] font-mono text-cyan-300 mt-0.5">{{ $att->checked_in_at->format('H:i') }} WIB</p>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-rose-400/10 text-rose-300 border border-rose-400/30">
@@ -978,13 +994,29 @@ html.light .rekap-status-inactive:hover {
                             </div>
                         </div>
 
-                        <!-- Status Badge Kanan (Hadir vs Belum Absen) -->
+                        <!-- Status Badge Kanan (Hadir vs Terlambat vs Belum Absen) -->
                         <div class="text-right shrink-0">
                             @if($isHadir)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">
-                                    <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Hadir</span>
-                                </span>
+                                @php
+                                    $apelTutupStr = \App\Models\AppSetting::get('apel_jam_selesai', '08:00');
+                                    $isTerlambat = $att->checked_in_at && $att->checked_in_at->format('H:i') > $apelTutupStr;
+                                    $menitTerlambat = 0;
+                                    if ($isTerlambat) {
+                                        $tutupCarbon = \Carbon\Carbon::createFromFormat('H:i', $apelTutupStr, 'Asia/Jakarta')->setDateFrom($att->checked_in_at);
+                                        $menitTerlambat = max(1, (int) $tutupCarbon->diffInMinutes($att->checked_in_at));
+                                    }
+                                @endphp
+                                @if($isTerlambat)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                                        <svg class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span>Terlambat {{ $menitTerlambat }} menit</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">
+                                        <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span>Hadir</span>
+                                    </span>
+                                @endif
                                 <p class="text-[9px] sm:text-[10px] font-mono text-cyan-300 mt-0.5">{{ $att->checked_in_at->format('H:i') }} WIB</p>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-rose-400/10 text-rose-300 border border-rose-400/30">

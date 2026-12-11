@@ -977,6 +977,7 @@ class AdminController extends Controller
             'jam_absen_keluar_selesai' => AppSetting::get('jam_absen_keluar_selesai', '17:30'),
             'apel_jam_mulai'           => AppSetting::get('apel_jam_mulai', '07:30'),
             'apel_jam_selesai'         => AppSetting::get('apel_jam_selesai', '08:00'),
+            'apel_tenggang_menit'      => AppSetting::get('apel_tenggang_menit', '15'),
             'kode_akses_pegawai'       => AppSetting::get('kode_akses_pegawai', 'KOMINFO2026'),
             'tema_sistem'              => AppSetting::get('tema_sistem', 'dark'),
         ];
@@ -999,6 +1000,7 @@ class AdminController extends Controller
             'jam_absen_keluar_selesai' => 'required|date_format:H:i|after:jam_absen_keluar_mulai',
             'apel_jam_mulai'           => 'required|date_format:H:i',
             'apel_jam_selesai'         => 'required|date_format:H:i|after:apel_jam_mulai',
+            'apel_tenggang_menit'      => 'required|integer|min:0|max:120',
             'kode_akses_pegawai'       => 'required|string|min:4',
             'tema_sistem'              => 'nullable|in:dark,light',
         ], [
@@ -1018,6 +1020,7 @@ class AdminController extends Controller
             'jam_absen_keluar_selesai',
             'apel_jam_mulai',
             'apel_jam_selesai',
+            'apel_tenggang_menit',
             'kode_akses_pegawai',
             'tema_sistem',
         ];

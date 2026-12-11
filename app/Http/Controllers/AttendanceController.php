@@ -92,10 +92,16 @@ class AttendanceController extends Controller
                     'message' => "Apel Pagi hari ini ditiadakan karena bertepatan dengan Hari Libur Nasional ({$todayHoliday->nama}).",
                 ], 422);
             }
-            if ($dayOfWeek !== 1 || $currentTime < $apelMulai || $currentTime > $apelSelesai) {
+            $tenggangMenit  = max(0, (int) AppSetting::get('apel_tenggang_menit', 15));
+            $apelBatasAkhir = Carbon::createFromFormat('H:i', $apelSelesai, 'Asia/Jakarta')
+                ->addMinutes($tenggangMenit)
+                ->format('H:i');
+
+            if ($dayOfWeek !== 1 || $currentTime < $apelMulai || $currentTime > $apelBatasAkhir) {
+                $msgTenggang = $tenggangMenit > 0 ? " (toleransi terlambat hingga {$apelBatasAkhir} WIB)" : '';
                 return response()->json([
                     'success' => false,
-                    'message' => "Absen Apel Pagi hanya dibuka hari Senin pukul {$apelMulai}–{$apelSelesai} WIB.",
+                    'message' => "Absen Apel Pagi hanya dibuka hari Senin pukul {$apelMulai}–{$apelSelesai} WIB{$msgTenggang}.",
                 ], 422);
             }
         } elseif ($request->jenis === 'hari_penting') {

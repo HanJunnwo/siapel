@@ -82,6 +82,7 @@ class DatabaseSeeder extends Seeder
             'kode_akses_pegawai'       => 'KOMINFO2026',
             'apel_jam_mulai'           => '07:30',
             'apel_jam_selesai'         => '08:00',
+            'apel_tenggang_menit'      => '15',
             'tema_sistem'              => 'dark',
             'face_min_similarity'      => '60',
         ];

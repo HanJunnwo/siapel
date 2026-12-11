@@ -24,53 +24,49 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // ── 3 Akun Demo (ASN, Pemagang, Ahli Bidang) ───────────────────────────
+        // ── Akun Demo (ASN, Pemagang, Ahli Bidang) ─────────────────────────────
         User::updateOrCreate(
-            ['email' => 'asn.demo@kominfo.go.id'],
+            ['email' => 'asn@kominfo.go.id'],
             [
-                'name'      => 'Budi Santoso, S.Kom',
-                'nip'       => '199001012020121001',
-                'email'     => 'asn.demo@kominfo.go.id',
-                'no_hp'     => '081234567801',
-                'bidang'    => 'Bidang Aplikasi Informatika',
+                'name'      => 'Demo Pegawai ASN',
+                'email'     => 'asn@kominfo.go.id',
                 'password'  => Hash::make('password'),
                 'role'      => 'user',
                 'tipe_user' => 'pegawai',
+                'nip'       => '199001012020011001',
+                'bidang'    => 'Bidang Aplikasi Informatika',
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'pemagang.demo@kominfo.go.id'],
+            ['email' => 'pemagang@kominfo.go.id'],
             [
-                'name'                   => 'Siti Rahma',
-                'nim_nisn'               => '2108107010001',
-                'asal_sekolah'           => 'Universitas Sumatera Utara',
-                'bidang'                 => 'Bidang Pengelolaan Informasi Publik',
-                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
-                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(3)->toDateString(),
-                'email'                  => 'pemagang.demo@kominfo.go.id',
-                'no_hp'                  => '081234567802',
+                'name'                   => 'Demo Pemagang',
+                'email'                  => 'pemagang@kominfo.go.id',
                 'password'               => Hash::make('password'),
                 'role'                   => 'user',
                 'tipe_user'              => 'pemagang',
+                'nim_nisn'               => '2101020001',
+                'asal_sekolah'           => 'Universitas Sumatera Utara',
+                'bidang'                 => 'Bidang Statistik & Persandian',
+                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
+                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(2)->toDateString(),
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'ahli.demo@kominfo.go.id'],
+            ['email' => 'ahlibidang@kominfo.go.id'],
             [
-                'name'                   => 'Andi Wijaya, M.T',
-                'nomor_kontrak'          => 'KTR/KOMINFO/2026/01',
-                'posisi_ahli'            => 'Tenaga Ahli Keamanan Siber',
-                'instansi_asal'          => 'Independen / Konsultan IT',
-                'bidang'                 => 'Bidang Persandian dan Keamanan Informasi',
-                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
-                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(6)->toDateString(),
-                'email'                  => 'ahli.demo@kominfo.go.id',
-                'no_hp'                  => '081234567803',
+                'name'                   => 'Demo Ahli Bidang',
+                'email'                  => 'ahlibidang@kominfo.go.id',
                 'password'               => Hash::make('password'),
                 'role'                   => 'user',
                 'tipe_user'              => 'ahli_bidang',
+                'nomor_kontrak'          => 'KTR-2026-001',
+                'posisi_ahli'            => 'Tenaga Ahli Keamanan Siber',
+                'bidang'                 => 'Bidang Persandian & Keamanan Informasi',
+                'tanggal_mulai_magang'   => now('Asia/Jakarta')->subMonth()->toDateString(),
+                'tanggal_selesai_magang' => now('Asia/Jakarta')->addMonths(6)->toDateString(),
             ]
         );
 
@@ -81,6 +77,8 @@ class DatabaseSeeder extends Seeder
             'radius_maksimal'          => '50',
             'jam_absen_harian_mulai'   => '07:30',
             'jam_absen_harian_selesai' => '09:00',
+            'jam_absen_keluar_mulai'   => '16:00',
+            'jam_absen_keluar_selesai' => '17:30',
             'kode_akses_pegawai'       => 'KOMINFO2026',
             'apel_jam_mulai'           => '07:30',
             'apel_jam_selesai'         => '08:00',

@@ -137,6 +137,28 @@ class UserController extends Controller
                         'sudah_absen' => $sudahHarian,
                         'deskripsi'   => 'Presensi harian pemagang Diskominfo Sumut',
                     ];
+
+                    // Absen Keluar Harian (terkunci jika belum absen masuk harian)
+                    $jamKeluarMulai   = $settings['jam_absen_keluar_mulai'] ?? '16:00';
+                    $jamKeluarSelesai = $settings['jam_absen_keluar_selesai'] ?? '17:30';
+                    $isValidKeluarTime = ($currentTime >= $jamKeluarMulai && $currentTime <= $jamKeluarSelesai);
+                    $sudahKeluar = Attendance::where('user_id', $user->id)
+                        ->where('jenis', 'harian_keluar')
+                        ->whereDate('tanggal', $todayDate)
+                        ->exists();
+
+                    $activeSchedules[] = [
+                        'jenis'       => 'harian_keluar',
+                        'label'       => 'Absen Keluar Harian',
+                        'jam_mulai'   => $jamKeluarMulai,
+                        'jam_selesai' => $jamKeluarSelesai,
+                        'is_active'   => $sudahHarian && $isValidKeluarTime,
+                        'sudah_absen' => $sudahKeluar,
+                        'is_locked_no_masuk' => !$sudahHarian,
+                        'deskripsi'   => $sudahHarian
+                            ? 'Presensi keluar harian pemagang Diskominfo Sumut'
+                            : 'Terkunci — Anda belum melakukan Absen Masuk Harian hari ini',
+                    ];
                 }
             }
         }

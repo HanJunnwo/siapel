@@ -19,7 +19,7 @@ class AttendanceController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenis'            => 'required|in:apel,hari_penting,harian',
+            'jenis'            => 'required|in:apel,hari_penting,harian,harian_keluar',
             'latitude'         => 'required|numeric|between:-90,90',
             'longitude'        => 'required|numeric|between:-180,180',
             'important_day_id' => 'nullable|exists:important_days,id',
@@ -145,6 +145,37 @@ class AttendanceController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => "Jam absen harian: {$jamMulai}–{$jamSelesai} WIB. Saat ini di luar jam absen.",
+                ], 422);
+            }
+        } elseif ($request->jenis === 'harian_keluar') {
+            if (!$user->isPemagang()) {
+                return response()->json(['success' => false, 'message' => 'Absen keluar harian khusus untuk peserta pemagang.'], 403);
+            }
+            if ($todayHoliday) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Absensi keluar harian tidak dibuka hari ini karena bertepatan dengan Hari Libur Nasional ({$todayHoliday->nama}).",
+                ], 422);
+            }
+            if (!in_array($dayOfWeek, [1, 2, 3, 4, 5])) {
+                return response()->json(['success' => false, 'message' => 'Absen keluar harian hanya aktif hari kerja (Senin–Jumat).'], 422);
+            }
+            $sudahMasukHariIni = Attendance::where('user_id', $user->id)
+                ->where('jenis', 'harian')
+                ->whereDate('tanggal', $todayDate)
+                ->exists();
+            if (!$sudahMasukHariIni) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Absen keluar harian terkunci karena Anda belum melakukan Absen Masuk Harian hari ini.',
+                ], 422);
+            }
+            $jamKeluarMulai   = AppSetting::get('jam_absen_keluar_mulai', '16:00');
+            $jamKeluarSelesai = AppSetting::get('jam_absen_keluar_selesai', '17:30');
+            if ($currentTime < $jamKeluarMulai || $currentTime > $jamKeluarSelesai) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Jam absen keluar harian: {$jamKeluarMulai}–{$jamKeluarSelesai} WIB. Saat ini di luar jam absen.",
                 ], 422);
             }
         }

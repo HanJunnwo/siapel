@@ -1250,6 +1250,7 @@
                                     @switch($att->jenis)
                                         @case('apel') Apel Pagi @break
                                         @case('harian') Absen Masuk Harian @break
+                                        @case('harian_keluar') Absen Keluar Harian @break
                                         @case('hari_penting') {{ $att->importantDay?->nama_acara ?? 'Hari Penting' }} @break
                                     @endswitch
                                 </p>
@@ -1429,7 +1430,7 @@ function absenPage() {
         selectSchedule(jenis, hpId) {
             this.activeJenis = jenis;
             this.activeHpId = hpId || '';
-            const jenisName = (jenis === 'hari_penting') ? 'Hari Penting' : (jenis === 'apel' ? 'Apel Pagi' : 'Absen Harian');
+            const jenisName = (jenis === 'hari_penting') ? 'Hari Penting' : (jenis === 'apel' ? 'Apel Pagi' : (jenis === 'harian_keluar' ? 'Absen Keluar Harian' : 'Absen Harian'));
             this.showToast('Sesi absensi dipilih: ' + jenisName, 'info');
         },
 

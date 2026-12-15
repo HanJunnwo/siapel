@@ -200,28 +200,7 @@
                             </div>
                         </div>
 
-                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
-                                <div class="flex gap-2">
-                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
-                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                                    </div>
-                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
-                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
-                                        <span x-show="loading" x-cloak>Mengirim...</span>
-                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
-                                    </button>
-                                </div>
-                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
-                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
-                                </div>
-                            </div>
-                        </div>
+                        @include('auth.partials.otp-fields', ['btnClass' => 'bg-sky-600 hover:bg-sky-500'])
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bidang / UPT Penempatan</label>
@@ -301,28 +280,7 @@
                             </div>
                         </div>
 
-                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
-                                <div class="flex gap-2">
-                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
-                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                                    </div>
-                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
-                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
-                                        <span x-show="loading" x-cloak>Mengirim...</span>
-                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
-                                    </button>
-                                </div>
-                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
-                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
-                                </div>
-                            </div>
-                        </div>
+                        @include('auth.partials.otp-fields', ['btnClass' => 'bg-teal-600 hover:bg-teal-500'])
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Asal Kampus / Sekolah</label>
@@ -457,28 +415,7 @@
                             </div>
                         </div>
 
-                        <div x-data="otpBox('{{ old('no_hp') }}')" class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor HP (WhatsApp / SMS)</label>
-                                <div class="flex gap-2">
-                                    <div class="auth-input-group rounded-xl px-3.5 py-2.5 flex-1">
-                                        <input type="tel" name="no_hp" x-model="phone" placeholder="08xxxxxxxxxx" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                                    </div>
-                                    <button type="button" @click="sendOtp()" :disabled="loading || countdown > 0" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer">
-                                        <span x-show="!loading && countdown === 0">Kirim OTP</span>
-                                        <span x-show="loading" x-cloak>Mengirim...</span>
-                                        <span x-show="!loading && countdown > 0" x-cloak x-text="countdown + 'd'"></span>
-                                    </button>
-                                </div>
-                                <p x-show="statusMsg" x-cloak x-text="statusMsg" :class="isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'" class="text-[11px] mt-1 font-medium"></p>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP</label>
-                                <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                    <input type="text" name="otp" value="{{ old('otp') }}" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit kode OTP" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono tracking-widest">
-                                </div>
-                            </div>
-                        </div>
+                        @include('auth.partials.otp-fields', ['btnClass' => 'bg-indigo-600 hover:bg-indigo-500'])
 
                         <div x-data="{ show: false }">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Password</label>
@@ -516,19 +453,38 @@
 
         <script>
             function otpBox(initialPhone = '') {
+                const initDigits = (initialPhone || '').replace(/[^0-9]/g, '').replace(/^(08|628)/, '').slice(0, 11);
                 return {
-                    phone: initialPhone,
+                    phoneSuffix: initDigits,
                     loading: false,
                     countdown: 0,
                     statusMsg: '',
                     isError: false,
                     timer: null,
+                    onlyDigitKey(e) {
+                        if (e.ctrlKey || e.metaKey || e.altKey) return;
+                        const allowed = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+                        if (allowed.includes(e.key)) return;
+                        if (!/^[0-9]$/.test(e.key)) {
+                            e.preventDefault();
+                        }
+                    },
+                    sanitizePhoneSuffix() {
+                        this.phoneSuffix = (this.phoneSuffix || '').replace(/[^0-9]/g, '').slice(0, 11);
+                    },
+                    handlePhonePaste(e) {
+                        const raw = (e.clipboardData || window.clipboardData).getData('text') || '';
+                        const digits = raw.replace(/[^0-9]/g, '').replace(/^(08|628)/, '');
+                        this.phoneSuffix = digits.slice(0, 11);
+                    },
                     async sendOtp() {
-                        if (!this.phone || this.phone.trim().length < 9) {
+                        this.sanitizePhoneSuffix();
+                        if (!/^[0-9]{9,11}$/.test(this.phoneSuffix)) {
                             this.isError = true;
-                            this.statusMsg = 'Masukkan nomor HP yang valid terlebih dahulu.';
+                            this.statusMsg = 'Masukkan 9–11 digit angka setelah 08.';
                             return;
                         }
+                        const fullPhone = '08' + this.phoneSuffix;
                         this.loading = true;
                         this.statusMsg = '';
                         this.isError = false;
@@ -540,18 +496,16 @@
                                     'Accept': 'application/json',
                                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                                 },
-                                body: JSON.stringify({ no_hp: this.phone })
+                                body: JSON.stringify({ no_hp: fullPhone })
                             });
                             const data = await res.json();
-                            if (!res.ok) {
+                            if (!res.ok || !data.success) {
                                 this.isError = true;
                                 this.statusMsg = data.message || 'Gagal mengirim kode OTP.';
                                 return;
                             }
                             this.isError = false;
-                            this.statusMsg = data.dev_otp
-                                ? `${data.message} (OTP Dev: ${data.dev_otp})`
-                                : data.message;
+                            this.statusMsg = data.message;
                             this.countdown = 60;
                             clearInterval(this.timer);
                             this.timer = setInterval(() => {

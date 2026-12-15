@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\InternCleanupService;
+use App\Services\OtpService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
@@ -106,23 +106,47 @@ class AuthController extends Controller
     }
 
     /**
-     * Kirim kode OTP 6 digit ke nomor HP untuk verifikasi registrasi.
+     * Aturan validasi bersama untuk nomor HP (08 + 9..11 digit = total 11..13 digit angka) dan kode OTP.
      */
-    public function sendOtp(Request $request)
+    private function phoneOtpRules(): array
+    {
+        return [
+            'no_hp' => ['required', 'string', 'regex:/^08[0-9]{9,11}$/'],
+            'otp'   => ['required', 'string', 'size:6', 'regex:/^[0-9]{6}$/'],
+        ];
+    }
+
+    /**
+     * Pesan error validasi bersama untuk nomor HP dan kode OTP.
+     */
+    private function phoneOtpMessages(): array
+    {
+        return [
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.regex'    => 'Nomor HP harus diawali 08 dan diikuti 9 sampai 11 digit angka.',
+            'otp.required'   => 'Kode OTP wajib diisi.',
+            'otp.size'       => 'Kode OTP harus 6 digit.',
+            'otp.regex'      => 'Kode OTP hanya boleh berisi angka.',
+        ];
+    }
+
+    /**
+     * Kirim kode OTP 6 digit ke WhatsApp / SMS nomor HP untuk verifikasi registrasi.
+     */
+    public function sendOtp(Request $request, OtpService $otpService)
     {
         $request->validate([
-            'no_hp' => ['required', 'string', 'min:9', 'max:15', 'regex:/^[0-9+\-\s]+$/'],
+            'no_hp' => ['required', 'string', 'regex:/^08[0-9]{9,11}$/'],
         ], [
             'no_hp.required' => 'Nomor HP wajib diisi.',
-            'no_hp.min'      => 'Nomor HP minimal 9 digit.',
-            'no_hp.regex'    => 'Format nomor HP tidak valid.',
+            'no_hp.regex'    => 'Nomor HP harus diawali 08 dan diikuti 9 sampai 11 digit angka.',
         ]);
 
         $noHp = $this->normalizePhone($request->input('no_hp'));
-        if (strlen($noHp) < 9 || strlen($noHp) > 15) {
+        if (!preg_match('/^08[0-9]{9,11}$/', $noHp)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nomor HP harus terdiri dari 9 hingga 15 digit.',
+                'message' => 'Nomor HP harus diawali 08 dan diikuti 9 sampai 11 digit angka.',
             ], 422);
         }
 
@@ -135,30 +159,23 @@ class AuthController extends Controller
         }
 
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $delivery = $otpService->send($noHp, $otp);
+
+        if (!$delivery['sent']) {
+            return response()->json([
+                'success' => false,
+                'message' => $delivery['error'] ?? 'Gagal mengirim kode OTP ke WhatsApp/SMS.',
+            ], $delivery['configured'] ? 502 : 503);
+        }
+
         Cache::put("otp_register_{$noHp}", $otp, now()->addMinutes(5));
         Cache::put($cooldownKey, true, now()->addSeconds(60));
 
-        Log::info("OTP Registrasi Siapel untuk {$noHp}: {$otp}");
-
-        // Jika gateway WhatsApp/SMS dikonfigurasi di .env, kirim melalui HTTP POST
-        $gatewayUrl = env('OTP_GATEWAY_URL');
-        if ($gatewayUrl) {
-            try {
-                Http::withHeaders([
-                    'Authorization' => env('OTP_GATEWAY_TOKEN', ''),
-                ])->timeout(10)->post($gatewayUrl, [
-                    'target'  => $noHp,
-                    'message' => "Kode OTP registrasi Siapel Kominfo Sumut Anda: {$otp}. Berlaku 5 menit.",
-                ]);
-            } catch (\Throwable $e) {
-                Log::warning("Gagal mengirim OTP via gateway untuk {$noHp}: " . $e->getMessage());
-            }
-        }
+        Log::info("OTP registrasi Siapel berhasil dikirim ke {$noHp}");
 
         return response()->json([
             'success' => true,
-            'message' => 'Kode OTP berhasil dikirim ke nomor HP Anda (berlaku 5 menit).',
-            'dev_otp' => app()->environment('local') ? $otp : null,
+            'message' => 'Kode OTP telah dikirim ke WhatsApp/SMS nomor Anda (berlaku 5 menit).',
         ]);
     }
 
@@ -167,21 +184,16 @@ class AuthController extends Controller
      */
     public function registerPegawai(Request $request)
     {
-        $request->validate([
+        $request->validate(array_merge([
             'name'     => 'required|string|max:255',
             'nip'      => 'required|string|max:30|unique:users,nip',
             'email'    => 'nullable|email|max:255|unique:users,email',
-            'no_hp'    => 'required|string|min:9|max:15',
-            'otp'      => 'required|string|size:6',
             'bidang'   => 'required|string|max:255',
             'password' => 'required|string|min:6|confirmed',
-        ], [
+        ], $this->phoneOtpRules()), array_merge([
             'nip.unique'         => 'NIP ini telah terdaftar dalam sistem.',
-            'no_hp.required'     => 'Nomor HP wajib diisi.',
-            'otp.required'       => 'Kode OTP wajib diisi.',
-            'otp.size'           => 'Kode OTP harus 6 digit.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-        ]);
+        ], $this->phoneOtpMessages()));
 
         $noHp = $this->normalizePhone($request->no_hp);
         $this->verifyOtp($noHp, $request->otp);
@@ -208,7 +220,7 @@ class AuthController extends Controller
      */
     public function registerPemagang(Request $request)
     {
-        $request->validate([
+        $request->validate(array_merge([
             'name'                   => 'required|string|max:255',
             'nim_nisn'               => 'required|string|max:50',
             'asal_sekolah'           => 'required|string|max:255',
@@ -216,16 +228,11 @@ class AuthController extends Controller
             'tanggal_mulai_magang'   => 'required|date',
             'tanggal_selesai_magang' => 'required|date|after:tanggal_mulai_magang',
             'email'                  => 'nullable|email|max:255|unique:users,email',
-            'no_hp'                  => 'required|string|min:9|max:15',
-            'otp'                    => 'required|string|size:6',
             'password'               => 'required|string|min:6|confirmed',
-        ], [
+        ], $this->phoneOtpRules()), array_merge([
             'tanggal_selesai_magang.after' => 'Tanggal selesai magang harus setelah tanggal mulai.',
-            'no_hp.required'               => 'Nomor HP wajib diisi.',
-            'otp.required'                 => 'Kode OTP wajib diisi.',
-            'otp.size'                     => 'Kode OTP harus 6 digit.',
             'password.confirmed'           => 'Konfirmasi password tidak cocok.',
-        ]);
+        ], $this->phoneOtpMessages()));
 
         $today = Carbon::today('Asia/Jakarta');
         if (Carbon::parse($request->tanggal_selesai_magang)->lt($today)) {
@@ -262,23 +269,18 @@ class AuthController extends Controller
      */
     public function registerAhliBidang(Request $request)
     {
-        $request->validate([
+        $request->validate(array_merge([
             'name'                     => 'required|string|max:255',
             'instansi_asal'            => 'nullable|string|max:255',
             'bidang'                   => 'required|string|max:255',
             'tanggal_mulai_kontrak'    => 'required|date',
             'tanggal_selesai_kontrak'  => 'required|date|after:tanggal_mulai_kontrak',
             'email'                    => 'nullable|email|max:255|unique:users,email',
-            'no_hp'                    => 'required|string|min:9|max:15',
-            'otp'                      => 'required|string|size:6',
             'password'                 => 'required|string|min:6|confirmed',
-        ], [
+        ], $this->phoneOtpRules()), array_merge([
             'tanggal_selesai_kontrak.after' => 'Tanggal selesai kontrak harus setelah tanggal mulai kontrak.',
-            'no_hp.required'                => 'Nomor HP wajib diisi.',
-            'otp.required'                  => 'Kode OTP wajib diisi.',
-            'otp.size'                      => 'Kode OTP harus 6 digit.',
             'password.confirmed'            => 'Konfirmasi password tidak cocok.',
-        ]);
+        ], $this->phoneOtpMessages()));
 
         $today = Carbon::today('Asia/Jakarta');
         if (Carbon::parse($request->tanggal_selesai_kontrak)->lt($today)) {

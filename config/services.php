@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'otp' => [
+        'driver' => env('OTP_GATEWAY_DRIVER', 'fonnte'),
+        'url' => env('OTP_GATEWAY_URL', 'https://api.fonnte.com/send'),
+        'token' => env('OTP_GATEWAY_TOKEN'),
+        'twilio_sid' => env('TWILIO_ACCOUNT_SID'),
+        'twilio_token' => env('TWILIO_AUTH_TOKEN'),
+        'twilio_from' => env('TWILIO_FROM'),
+    ],
+
 ];

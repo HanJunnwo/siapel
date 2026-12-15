@@ -36,6 +36,7 @@ return [
     ],
 
     'otp' => [
+        'channel' => env('OTP_CHANNEL', 'email'),
         'driver' => env('OTP_GATEWAY_DRIVER', 'fonnte'),
         'url' => env('OTP_GATEWAY_URL', 'https://api.fonnte.com/send'),
         'token' => env('OTP_GATEWAY_TOKEN'),

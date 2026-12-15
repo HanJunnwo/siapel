@@ -82,6 +82,14 @@ class AuthController extends Controller
     }
 
     /**
+     * Channel OTP aktif ('email' atau 'phone').
+     */
+    private function otpChannel(): string
+    {
+        return strtolower((string) config('services.otp.channel', 'email')) === 'phone' ? 'phone' : 'email';
+    }
+
+    /**
      * Normalisasi nomor HP menjadi digit saja.
      */
     private function normalizePhone(string $phone): string
@@ -90,7 +98,17 @@ class AuthController extends Controller
     }
 
     /**
-     * Verifikasi kode OTP registrasi dari cache.
+     * Normalisasi alamat email (trim & lowercase).
+     */
+    private function normalizeEmail(?string $email): ?string
+    {
+        $clean = strtolower(trim((string) $email));
+
+        return $clean !== '' ? $clean : null;
+    }
+
+    /**
+     * Verifikasi kode OTP nomor HP dari cache (dipakai saat OTP_CHANNEL=phone).
      */
     private function verifyOtp(string $noHp, string $otp): void
     {
@@ -106,22 +124,70 @@ class AuthController extends Controller
     }
 
     /**
-     * Aturan validasi bersama untuk nomor HP (08 + 9..11 digit = total 11..13 digit angka) dan kode OTP.
+     * Verifikasi kode OTP email dari cache (dipakai saat OTP_CHANNEL=email).
      */
-    private function phoneOtpRules(): array
+    private function verifyEmailOtp(string $email, string $otp): void
     {
+        $cacheKey = 'otp_register_email_' . sha1($email);
+        $cachedOtp = Cache::get($cacheKey);
+
+        if (!$cachedOtp || !hash_equals((string) $cachedOtp, trim($otp))) {
+            throw ValidationException::withMessages([
+                'otp' => ['Kode OTP email tidak valid atau sudah kedaluwarsa. Silakan kirim ulang OTP.'],
+            ]);
+        }
+
+        Cache::forget($cacheKey);
+    }
+
+    /**
+     * Validasi OTP sesuai channel aktif ('email' atau 'phone'), lalu kembalikan nilai no_hp (jika ada) & email.
+     *
+     * @return array{email: ?string, no_hp: ?string}
+     */
+    private function resolveAndVerifyOtp(Request $request): array
+    {
+        $email = $this->normalizeEmail($request->input('email'));
+        $noHp = $request->filled('no_hp') ? $this->normalizePhone((string) $request->input('no_hp')) : null;
+
+        if ($this->otpChannel() === 'phone') {
+            $this->verifyOtp((string) $noHp, (string) $request->input('otp'));
+        } else {
+            $this->verifyEmailOtp((string) $email, (string) $request->input('otp'));
+        }
+
+        return ['email' => $email, 'no_hp' => $noHp ?: null];
+    }
+
+    /**
+     * Aturan validasi bersama untuk verifikasi OTP (channel email / phone).
+     */
+    private function otpValidationRules(): array
+    {
+        if ($this->otpChannel() === 'phone') {
+            return [
+                'email' => 'nullable|email|max:255|unique:users,email',
+                'no_hp' => ['required', 'string', 'regex:/^08[0-9]{9,11}$/'],
+                'otp'   => ['required', 'string', 'size:6', 'regex:/^[0-9]{6}$/'],
+            ];
+        }
+
         return [
-            'no_hp' => ['required', 'string', 'regex:/^08[0-9]{9,11}$/'],
+            'email' => 'required|email|max:255|unique:users,email',
+            'no_hp' => ['nullable', 'string', 'regex:/^08[0-9]{9,11}$/'],
             'otp'   => ['required', 'string', 'size:6', 'regex:/^[0-9]{6}$/'],
         ];
     }
 
     /**
-     * Pesan error validasi bersama untuk nomor HP dan kode OTP.
+     * Pesan error validasi bersama untuk email, nomor HP, dan kode OTP.
      */
-    private function phoneOtpMessages(): array
+    private function otpValidationMessages(): array
     {
         return [
+            'email.required' => 'Alamat email wajib diisi untuk menerima kode OTP.',
+            'email.email'    => 'Format alamat email tidak valid.',
+            'email.unique'   => 'Alamat email ini sudah terdaftar dalam sistem.',
             'no_hp.required' => 'Nomor HP wajib diisi.',
             'no_hp.regex'    => 'Nomor HP harus diawali 08 dan diikuti 9 sampai 11 digit angka.',
             'otp.required'   => 'Kode OTP wajib diisi.',
@@ -131,9 +197,58 @@ class AuthController extends Controller
     }
 
     /**
-     * Kirim kode OTP 6 digit ke WhatsApp / SMS nomor HP untuk verifikasi registrasi.
+     * Kirim kode OTP 6 digit sesuai channel aktif (email secara default, atau WhatsApp/SMS jika OTP_CHANNEL=phone).
      */
     public function sendOtp(Request $request, OtpService $otpService)
+    {
+        if ($this->otpChannel() === 'phone') {
+            return $this->sendPhoneOtp($request, $otpService);
+        }
+
+        $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email'    => 'Format alamat email tidak valid.',
+            'email.unique'   => 'Email ini sudah terdaftar. Silakan gunakan email lain atau login.',
+        ]);
+
+        $email = (string) $this->normalizeEmail($request->input('email'));
+        $emailHash = sha1($email);
+        $cooldownKey = "otp_cooldown_email_{$emailHash}";
+
+        if (Cache::has($cooldownKey)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tunggu 60 detik sebelum mengirim ulang kode OTP ke email.',
+            ], 429);
+        }
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $delivery = $otpService->sendEmail($email, $otp);
+
+        if (!$delivery['sent']) {
+            return response()->json([
+                'success' => false,
+                'message' => $delivery['error'] ?? 'Gagal mengirim kode OTP ke email.',
+            ], $delivery['configured'] ? 502 : 503);
+        }
+
+        Cache::put("otp_register_email_{$emailHash}", $otp, now()->addMinutes(5));
+        Cache::put($cooldownKey, true, now()->addSeconds(60));
+
+        Log::info("OTP registrasi Siapel berhasil dikirim ke email {$email}");
+
+        return response()->json([
+            'success' => true,
+            'message' => $delivery['message'] ?? 'Kode OTP telah dikirim ke email Anda (berlaku 5 menit).',
+        ]);
+    }
+
+    /**
+     * Kirim kode OTP 6 digit ke WhatsApp / SMS nomor HP (dinonaktifkan sementara saat OTP_CHANNEL=email).
+     */
+    private function sendPhoneOtp(Request $request, OtpService $otpService)
     {
         $request->validate([
             'no_hp' => ['required', 'string', 'regex:/^08[0-9]{9,11}$/'],
@@ -187,22 +302,20 @@ class AuthController extends Controller
         $request->validate(array_merge([
             'name'     => 'required|string|max:255',
             'nip'      => 'required|string|max:30|unique:users,nip',
-            'email'    => 'nullable|email|max:255|unique:users,email',
             'bidang'   => 'required|string|max:255',
             'password' => 'required|string|min:6|confirmed',
-        ], $this->phoneOtpRules()), array_merge([
+        ], $this->otpValidationRules()), array_merge([
             'nip.unique'         => 'NIP ini telah terdaftar dalam sistem.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-        ], $this->phoneOtpMessages()));
+        ], $this->otpValidationMessages()));
 
-        $noHp = $this->normalizePhone($request->no_hp);
-        $this->verifyOtp($noHp, $request->otp);
+        $verified = $this->resolveAndVerifyOtp($request);
 
         $user = User::create([
             'name'      => $request->name,
             'nip'       => $request->nip,
-            'email'     => $request->email,
-            'no_hp'     => $noHp,
+            'email'     => $verified['email'],
+            'no_hp'     => $verified['no_hp'],
             'bidang'    => $request->bidang,
             'password'  => Hash::make($request->password),
             'role'      => 'user',
@@ -227,12 +340,11 @@ class AuthController extends Controller
             'bidang'                 => 'required|string|max:255',
             'tanggal_mulai_magang'   => 'required|date',
             'tanggal_selesai_magang' => 'required|date|after:tanggal_mulai_magang',
-            'email'                  => 'nullable|email|max:255|unique:users,email',
             'password'               => 'required|string|min:6|confirmed',
-        ], $this->phoneOtpRules()), array_merge([
+        ], $this->otpValidationRules()), array_merge([
             'tanggal_selesai_magang.after' => 'Tanggal selesai magang harus setelah tanggal mulai.',
             'password.confirmed'           => 'Konfirmasi password tidak cocok.',
-        ], $this->phoneOtpMessages()));
+        ], $this->otpValidationMessages()));
 
         $today = Carbon::today('Asia/Jakarta');
         if (Carbon::parse($request->tanggal_selesai_magang)->lt($today)) {
@@ -241,8 +353,7 @@ class AuthController extends Controller
             ]);
         }
 
-        $noHp = $this->normalizePhone($request->no_hp);
-        $this->verifyOtp($noHp, $request->otp);
+        $verified = $this->resolveAndVerifyOtp($request);
 
         $user = User::create([
             'name'                   => $request->name,
@@ -251,8 +362,8 @@ class AuthController extends Controller
             'bidang'                 => $request->bidang,
             'tanggal_mulai_magang'   => $request->tanggal_mulai_magang,
             'tanggal_selesai_magang' => $request->tanggal_selesai_magang,
-            'email'                  => $request->email,
-            'no_hp'                  => $noHp,
+            'email'                  => $verified['email'],
+            'no_hp'                  => $verified['no_hp'],
             'password'               => Hash::make($request->password),
             'role'                   => 'user',
             'tipe_user'              => 'pemagang',
@@ -275,12 +386,11 @@ class AuthController extends Controller
             'bidang'                   => 'required|string|max:255',
             'tanggal_mulai_kontrak'    => 'required|date',
             'tanggal_selesai_kontrak'  => 'required|date|after:tanggal_mulai_kontrak',
-            'email'                    => 'nullable|email|max:255|unique:users,email',
             'password'                 => 'required|string|min:6|confirmed',
-        ], $this->phoneOtpRules()), array_merge([
+        ], $this->otpValidationRules()), array_merge([
             'tanggal_selesai_kontrak.after' => 'Tanggal selesai kontrak harus setelah tanggal mulai kontrak.',
             'password.confirmed'            => 'Konfirmasi password tidak cocok.',
-        ], $this->phoneOtpMessages()));
+        ], $this->otpValidationMessages()));
 
         $today = Carbon::today('Asia/Jakarta');
         if (Carbon::parse($request->tanggal_selesai_kontrak)->lt($today)) {
@@ -289,8 +399,7 @@ class AuthController extends Controller
             ]);
         }
 
-        $noHp = $this->normalizePhone($request->no_hp);
-        $this->verifyOtp($noHp, $request->otp);
+        $verified = $this->resolveAndVerifyOtp($request);
 
         $user = User::create([
             'name'                   => $request->name,
@@ -302,8 +411,8 @@ class AuthController extends Controller
             'bidang'                 => $request->bidang,
             'tanggal_mulai_magang'   => $request->tanggal_mulai_kontrak,
             'tanggal_selesai_magang' => $request->tanggal_selesai_kontrak,
-            'email'                  => $request->email,
-            'no_hp'                  => $noHp,
+            'email'                  => $verified['email'],
+            'no_hp'                  => $verified['no_hp'],
             'password'               => Hash::make($request->password),
             'role'                   => 'user',
             'tipe_user'              => 'ahli_bidang',

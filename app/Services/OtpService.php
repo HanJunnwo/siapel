@@ -2,11 +2,59 @@
 
 namespace App\Services;
 
+use App\Mail\RegisterOtpMail;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class OtpService
 {
+    /**
+     * Kirim kode OTP ke alamat email melalui mailer Laravel.
+     *
+     * @return array{sent: bool, configured: bool, message?: string, error?: string}
+     */
+    public function sendEmail(string $email, string $otp): array
+    {
+        $mailer = strtolower((string) config('mail.default', 'log'));
+
+        try {
+            Mail::to($email)->send(new RegisterOtpMail($otp));
+
+            if ($mailer === 'log') {
+                return [
+                    'sent' => true,
+                    'configured' => true,
+                    'message' => 'Mode log aktif (MAIL_MAILER=log): email OTP dicatat di log server. Atur SMTP di .env untuk mengirim ke kotak masuk email.',
+                ];
+            }
+
+            return [
+                'sent' => true,
+                'configured' => true,
+                'message' => 'Kode OTP telah dikirim ke email Anda (berlaku 5 menit).',
+            ];
+        } catch (\Throwable $e) {
+            $rawMsg = $e->getMessage();
+            Log::warning("Gagal mengirim OTP email ke {$email} via mailer {$mailer}: {$rawMsg}");
+
+            $friendlyError = 'Gagal mengirim OTP ke email. Periksa konfigurasi MAIL_* / SMTP di file .env.';
+            if (str_contains($rawMsg, 'getaddrinfo') || str_contains($rawMsg, 'php_network_getaddresses')) {
+                $friendlyError = 'Host SMTP tidak ditemukan. Periksa MAIL_HOST di .env (untuk Gmail gunakan smtp.gmail.com).';
+            } elseif (str_contains($rawMsg, '535') || str_contains($rawMsg, 'Failed to authenticate') || str_contains($rawMsg, 'Username and Password')) {
+                $friendlyError = 'Login SMTP ditolak oleh server email. Jika memakai Gmail, MAIL_PASSWORD wajib menggunakan App Password 16 digit (bukan password login biasa).';
+            } elseif (str_contains($rawMsg, 'Connection refused') || str_contains($rawMsg, 'timed out')) {
+                $friendlyError = 'Koneksi ke server SMTP gagal/timeout. Periksa MAIL_HOST, MAIL_PORT, dan koneksi internet.';
+            }
+
+            return [
+                'sent' => false,
+                'configured' => true,
+                'error' => $friendlyError,
+            ];
+        }
+    }
+
     /**
      * Format nomor HP Indonesia ke format internasional (62xxx) untuk gateway WA/SMS.
      */

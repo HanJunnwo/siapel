@@ -193,13 +193,6 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email (opsional)</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
                         @include('auth.partials.otp-fields', ['btnClass' => 'bg-sky-600 hover:bg-sky-500'])
 
                         <div>
@@ -270,13 +263,6 @@
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">NIM / NISN</label>
                             <div class="auth-input-group rounded-xl px-3.5 py-2.5">
                                 <input type="text" name="nim_nisn" value="{{ old('nim_nisn') }}" placeholder="Masukkan NIM / NISN" required class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0 font-mono">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
                             </div>
                         </div>
 
@@ -408,13 +394,6 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email (opsional)</label>
-                            <div class="auth-input-group rounded-xl px-3.5 py-2.5">
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email" class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 border-0 border-none outline-none ring-0 focus:ring-0 focus:outline-none shadow-none p-0">
-                            </div>
-                        </div>
-
                         @include('auth.partials.otp-fields', ['btnClass' => 'bg-indigo-600 hover:bg-indigo-500'])
 
                         <div x-data="{ show: false }">
@@ -452,6 +431,68 @@
         </div>
 
         <script>
+            function isAllowedDigitKey(e) {
+                if (e.ctrlKey || e.metaKey || e.altKey) return true;
+                const allowed = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+                return allowed.includes(e.key) || /^[0-9]$/.test(e.key);
+            }
+
+            function emailOtpBox(initialEmail = '') {
+                return {
+                    email: initialEmail,
+                    loading: false,
+                    countdown: 0,
+                    statusMsg: '',
+                    isError: false,
+                    timer: null,
+                    onlyDigitKey(e) {
+                        if (!isAllowedDigitKey(e)) e.preventDefault();
+                    },
+                    async sendOtp() {
+                        const cleanEmail = (this.email || '').trim();
+                        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                            this.isError = true;
+                            this.statusMsg = 'Masukkan alamat email yang valid terlebih dahulu.';
+                            return;
+                        }
+                        this.email = cleanEmail;
+                        this.loading = true;
+                        this.statusMsg = '';
+                        this.isError = false;
+                        try {
+                            const res = await fetch('{{ route('register.send-otp') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({ email: cleanEmail })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) {
+                                this.isError = true;
+                                this.statusMsg = data.message || (data.errors && data.errors.email ? data.errors.email[0] : 'Gagal mengirim kode OTP ke email.');
+                                return;
+                            }
+                            this.isError = false;
+                            this.statusMsg = data.message;
+                            this.countdown = 60;
+                            clearInterval(this.timer);
+                            this.timer = setInterval(() => {
+                                if (this.countdown > 0) this.countdown--;
+                                else clearInterval(this.timer);
+                            }, 1000);
+                        } catch (e) {
+                            this.isError = true;
+                            this.statusMsg = 'Terjadi kesalahan jaringan saat mengirim OTP.';
+                        } finally {
+                            this.loading = false;
+                        }
+                    }
+                };
+            }
+
             function otpBox(initialPhone = '') {
                 const initDigits = (initialPhone || '').replace(/[^0-9]/g, '').replace(/^(08|628)/, '').slice(0, 11);
                 return {
@@ -462,12 +503,7 @@
                     isError: false,
                     timer: null,
                     onlyDigitKey(e) {
-                        if (e.ctrlKey || e.metaKey || e.altKey) return;
-                        const allowed = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
-                        if (allowed.includes(e.key)) return;
-                        if (!/^[0-9]$/.test(e.key)) {
-                            e.preventDefault();
-                        }
+                        if (!isAllowedDigitKey(e)) e.preventDefault();
                     },
                     sanitizePhoneSuffix() {
                         this.phoneSuffix = (this.phoneSuffix || '').replace(/[^0-9]/g, '').slice(0, 11);

@@ -57,6 +57,20 @@
             </div>
 
             <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Pengingat Email Otomatis</label>
+                @php
+                    $selectedReminder = old('reminder_days', $hariPenting->reminder_days ?? '1');
+                @endphp
+                <select name="reminder_days" class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all [color-scheme:dark]">
+                    <option value="1" {{ $selectedReminder === '1' ? 'selected' : '' }}>H-1 (1 Hari Sebelum Acara)</option>
+                    <option value="2" {{ $selectedReminder === '2' ? 'selected' : '' }}>H-2 (2 Hari Sebelum Acara)</option>
+                    <option value="2,1" {{ $selectedReminder === '2,1' ? 'selected' : '' }}>H-2 &amp; H-1 (2 Hari &amp; 1 Hari Sebelumnya)</option>
+                    <option value="none" {{ $selectedReminder === 'none' ? 'selected' : '' }}>Tidak Ada Pengingat Otomatis</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">User yang memiliki email terdaftar akan otomatis dikirimi email pengingat sebelum tanggal acara.</p>
+            </div>
+
+            <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Keterangan / Dresscode (Opsional)</label>
                 <textarea name="keterangan" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all">{{ old('keterangan', $hariPenting->keterangan) }}</textarea>
             </div>

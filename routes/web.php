@@ -74,6 +74,7 @@ Route::middleware(['auth', 'role:admin', 'cleanup.interns'])->prefix('admin')->n
     Route::post('/hari-penting/generate-official', [ImportantDayController::class, 'generateOfficialCeremonies'])->name('hari-penting.generate-official');
     Route::get('/hari-penting/create',    [ImportantDayController::class, 'create'])->name('hari-penting.create');
     Route::post('/hari-penting',          [ImportantDayController::class, 'store'])->name('hari-penting.store');
+    Route::post('/hari-penting/{id}/send-reminder', [ImportantDayController::class, 'sendReminder'])->name('hari-penting.send-reminder');
     Route::get('/hari-penting/{id}',      [ImportantDayController::class, 'show'])->name('hari-penting.show');
     Route::get('/hari-penting/{id}/edit', [ImportantDayController::class, 'edit'])->name('hari-penting.edit');
     Route::put('/hari-penting/{id}',      [ImportantDayController::class, 'update'])->name('hari-penting.update');

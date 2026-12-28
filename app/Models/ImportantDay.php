@@ -16,6 +16,7 @@ class ImportantDay extends Model
         'jam_selesai',
         'target_user',
         'keterangan',
+        'reminder_days',
     ];
 
     protected function casts(): array
@@ -30,6 +31,28 @@ class ImportantDay extends Model
     public function attendances()
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    public function reminders()
+    {
+        return $this->hasMany(ImportantDayReminder::class);
+    }
+
+    /**
+     * Daftar hari pengingat (H-N) sebelum acara berlangsung, mis. [2, 1].
+     *
+     * @return int[]
+     */
+    public function getReminderDaysListAttribute(): array
+    {
+        $raw = trim((string) ($this->reminder_days ?? '1'));
+        if ($raw === '' || $raw === 'none' || $raw === '0') {
+            return [];
+        }
+
+        $days = array_map('intval', explode(',', $raw));
+
+        return array_values(array_unique(array_filter($days, fn (int $d) => $d > 0)));
     }
 
     // ─── Scopes ──────────────────────────────────────────────────────────────

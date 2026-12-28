@@ -107,10 +107,35 @@ html.light input[type="text"] {
                                 {{ $event->attendances_count }} Hadir
                             </span>
                         </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Pengingat Email:</span>
+                            <span class="text-amber-400 font-semibold">
+                                @if(!empty($event->reminder_days_list))
+                                    {{ collect($event->reminder_days_list)->map(fn($d) => "H-{$d}")->implode(' & ') }}
+                                    @if(($event->reminders_count ?? 0) > 0)
+                                        · {{ $event->reminders_count }} terkirim
+                                    @endif
+                                @else
+                                    Nonaktif
+                                @endif
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Actions (Symmetrical 2-Column: Edit & Hapus, Presensi dipindahkan ke Rekap) -->
-                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                    <!-- Actions -->
+                    @php
+                        $isUpcoming = $event->tanggal->gte(now('Asia/Jakarta')->startOfDay());
+                    @endphp
+                    <div class="grid {{ $isUpcoming ? 'grid-cols-3' : 'grid-cols-2' }} gap-1.5 pt-1">
+                        @if($isUpcoming)
+                        <form method="POST" action="{{ route('admin.hari-penting.send-reminder', $event) }}" data-siapel-confirm data-confirm-type="info" data-confirm-title="Kirim Email Pengingat" data-confirm-msg="Kirim email pengingat acara '{{ $event->nama_acara }}' ke seluruh peserta yang memiliki email terdaftar?" data-confirm-ok="Ya, Kirim Sekarang" class="w-full">
+                            @csrf
+                            <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-amber-400 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <span>Ingatkan</span>
+                            </button>
+                        </form>
+                        @endif
                         <a href="{{ route('admin.hari-penting.edit', $event) }}" class="py-1.5 px-2 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             <span>Edit</span>
@@ -164,12 +189,32 @@ html.light input[type="text"] {
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
-                                    {{ $event->attendances_count }} Hadir
-                                </span>
+                                <div class="flex flex-col items-center gap-1">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">
+                                        {{ $event->attendances_count }} Hadir
+                                    </span>
+                                    <span class="text-[10px] text-amber-400 font-medium">
+                                        @if(!empty($event->reminder_days_list))
+                                            Email {{ collect($event->reminder_days_list)->map(fn($d) => "H-{$d}")->implode('&') }}
+                                            @if(($event->reminders_count ?? 0) > 0)
+                                                ({{ $event->reminders_count }})
+                                            @endif
+                                        @else
+                                            Pengingat off
+                                        @endif
+                                    </span>
+                                </div>
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
+                                    @if($event->tanggal->gte(now('Asia/Jakarta')->startOfDay()))
+                                    <form method="POST" action="{{ route('admin.hari-penting.send-reminder', $event) }}" data-siapel-confirm data-confirm-type="info" data-confirm-title="Kirim Email Pengingat" data-confirm-msg="Kirim email pengingat acara '{{ $event->nama_acara }}' ke seluruh peserta yang memiliki email terdaftar?" data-confirm-ok="Ya, Kirim Sekarang">
+                                        @csrf
+                                        <button type="submit" class="p-1.5 rounded-lg text-amber-400 hover:bg-amber-400/10 transition-colors" title="Kirim Email Pengingat Sekarang">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                        </button>
+                                    </form>
+                                    @endif
                                     <a href="{{ route('admin.hari-penting.edit', $event) }}" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors" title="Edit Jadwal">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </a>

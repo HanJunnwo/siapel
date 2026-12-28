@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ImportantDay;
 use App\Models\User;
+use App\Services\ImportantDayReminderService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ImportantDayController extends Controller
 {
@@ -14,7 +16,7 @@ class ImportantDayController extends Controller
     public function index(Request $request)
     {
         $today = now('Asia/Jakarta')->toDateString();
-        $query = ImportantDay::withCount('attendances')->orderBy('tanggal', 'desc');
+        $query = ImportantDay::withCount(['attendances', 'reminders'])->orderBy('tanggal', 'desc');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -68,22 +70,34 @@ class ImportantDayController extends Controller
     /**
      * Simpan jadwal hari penting baru.
      */
-    public function store(Request $request)
+    public function store(Request $request, ImportantDayReminderService $reminderService)
     {
         $request->validate([
-            'nama_acara'   => 'required|string|max:255',
-            'tanggal'      => 'required|date',
-            'jam_mulai'    => 'required|date_format:H:i',
-            'jam_selesai'  => 'required|date_format:H:i|after:jam_mulai',
-            'target_user'  => 'required|in:semua,pegawai_saja',
-            'keterangan'   => 'nullable|string',
+            'nama_acara'     => 'required|string|max:255',
+            'tanggal'        => 'required|date',
+            'jam_mulai'      => 'required|date_format:H:i',
+            'jam_selesai'    => 'required|date_format:H:i|after:jam_mulai',
+            'target_user'    => 'required|in:semua,pegawai_saja',
+            'keterangan'     => 'nullable|string',
+            'reminder_days'  => ['nullable', Rule::in(['none', '1', '2', '2,1'])],
         ], [
             'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.',
         ]);
 
-        ImportantDay::create($request->all());
+        $data = $request->only(['nama_acara', 'tanggal', 'jam_mulai', 'jam_selesai', 'target_user', 'keterangan']);
+        $data['reminder_days'] = $request->input('reminder_days', '1') ?: '1';
 
-        return redirect()->route('admin.hari-penting.index')->with('success', 'Jadwal Hari Penting berhasil ditambahkan.');
+        $hariPenting = ImportantDay::create($data);
+        $reminderSummary = $reminderService->sendDueReminders(onlyEventId: $hariPenting->id);
+
+        $msg = 'Jadwal Hari Penting berhasil ditambahkan.';
+        if ($reminderSummary['sent'] > 0) {
+            $msg .= " Email pengingat otomatis terkirim ke {$reminderSummary['sent']} peserta.";
+        } elseif ($reminderSummary['failed'] > 0) {
+            $msg .= ' Namun pengiriman email pengingat gagal — periksa konfigurasi SMTP di .env.';
+        }
+
+        return redirect()->route('admin.hari-penting.index')->with('success', $msg);
     }
 
     /**
@@ -176,7 +190,7 @@ class ImportantDayController extends Controller
     /**
      * Perbarui jadwal hari penting.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, ImportantDayReminderService $reminderService)
     {
         $hariPenting = ImportantDay::findOrFail($id);
 
@@ -185,12 +199,13 @@ class ImportantDayController extends Controller
         $currentTime = $now->format('H:i');
 
         $request->validate([
-            'nama_acara'   => 'required|string|max:255',
-            'tanggal'      => 'required|date|after_or_equal:' . $todayDate,
-            'jam_mulai'    => 'required|date_format:H:i',
-            'jam_selesai'  => 'required|date_format:H:i|after:jam_mulai',
-            'target_user'  => 'required|in:semua,pegawai_saja',
-            'keterangan'   => 'nullable|string',
+            'nama_acara'     => 'required|string|max:255',
+            'tanggal'        => 'required|date|after_or_equal:' . $todayDate,
+            'jam_mulai'      => 'required|date_format:H:i',
+            'jam_selesai'    => 'required|date_format:H:i|after:jam_mulai',
+            'target_user'    => 'required|in:semua,pegawai_saja',
+            'keterangan'     => 'nullable|string',
+            'reminder_days'  => ['nullable', Rule::in(['none', '1', '2', '2,1'])],
         ], [
             'tanggal.after_or_equal' => 'Tanggal acara tidak boleh berupa tanggal yang sudah lewat dari hari ini.',
             'jam_selesai.after'      => 'Jam selesai presensi harus lebih besar dari jam mulai.',
@@ -200,9 +215,52 @@ class ImportantDayController extends Controller
             return back()->withErrors(['jam_selesai' => "Untuk jadwal hari ini, jam selesai presensi harus lebih besar dari waktu saat ini ({$currentTime} WIB)."])->withInput();
         }
 
-        $hariPenting->update($request->all());
+        $data = $request->only(['nama_acara', 'tanggal', 'jam_mulai', 'jam_selesai', 'target_user', 'keterangan']);
+        $data['reminder_days'] = $request->input('reminder_days', '1') ?: '1';
 
-        return redirect()->route('admin.hari-penting.index')->with('success', 'Jadwal Hari Penting berhasil diperbarui.');
+        $hariPenting->update($data);
+        $reminderSummary = $reminderService->sendDueReminders(onlyEventId: $hariPenting->id);
+
+        $msg = 'Jadwal Hari Penting berhasil diperbarui.';
+        if ($reminderSummary['sent'] > 0) {
+            $msg .= " Email pengingat otomatis terkirim ke {$reminderSummary['sent']} peserta.";
+        }
+
+        return redirect()->route('admin.hari-penting.index')->with('success', $msg);
+    }
+
+    /**
+     * Kirim email pengingat secara manual dari Admin untuk jadwal hari penting mendatang.
+     */
+    public function sendReminder($id, ImportantDayReminderService $reminderService)
+    {
+        $hariPenting = ImportantDay::findOrFail($id);
+
+        if ($hariPenting->tanggal->lt(now('Asia/Jakarta')->startOfDay())) {
+            return redirect()->route('admin.hari-penting.index')->with('error', 'Acara ini sudah lewat sehingga pengingat tidak dapat dikirim.');
+        }
+
+        $result = $reminderService->sendManualNow($hariPenting);
+
+        if ($result['sent'] > 0) {
+            return redirect()->route('admin.hari-penting.index')->with(
+                'success',
+                "Email pengingat '{$hariPenting->nama_acara}' berhasil dikirim ke {$result['sent']} peserta"
+                . ($result['skipped'] > 0 ? " ({$result['skipped']} sudah pernah menerima / email tidak valid)." : '.')
+            );
+        }
+
+        if ($result['failed'] > 0) {
+            return redirect()->route('admin.hari-penting.index')->with(
+                'error',
+                "Gagal mengirim email pengingat ({$result['failed']} gagal). Periksa konfigurasi MAIL_* / SMTP di .env."
+            );
+        }
+
+        return redirect()->route('admin.hari-penting.index')->with(
+            'info',
+            'Tidak ada email baru yang dikirim (seluruh peserta ber-email sudah menerima pengingat atau belum ada peserta dengan email).'
+        );
     }
 
     /**
